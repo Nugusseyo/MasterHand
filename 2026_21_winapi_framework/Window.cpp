@@ -1,0 +1,124 @@
+#include "pch.h"
+#include "Window.h"
+#include "Resource.h"
+#include "Core.h"
+Window::Window()
+    : m_hInst(nullptr)
+    , m_hWnd(nullptr)
+{
+}
+
+Window::~Window()
+{
+}
+
+int Window::Run(HINSTANCE hInstance, int nCmdShow)
+{
+    // window세팅
+    m_hInst = hInstance;
+    MyRegisterClass();
+    Create();
+    Show(nCmdShow);
+    if (!GET_SINGLE(Core)->Init(m_hWnd))
+    {
+        ::MessageBox(m_hWnd, L"초기화 실패", L"ERROR", MB_OK);
+    }
+    // window(메시지 o), core(메시지 x)
+    return MessageLoop();
+}
+
+ATOM Window::MyRegisterClass()
+{
+    WNDCLASSEXW wcex;
+
+    wcex.cbSize = sizeof(WNDCLASSEX);
+
+    wcex.style = CS_HREDRAW | CS_VREDRAW;
+    wcex.lpfnWndProc = Window::WndProc;
+    wcex.cbClsExtra = 0;
+    wcex.cbWndExtra = 0;
+    wcex.hInstance = m_hInst;
+    wcex.hIcon = LoadIcon(m_hInst, MAKEINTRESOURCE(IDI_MY202621WINAPIFRAMEWORK));
+    wcex.hCursor = LoadCursor(nullptr, IDC_ARROW);
+    wcex.hbrBackground = (HBRUSH)::GetStockObject(WHITE_BRUSH);
+    wcex.lpszMenuName = nullptr;
+    wcex.lpszClassName = CLASS_NAME;
+    wcex.hIconSm = LoadIcon(wcex.hInstance, MAKEINTRESOURCE(IDI_SMALL));
+
+    return ::RegisterClassExW(&wcex);
+}
+    
+void Window::Create()
+{
+    // 중앙 띄우기
+    // 창 조절
+    DWORD style = WS_OVERLAPPEDWINDOW & ~WS_MAXIMIZEBOX
+                &~WS_SIZEBOX & ~WS_THICKFRAME;
+
+    RECT windowRt = { 0,0, WINDOW_WIDTH * SCALE, WINDOW_HEIGHT * SCALE };
+    ::AdjustWindowRect(&windowRt, style, false);
+    int winW = windowRt.right - windowRt.left;
+    int winH = windowRt.bottom - windowRt.top;
+
+    int windowPosX = (::GetSystemMetrics(SM_CXSCREEN) - winW) / 2;
+    int windowPosY = (::GetSystemMetrics(SM_CYSCREEN) - winH) / 2;
+    m_hWnd = ::CreateWindowW(CLASS_NAME, TITLE_NAME, style,
+        windowPosX, windowPosY, winW, winH,
+        nullptr, nullptr, m_hInst, nullptr);
+  /*  int subPosX = windowPosX - windowRt.left - MAIN_OFFSET;
+    int subPosY = windowPosY - windowRt.top;
+
+    HWND hSubWnd = ::CreateWindowEx(WS_EX_NOACTIVATE, CLASS_NAME, L"", WS_POPUP,
+        subPosX, subPosY, SUB_WIDTH, WINDOW_HEIGHT, m_hWnd, nullptr, m_hInst, nullptr);
+    ::ShowWindow(hSubWnd, SW_SHOWNOACTIVATE);
+    GET_SINGLE(Core)->SetSubHwnd(hSubWnd);*/
+
+}
+
+void Window::Show(int nCmdShow)
+{
+    ::ShowWindow(m_hWnd, nCmdShow);
+}
+
+
+int Window::MessageLoop()
+{
+    MSG msg = {};
+    while (true)
+    {
+        // 메시지가 있으면
+        if (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
+        {
+            if (WM_QUIT == msg.message)
+                break;
+            TranslateMessage(&msg);
+            DispatchMessage(&msg);
+        }
+        // 메시지가 없으면
+        else
+        {
+            // Core야 메시지가 없으면 너가 게임 돌려
+            GET_SINGLE(Core)->GameLoop();
+        }
+    }
+    GET_SINGLE(Core)->CleanUp();
+    return (int)msg.wParam;
+}
+
+LRESULT Window::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    switch (message)
+    {
+    //case WM_MOUSEHWHEEL:
+    //    break;
+    case WM_MOUSEWHEEL:
+        m_wheelDelta += GET_WHEEL_DELTA_WPARAM(wParam);
+        break;
+    case WM_DESTROY:
+        ::PostQuitMessage(0); // WM_QUIT
+        break;
+    default:
+        return ::DefWindowProc(hWnd, message, wParam, lParam);
+    }
+    return 0;
+}
