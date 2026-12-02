@@ -307,6 +307,7 @@ void CollisionManager::CollisionColliderUpdate(Collider* a, Collider* b)
 	// 안 닿으면 얼리 리턴 Exit 는 exit에서
 	if (!IsOverlap(a, b))
 		return;
+	Resolve(a, b);
 
 	ULONGLONG key = MakeKey(a, b);
 	auto iter = m_contacts.find(key);

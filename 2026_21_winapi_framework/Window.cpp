@@ -52,19 +52,20 @@ void Window::Create()
 {
     // Áß¾Ó ¶ç¿ì±â
     // Ã¢ Á¶Àý
-    DWORD style = WS_OVERLAPPEDWINDOW & ~WS_MAXIMIZEBOX
-                &~WS_SIZEBOX & ~WS_THICKFRAME;
+    DWORD style = WS_POPUP;
 
-    RECT windowRt = { 0,0, WINDOW_WIDTH * SCALE, WINDOW_HEIGHT * SCALE };
+    RECT windowRt = { 0, 0, WINDOW_WIDTH * SCALE, WINDOW_HEIGHT * SCALE };
     ::AdjustWindowRect(&windowRt, style, false);
     int winW = windowRt.right - windowRt.left;
     int winH = windowRt.bottom - windowRt.top;
 
     int windowPosX = (::GetSystemMetrics(SM_CXSCREEN) - winW) / 2;
     int windowPosY = (::GetSystemMetrics(SM_CYSCREEN) - winH) / 2;
-    m_hWnd = ::CreateWindowW(CLASS_NAME, TITLE_NAME, style,
+    m_hWnd = ::CreateWindowExW(WS_EX_LAYERED, CLASS_NAME, TITLE_NAME, style,
         windowPosX, windowPosY, winW, winH,
         nullptr, nullptr, m_hInst, nullptr);
+
+    SetLayeredWindowAttributes(m_hWnd, RGB(255, 0, 255), 0, LWA_COLORKEY);
   /*  int subPosX = windowPosX - windowRt.left - MAIN_OFFSET;
     int subPosY = windowPosY - windowRt.top;
 

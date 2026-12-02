@@ -24,7 +24,7 @@ void Enemy::Update()
 	}
 
 	if (m_formation != nullptr)
-		SetPos(m_formation->GetPos() + m_offset);
+		m_slot = m_formation->GetPos() + m_offset;   // SetPos 대신 목표만 갱신
 	//Translate({ m_dir * 100.f * fDT, 0.f });
 	//float half = GetSize().x / 2;
 	//if (GetPos().x + half > WINDOW_WIDTH ||
