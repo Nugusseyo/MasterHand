@@ -4,6 +4,7 @@
 #include "ResourceManager.h"
 #include "CollisionManager.h"
 #include "SoundManager.h"
+#include "COMManager.h"
 void Core::MainUpdate()
 {
 	Time::Update();
@@ -39,6 +40,7 @@ bool Core::Init(HWND hWnd)
 	::SetStretchBltMode(m_hDC, COLORONCOLOR);
 
 	Time::Init();
+	GET_SINGLE(COMManager)->Init();
 	GET_SINGLE(ResourceManager)->Init();
 	GET_SINGLE(SceneManager)->Init();
 	CreateBackBuffer();

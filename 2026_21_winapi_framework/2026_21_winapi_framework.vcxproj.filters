@@ -56,6 +56,9 @@
     <Filter Include="Engine\03. Object\Effect">
       <UniqueIdentifier>{1c52c046-c87f-4019-a194-f46ac7fd9a98}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Game\COM">
+      <UniqueIdentifier>{f2e23d63-5870-492c-bfe6-7a65ec5f43d2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="2026_21_winapi_framework.h">
@@ -163,6 +166,9 @@
     <ClInclude Include="SoundManager.h">
       <Filter>Engine\02. Manager</Filter>
     </ClInclude>
+    <ClInclude Include="COMManager.h">
+      <Filter>Game\COM</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="2026_21_winapi_framework.rc">
@@ -264,6 +270,9 @@
     </ClCompile>
     <ClCompile Include="SoundManager.cpp">
       <Filter>Engine\02. Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="COMManager.cpp">
+      <Filter>Game\COM</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
