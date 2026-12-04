@@ -1,7 +1,6 @@
 #pragma once
-
-#include <exdisp.h>
 #include <shlobj.h>
+#include <exdisp.h>
 #include <shlwapi.h>
 #pragma comment(lib, "shlwapi.lib")
 

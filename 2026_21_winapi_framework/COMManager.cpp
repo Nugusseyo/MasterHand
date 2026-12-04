@@ -10,6 +10,21 @@ void COMManager::Init()
 	CoCreateInstance(CLSID_ShellWindows,     // 무엇을 만들지 (기계 종류)
 		nullptr, CLSCTX_ALL,
 		IID_PPV_ARGS(&shellWindows));
+
+	VARIANT location;
+	VariantInit(&location);
+	location.vt = VT_I4;
+	location.lVal = CSIDL_DESKTOP;
+
+	VARIANT nullVar;
+	VariantInit(&nullVar);
+
+	long hWnd = 0;
+	IDispatch* dispatch;
+	HRESULT find = shellWindows->FindWindowSW(
+		&location, &nullVar, SWC_DESKTOP, &hWnd, SWFO_NEEDDISPATCH, &dispatch);
+
+
 }
 
 void COMManager::Release()
