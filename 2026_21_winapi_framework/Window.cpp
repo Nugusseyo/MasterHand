@@ -166,6 +166,10 @@ LRESULT Window::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
             ::SendMessage(fake, WM_NCACTIVATE, LOWORD(wParam) != WA_INACTIVE, 0);
     }
         return ::DefWindowProc(hWnd, message, wParam, lParam);
+    case WM_SETCURSOR:
+        if (LOWORD(lParam) == HTCLIENT && GET_SINGLE(Core)->ApplyBusyCursor())
+            return TRUE;
+        return ::DefWindowProc(hWnd, message, wParam, lParam);
     case WM_LBUTTONDOWN:
     case WM_RBUTTONDOWN:
     case WM_MBUTTONDOWN:

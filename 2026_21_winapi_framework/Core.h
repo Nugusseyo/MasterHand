@@ -13,11 +13,15 @@ private:
 	void MainRender();
 	void CreateBackBuffer();
 	void ReleaseBackBuffer();
+	void UpdateShake();
 public:
 	HWND GetHwnd() const { return m_hWnd; }
 	void SetFakeHwnd(HWND hWnd) { m_hFakeWnd = hWnd; }
 	HWND GetFakeHwnd() const { return m_hFakeWnd; }
 	void DestroyFakeWindow();
+	void ShakeScreen(float duration, float power);
+	void SetBusyCursor(bool busy);
+	bool ApplyBusyCursor();
 	RECT GetFakeClientRect();
 	HDC  GetMainDC() const { return m_hDC; }
 	void SetSubHwnd(HWND hWnd)
@@ -43,6 +47,11 @@ private:
 	HWND m_hSubWnd;
 	HDC  m_hSubDC;
 	HWND m_hFakeWnd = nullptr;
+	float m_shakeTime = 0.f;
+	float m_shakePower = 0.f;
+	POINT m_shakeOffset = {};
+	POINT m_fakeOrigin = {};
+	bool m_busyCursor = false;
 	//GameScene m_gameScene;
 	//Object m_obj;
 };

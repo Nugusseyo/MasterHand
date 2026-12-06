@@ -15,15 +15,19 @@ enum class BrushType
 {
 	Hollow,
 	Pink,
+	CloseActive,
+	CloseInactive,
 	END
 };
 enum class PenType
 {
+	Hollow,
 	Green,
 	Red,
 	END
 };
 enum class FontType
 {
-
+	CaptionIcon,
+	END
 };

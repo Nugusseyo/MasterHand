@@ -9,6 +9,8 @@ void TitleScene::OnUpdate()
 {
 	if (GET_KEYDOWN(Key::ENTER))
 		GET_SINGLE(SceneManager)->LoadScene(L"Game");
+	if (GET_KEYDOWN(Key::F))
+		GET_SINGLE(SceneManager)->LoadScene(L"MasterHandTest");
 }
 
 void TitleScene::OnRender(HDC hdc)

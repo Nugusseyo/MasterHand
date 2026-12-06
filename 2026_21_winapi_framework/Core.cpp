@@ -11,6 +11,7 @@ void Core::MainUpdate()
 	Input::Update();
 	// 게임 로직
 	GET_SINGLE(SceneManager)->Update();
+	UpdateShake(); //셰이크
 	// 물리: 쌓인 시간만큼 1/60초씩(흔한 물리들이 기본값 60)
 	m_physicsAccum += fDT;                            
 	while (m_physicsAccum >= FIXED_DT)
@@ -40,6 +41,7 @@ bool Core::Init(HWND hWnd)
 	::SetStretchBltMode(m_hDC, COLORONCOLOR);
 
 	Time::Init();
+	std::srand((unsigned)time(nullptr));
 	GET_SINGLE(COMManager)->Init();
 	GET_SINGLE(ResourceManager)->Init();
 	GET_SINGLE(SceneManager)->Init();
@@ -99,7 +101,9 @@ void Core::MainRender()
 		GDISelector magentaBrush(m_hBackDC, BrushType::Pink);
 		::PatBlt(m_hBackDC, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, PATCOPY); // 값 채울때
 	}
+	::SetViewportOrgEx(m_hBackDC, m_shakeOffset.x, m_shakeOffset.y, nullptr);
 	GET_SINGLE(SceneManager)->Render(m_hBackDC);
+	::SetViewportOrgEx(m_hBackDC, 0, 0, nullptr);
 	//::BitBlt(m_hDC, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, m_hBackDC, 0, 0, SRCCOPY);
 	::StretchBlt(m_hDC, 0, 0, WINDOW_WIDTH * SCALE, WINDOW_HEIGHT * SCALE,
 				m_hBackDC, 0, 0, WINDOW_WIDTH,WINDOW_HEIGHT, SRCCOPY);
@@ -146,4 +150,60 @@ RECT Core::GetFakeClientRect()
 		::MapWindowPoints(m_hFakeWnd, nullptr, (POINT*)&rt, 2);
 	}
 	return rt;
+}
+
+void Core::ShakeScreen(float duration, float power)
+{
+	if (m_shakeTime <= 0.f && m_hFakeWnd)
+	{
+		RECT rt = {};
+		::GetWindowRect(m_hFakeWnd, &rt);
+		m_fakeOrigin = { rt.left, rt.top };
+	}
+	m_shakeTime = duration;
+	m_shakePower = power;
+}
+
+void Core::UpdateShake()
+{
+	if (m_shakeTime <= 0.f)
+		return;
+
+	m_shakeTime -= Time::GetUnscaledDT();
+	if (m_shakeTime > 0.f)
+	{
+		int power = (int)m_shakePower;
+		m_shakeOffset.x = std::rand() % (power * 2 + 1) - power;
+		m_shakeOffset.y = std::rand() % (power * 2 + 1) - power;
+	}
+	else
+	{
+		m_shakeOffset = {};
+	}
+
+	if (m_hFakeWnd)
+		::SetWindowPos(m_hFakeWnd, nullptr,
+			m_fakeOrigin.x + m_shakeOffset.x, m_fakeOrigin.y + m_shakeOffset.y, 0, 0,
+			SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
+void Core::SetBusyCursor(bool busy)
+{
+	m_busyCursor = busy;
+	if (!ApplyBusyCursor())
+		::SetCursor(::LoadCursor(nullptr, IDC_ARROW));
+}
+
+bool Core::ApplyBusyCursor()
+{
+	if (!m_busyCursor || m_hFakeWnd == nullptr)
+		return false;
+	POINT pt = {};
+	::GetCursorPos(&pt);
+	RECT rt = {};
+	::GetWindowRect(m_hFakeWnd, &rt);
+	if (!::PtInRect(&rt, pt))
+		return false;
+	::SetCursor(::LoadCursor(nullptr, IDC_WAIT));
+	return true;
 }
