@@ -26,6 +26,19 @@ void Texture::Load(const wstring& filePath)
 	CreateFlipped();
 }
 
+void Texture::LoadFromBitmap(HBITMAP hBit)
+{
+	m_hBit = hBit;
+
+	assert(m_hBit);
+
+	m_hDC = ::CreateCompatibleDC(GET_SINGLE(Core)->GetMainDC());
+	::SelectObject(m_hDC, m_hBit);
+	::GetObject(m_hBit, sizeof(BITMAP), &m_bitInfo);
+	CreateMask();
+	CreateFlipped();
+}
+
 void Texture::CreateMask()
 {
 	m_hMaskBit = ::CreateBitmap(m_bitInfo.bmWidth, m_bitInfo.bmHeight,

@@ -5,9 +5,10 @@ void COMManager::Init()
 {
 	HRESULT res = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 	//res는 S_OK or S_FALSE를 뱉는다. RPC_E_CHANGED_MODE라고 뭐가 또 있는데 얘는 뭔지 잘 모르겠다.
-	//아마도 스레드 충돌 이슈라고 봄.
+	//아마도 스레드 충돌 이슈라고 봄. 
+	//다시 확인해봤는데, 이미 다른 형태로 선언된 스레드를 다시 초기화하려고 하면 발생한다.
 	IShellWindows* shellWindows = nullptr;
-	CoCreateInstance(CLSID_ShellWindows,     // 무엇을 만들지 (기계 종류)
+	CoCreateInstance(CLSID_ShellWindows,
 		nullptr, CLSCTX_ALL,
 		IID_PPV_ARGS(&shellWindows));
 
@@ -20,14 +21,77 @@ void COMManager::Init()
 	VariantInit(&nullVar);
 
 	long hWnd = 0;
-	IDispatch* dispatch;
+	IDispatch* dispatch = nullptr; 
 	HRESULT find = shellWindows->FindWindowSW(
 		&location, &nullVar, SWC_DESKTOP, &hWnd, SWFO_NEEDDISPATCH, &dispatch);
 
+	IServiceProvider* service = nullptr; 
+	dispatch->QueryInterface(IID_PPV_ARGS(&service));
 
+	IShellBrowser* shellBrowser = nullptr;
+	service->QueryService(SID_STopLevelBrowser, IID_PPV_ARGS(&shellBrowser));
+
+	IShellView* shellView = nullptr;
+	shellBrowser->QueryActiveShellView(&shellView);
+
+	IFolderView* folderView = nullptr;
+	shellView->QueryInterface(IID_PPV_ARGS(&folderView));
+
+	IShellFolder* shellFolder = nullptr;
+	folderView->GetFolder(IID_PPV_ARGS(&shellFolder));
+
+	IEnumIDList* item;
+	folderView->Items(SVGIO_ALLVIEW, IID_PPV_ARGS(&item));
+	PITEMID_CHILD pidl = nullptr;
+
+	int iconSize = MulDiv(48, GetDpiForSystem(), 96);
+
+	while (item->Next(1, &pidl, nullptr) == S_OK)
+	{
+		STRRET str;
+		wchar_t* name = nullptr;
+		if (shellFolder->GetDisplayNameOf(pidl, SHGDN_NORMAL, &str) == S_OK)
+			StrRetToStrW(&str, pidl, &name);
+
+		POINT pt = {};
+		folderView->GetItemPosition(pidl, &pt);
+
+		HBITMAP bitmap = nullptr;
+		IShellItemImageFactory* factory = nullptr;
+		if (SHCreateItemFromIDList((PCIDLIST_ABSOLUTE)pidl, IID_PPV_ARGS(&factory)) == S_OK)
+		{
+			factory->GetImage({ iconSize, iconSize }, SIIGBF_ICONONLY, &bitmap);
+			factory->Release();
+		}
+
+		m_iconData.push_back({ name ? name : L"", pt, bitmap });
+
+		CoTaskMemFree(name);
+		CoTaskMemFree(pidl);
+		pidl = nullptr;
+	}
+
+	item->Release();
+	shellFolder->Release();
+	folderView->Release();
+	shellView->Release();
+	shellBrowser->Release();
+	service->Release();
+	dispatch->Release();
+	shellWindows->Release();
+
+	VariantClear(&location);
+	VariantClear(&nullVar);
 }
 
 void COMManager::Release()
 {
+	for (auto& icon : m_iconData)
+	{
+		if (icon.bitmap)
+			DeleteObject(icon.bitmap);
+	}
+	m_iconData.clear();
+
 	CoUninitialize();
 }

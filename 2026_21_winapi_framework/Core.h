@@ -15,6 +15,10 @@ private:
 	void ReleaseBackBuffer();
 public:
 	HWND GetHwnd() const { return m_hWnd; }
+	void SetFakeHwnd(HWND hWnd) { m_hFakeWnd = hWnd; }
+	HWND GetFakeHwnd() const { return m_hFakeWnd; }
+	void DestroyFakeWindow();
+	RECT GetFakeClientRect();
 	HDC  GetMainDC() const { return m_hDC; }
 	void SetSubHwnd(HWND hWnd)
 	{
@@ -38,6 +42,7 @@ private:
 	HDC		m_hDC;
 	HWND m_hSubWnd;
 	HDC  m_hSubDC;
+	HWND m_hFakeWnd = nullptr;
 	//GameScene m_gameScene;
 	//Object m_obj;
 };

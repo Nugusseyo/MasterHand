@@ -54,6 +54,7 @@ void Core::CleanUp()
 	ReleaseBackBuffer();
 	::ReleaseDC(m_hSubWnd, m_hSubDC);
 	::ReleaseDC(m_hWnd, m_hDC);
+	GET_SINGLE(COMManager)->Release();
 }
 
 
@@ -128,5 +129,21 @@ void Core::GameLoop()
 	MainRender();	
 }
 
+void Core::DestroyFakeWindow()
+{
+	HWND fake = m_hFakeWnd;
+	m_hFakeWnd = nullptr;
+	if (fake)
+		::DestroyWindow(fake);
+}
 
-
+RECT Core::GetFakeClientRect()
+{
+	RECT rt = {};
+	if (m_hFakeWnd)
+	{
+		::GetClientRect(m_hFakeWnd, &rt);
+		::MapWindowPoints(m_hFakeWnd, nullptr, (POINT*)&rt, 2);
+	}
+	return rt;
+}

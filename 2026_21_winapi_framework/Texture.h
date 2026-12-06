@@ -8,6 +8,7 @@ public:
 	Texture& operator = (const Texture&) = delete;
 public:
 	void Load(const wstring& filePath);
+	void LoadFromBitmap(HBITMAP hBit);
 public:
 	int GetWidth() const { return m_bitInfo.bmWidth; }
 	int GetHeight() const { return m_bitInfo.bmHeight; }

@@ -31,4 +31,6 @@ constexpr int TILE = 32;
 inline int WINDOW_WIDTH = GetSystemMetrics(SM_CXSCREEN);
 inline int WINDOW_HEIGHT = GetSystemMetrics(SM_CYSCREEN);
 constexpr int SCALE = 1;
+constexpr int FAKE_WIDTH = 800;
+constexpr int FAKE_HEIGHT = 600;
 constexpr float FIXED_DT = 1.f / 60.f;
