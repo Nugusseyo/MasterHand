@@ -12,5 +12,9 @@ MasterHand::MasterHand()
 
 void MasterHand::Render(HDC hdc)
 {
-	Utils::DrawTexture(hdc, m_fist ? m_fistTex : m_handTex, GetPos(), GetSize());
+	Utils::DrawTexture(hdc, 
+		m_fist 
+		? m_fistTex 
+		: m_handTex
+		, GetPos(), GetSize());
 }

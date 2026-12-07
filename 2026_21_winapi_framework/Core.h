@@ -21,7 +21,6 @@ public:
 	void DestroyFakeWindow();
 	void ShakeScreen(float duration, float power);
 	void SetBusyCursor(bool busy);
-	bool ApplyBusyCursor();
 	RECT GetFakeClientRect();
 	HDC  GetMainDC() const { return m_hDC; }
 	void SetSubHwnd(HWND hWnd)
@@ -51,7 +50,6 @@ private:
 	float m_shakePower = 0.f;
 	POINT m_shakeOffset = {};
 	POINT m_fakeOrigin = {};
-	bool m_busyCursor = false;
 	//GameScene m_gameScene;
 	//Object m_obj;
 };

@@ -28,7 +28,7 @@ int Window::Run(HINSTANCE hInstance, int nCmdShow)
     GET_SINGLE(Core)->SetFakeHwnd(m_hFakeWnd);
     ::SetWindowPos(m_hFakeWnd, m_hWnd, 0, 0, 0, 0,
         SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
-    ::SendMessage(m_hFakeWnd, WM_NCACTIVATE, ::GetForegroundWindow() == m_hWnd, 0);
+    ::SendMessage(m_hFakeWnd, WM_NCACTIVATE, true, 0);
 
     return MessageLoop();
 }
@@ -159,17 +159,6 @@ LRESULT Window::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     case WM_MOUSEWHEEL:
         m_wheelDelta += GET_WHEEL_DELTA_WPARAM(wParam);
         break;
-    case WM_ACTIVATE:
-    {
-        HWND fake = GET_SINGLE(Core)->GetFakeHwnd();
-        if (fake)
-            ::SendMessage(fake, WM_NCACTIVATE, LOWORD(wParam) != WA_INACTIVE, 0);
-    }
-        return ::DefWindowProc(hWnd, message, wParam, lParam);
-    case WM_SETCURSOR:
-        if (LOWORD(lParam) == HTCLIENT && GET_SINGLE(Core)->ApplyBusyCursor())
-            return TRUE;
-        return ::DefWindowProc(hWnd, message, wParam, lParam);
     case WM_LBUTTONDOWN:
     case WM_RBUTTONDOWN:
     case WM_MBUTTONDOWN:

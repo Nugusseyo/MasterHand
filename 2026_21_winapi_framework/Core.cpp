@@ -189,21 +189,10 @@ void Core::UpdateShake()
 
 void Core::SetBusyCursor(bool busy)
 {
-	m_busyCursor = busy;
-	if (!ApplyBusyCursor())
-		::SetCursor(::LoadCursor(nullptr, IDC_ARROW));
-}
-
-bool Core::ApplyBusyCursor()
-{
-	if (!m_busyCursor || m_hFakeWnd == nullptr)
-		return false;
-	POINT pt = {};
-	::GetCursorPos(&pt);
-	RECT rt = {};
-	::GetWindowRect(m_hFakeWnd, &rt);
-	if (!::PtInRect(&rt, pt))
-		return false;
-	::SetCursor(::LoadCursor(nullptr, IDC_WAIT));
-	return true;
+	HCURSOR cursor = ::LoadCursor(nullptr, 
+		busy 
+		? IDC_WAIT 
+		: IDC_ARROW);
+	::SetClassLongPtr(m_hWnd, GCLP_HCURSOR, (LONG_PTR)cursor);
+	::SetCursor(cursor);
 }
