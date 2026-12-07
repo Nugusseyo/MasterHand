@@ -1,5 +1,7 @@
 #include "pch.h"
 #include "ResourceManager.h"
+#include "Core.h"
+#include "COMManager.h"
 
 bool ResourceManager::Init()
 {
@@ -13,6 +15,7 @@ bool ResourceManager::Init()
 	RegisterBrushes();
 	RegisterPens();
 	RegisterFonts();
+	RegisterIconTextures();
 	return true;
 }
 void ResourceManager::RegisterBrushes()
@@ -28,13 +31,54 @@ void ResourceManager::RegisterPens()
 	m_pens[(int)PenType::Hollow] = (HPEN)::GetStockObject(NULL_PEN);
 	m_pens[(int)PenType::Green] = ::CreatePen(PS_SOLID, 1, RGB(0, 255, 0));
 	m_pens[(int)PenType::Red] = ::CreatePen(PS_SOLID, 1, RGB(255, 0, 0));
+	m_pens[(int)PenType::Blue] = ::CreatePen(PS_SOLID, 2, RGB(0, 0, 255));
 }
 
 void ResourceManager::RegisterFonts()
 {
 	UINT dpi = ::GetDpiForSystem();
-	m_fonts[(int)FontType::CaptionIcon] = ::CreateFontW(-::MulDiv(10, dpi, 96), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+	m_fonts[(int)FontType::CaptionIcon] = ::CreateFontW(-::MulDiv(10, dpi, DESKTOP_DPI), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
 		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Segoe Fluent Icons");
+}
+
+void ResourceManager::RegisterIconTextures()
+{
+	HDC mainDC = GET_SINGLE(Core)->GetMainDC();
+	vector<IconData>& icons = GET_SINGLE(COMManager)->GetIconData();
+	for (size_t i = 0; i < icons.size(); ++i)
+	{
+		if (icons[i].bitmap == nullptr)
+			continue;
+
+		DIBSECTION ds = {};
+		::GetObject(icons[i].bitmap, sizeof(DIBSECTION), &ds);
+		if (ds.dsBm.bmBits == nullptr || ds.dsBm.bmBitsPixel != 32)
+			continue;
+
+		BITMAPINFO bi = {};
+		bi.bmiHeader = ds.dsBmih;
+		bi.bmiHeader.biCompression = BI_RGB;
+		void* bits = nullptr;
+		HBITMAP canvas = ::CreateDIBSection(mainDC, &bi, DIB_RGB_COLORS, &bits, nullptr, 0);
+		if (canvas == nullptr)
+			continue;
+
+		const BYTE* srcPx = (const BYTE*)ds.dsBm.bmBits;
+		BYTE* dstPx = (BYTE*)bits;
+		int count = ds.dsBm.bmWidth * ds.dsBm.bmHeight;
+		for (int p = 0; p < count * 4; p += 4)
+		{
+			int a = srcPx[p + 3];
+			dstPx[p + 0] = (BYTE)((srcPx[p + 0] * a + 255 * (255 - a)) / 255);
+			dstPx[p + 1] = (BYTE)((srcPx[p + 1] * a) / 255);
+			dstPx[p + 2] = (BYTE)((srcPx[p + 2] * a + 255 * (255 - a)) / 255);
+			dstPx[p + 3] = 0;
+		}
+
+		auto tex = std::make_unique<Texture>();
+		tex->LoadFromBitmap(canvas);
+		m_textures[L"Icon_" + std::to_wstring(i)] = std::move(tex);
+	}
 }
 
 void ResourceManager::Release()
@@ -72,8 +116,8 @@ void ResourceManager::RegisterTextures()
 	LoadTexture(L"Player_splash", L"Texture\\water_splash_sheet.bmp");
 
 	UINT dpi = ::GetDpiForSystem();
-	int handW = ::MulDiv(50, dpi, 96);
-	int handH = ::MulDiv(70, dpi, 96);
+	int handW = ::MulDiv(50, dpi, DESKTOP_DPI);
+	int handH = ::MulDiv(70, dpi, DESKTOP_DPI);
 	LoadTexture(L"MasterHand_Hand", L"Texture\\MasterHand\\masterhand_hand.bmp", handW, handH);
 	LoadTexture(L"MasterHand_Fist", L"Texture\\MasterHand\\masterhand_fist.bmp", handW, handH);
 }

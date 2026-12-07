@@ -24,6 +24,7 @@ enum class PenType
 	Hollow,
 	Green,
 	Red,
+	Blue,
 	END
 };
 enum class FontType

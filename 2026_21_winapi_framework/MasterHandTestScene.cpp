@@ -2,10 +2,14 @@
 #include "MasterHandTestScene.h"
 #include "SceneManager.h"
 #include "MasterHandAppearManager.h"
+#include "ResourceManager.h"
+#include "COMManager.h"
 
 void MasterHandTestScene::Init()
 {
-	GET_SINGLE(MasterHandAppearManager)->Appear(this);
+	m_iconIndex = -1;
+	m_highlight = false;
+	GET_SINGLE(MasterHandAppearManager)->Init(this);
 }
 
 void MasterHandTestScene::OnUpdate()
@@ -14,15 +18,43 @@ void MasterHandTestScene::OnUpdate()
 		GET_SINGLE(SceneManager)->LoadScene(L"Title");
 	if (GET_KEYDOWN(Key::SPACE))
 		GET_SINGLE(MasterHandAppearManager)->Start();
+	if (GET_KEYDOWN(Key::I))
+	{
+		int count = (int)GET_SINGLE(COMManager)->GetIconData().size();
+		if (count > 0)
+		{
+			m_iconIndex = (m_iconIndex + 1) % count;
+			m_highlight = false;
+		}
+	}
+	if (GET_KEYDOWN(Key::K) && m_iconIndex >= 0)
+		m_highlight = true;
 	GET_SINGLE(MasterHandAppearManager)->Update();
 }
 
 void MasterHandTestScene::OnRender(HDC hdc)
 {
 	GET_SINGLE(MasterHandAppearManager)->Render(hdc);
+
+	if (m_iconIndex < 0)
+		return;
+	Texture* tex = GET_SINGLE(ResourceManager)->GetTexture(L"Icon_" + std::to_wstring(m_iconIndex));
+	if (tex == nullptr)
+		return;
+
+	const IconData& icon = GET_SINGLE(COMManager)->GetIconData()[m_iconIndex];
+	Vec2 size = { (float)tex->GetWidth(), (float)tex->GetHeight() };
+	Vec2 pos = { icon.point.x + size.x * 0.5f, icon.point.y + size.y * 0.5f };
+	Utils::DrawTexture(hdc, tex, pos, size);
+
+	if (!m_highlight)
+		return;
+	GDISelector brush(hdc, BrushType::Hollow);
+	GDISelector pen(hdc, PenType::Blue);
+	Utils::DrawRect(hdc, pos, size);
 }
 
 void MasterHandTestScene::OnRelease()
 {
-	GET_SINGLE(MasterHandAppearManager)->Abort();
+	GET_SINGLE(MasterHandAppearManager)->Release();
 }

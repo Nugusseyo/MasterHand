@@ -7,27 +7,28 @@
 #include <dwmapi.h>
 #pragma comment(lib, "dwmapi.lib")
 
-void MasterHandAppearManager::Appear(Scene* scene)
+void MasterHandAppearManager::Init(Scene* scene)
 {
 	if (m_used || scene == nullptr || GET_SINGLE(Core)->GetFakeHwnd() == nullptr)
 		return;
 	m_used = true;
 	m_fakeRect = GET_SINGLE(Core)->GetFakeClientRect();
-	SetCloseRect();
+	SetCloseBarRect();
 	m_hand = scene->AddObject<MasterHand>(Layer::Enemy);
 	m_time = 0.f;
 	m_prevTime = 0.f;
 
-	float top = (float)m_fakeRect.top;
-	float bottom = (float)m_fakeRect.bottom - 30;
-	float halfH = m_hand->GetSize().y * 0.5f;
-	float idleY = top + (bottom - top) * 0.5f;
-	m_topY = top + (bottom - top) * 0.35f;
-	m_highY = top + halfH;
-	m_floorY = bottom - halfH;
-	m_targetY = idleY;
-	m_velocity = 0.f;
-	m_hand->SetPos({ (m_fakeRect.left + m_fakeRect.right) * 0.5f, idleY });
+	float top = m_fakeRect.top;
+	float bottom = m_fakeRect.bottom - 30;
+	float halfHeight = m_hand->GetSize().y * 0.5f;
+	float defaultY = top + (bottom - top) * 0.5f;
+	m_topY = top + (bottom - top) * 0.33f;
+	m_highY = top + halfHeight;
+	m_floorY = bottom - halfHeight;
+	m_centerX = (m_fakeRect.left + m_fakeRect.right) * 0.5f;
+	m_target = { m_centerX, defaultY };
+	m_velocity = {};
+	m_hand->SetPos({ m_centerX, defaultY });
 }
 
 void MasterHandAppearManager::Start()
@@ -36,10 +37,10 @@ void MasterHandAppearManager::Start()
 		return;
 	m_playing = true;
 	m_hand->SetFist(true);
-	MoveHand(m_topY, 0.30f);
+	MoveHand({ m_centerX, m_topY }, 0.30f);
 }
 
-void MasterHandAppearManager::Abort()
+void MasterHandAppearManager::Release()
 {
 	if (m_playing)
 	{
@@ -59,49 +60,58 @@ void MasterHandAppearManager::Update()
 	m_prevTime = m_time;
 	m_time += fDT;
 
-	if (IsMyTime(0.30f)) MoveHand(m_floorY, 0.07f);
-	if (IsMyTime(0.37f)) Hit(0.15f, 8.f);
-	if (IsMyTime(0.62f)) MoveHand(m_topY, 0.30f);
-	if (IsMyTime(0.92f)) MoveHand(m_floorY, 0.07f);
-	if (IsMyTime(0.99f)) Hit(0.15f, 8.f);
-	if (IsMyTime(1.24f)) MoveHand(m_highY, 0.50f);
-	if (IsMyTime(1.74f)) MoveHand(m_floorY, 0.07f);
-	if (IsMyTime(1.81f)) Hit(0.25f, 16.f);
+	if (IsMyTime(0.3f)) MoveHand({ m_centerX, m_floorY }, 0.07f);
+	if (IsMyTime(0.35f)) GET_SINGLE(Core)->ShakeScreen(0.15f, 8.f);
+	
+	if (IsMyTime(0.6f)) MoveHand({ m_centerX, m_topY }, 0.30f);
+	if (IsMyTime(0.9f)) MoveHand({ m_centerX, m_floorY }, 0.07f);
+	if (IsMyTime(0.95f)) GET_SINGLE(Core)->ShakeScreen(0.15f, 8.f);
+
+	if (IsMyTime(1.25f)) MoveHand({ m_centerX, m_highY }, 0.50f);
+	if (IsMyTime(1.75f)) MoveHand({ m_centerX, m_floorY }, 0.07f);
+	if (IsMyTime(1.80f)) GET_SINGLE(Core)->ShakeScreen(0.25f, 16.f);
 
 	if (IsMyTime(2.30f))
 	{
 		wstring title = wstring(TITLE_NAME) + L" (응답 없음)";
 		::SetWindowTextW(GET_SINGLE(Core)->GetFakeHwnd(), title.c_str());
-	}
-	if (IsMyTime(3.50f))
 		GET_SINGLE(Core)->SetBusyCursor(true);
+	}
 
-	if (IsMyTime(7.30f)) MoveHand(m_highY, 0.50f);
-	if (IsMyTime(7.80f)) MoveHand(m_floorY + 50, 0.07f);
+	
+	if (IsMyTime(5.00f)) {
+		m_hand->SetFist(false);
+		MoveHand({ m_centerX - 30, m_topY - 50 }, 0.80f);
+	}
+	if (IsMyTime(5.80f)) MoveHand({ m_centerX + 30, m_topY - 50 }, 0.80f);
+	if (IsMyTime(6.60f)) MoveHand({ m_centerX - 30, m_topY + 50 }, 0.80f);
+	if (IsMyTime(7.40f)) MoveHand({ m_centerX + 30, m_topY + 50 }, 0.80f);
 
-	if (IsMyTime(7.87f))
+	if (IsMyTime(9.50f)) m_hand->SetFist(true);
+	if (IsMyTime(9.70f)) MoveHand({ m_centerX, m_highY }, 0.50f);
+	if (IsMyTime(10.30f)) MoveHand({ m_centerX, m_floorY + 50 }, 0.07f);
+
+	if (IsMyTime(10.40f))
 	{
-		Hit(0.25f, 16.f);
+		GET_SINGLE(Core)->ShakeScreen(0.25f, 16.f);
 		GET_SINGLE(Core)->DestroyFakeWindow();
 		GET_SINGLE(Core)->SetBusyCursor(false);
 		m_playing = false;
 	}
 
-	float remain = m_targetY - m_hand->GetPos().y;
-	if (remain * m_velocity > 0.f)
-		m_hand->Translate({ 0.f, m_velocity * fDT });
+	Vec2 target = m_target - m_hand->GetPos();
+	if (target.Dot(m_velocity) > 0.f)
+		m_hand->Translate(m_velocity * fDT);
 }
 
 void MasterHandAppearManager::Render(HDC hdc)
 {
 	HWND fake = GET_SINGLE(Core)->GetFakeHwnd();
-	if (!m_playing || m_time < 5.90f || fake == nullptr)
+	if (!m_playing || m_time < 7.10f || fake == nullptr)
 		return;
 
-	bool active = ::GetForegroundWindow() == GET_SINGLE(Core)->GetHwnd();
-	BrushType brushType = active ? BrushType::CloseActive : BrushType::CloseInactive;
-	HBRUSH brush = GET_SINGLE(ResourceManager)->GetBrush(brushType);
-	int radius = ::MulDiv(8, ::GetDpiForWindow(fake), 96);
+	HBRUSH brush = GET_SINGLE(ResourceManager)->GetBrush(BrushType::CloseInactive);
+	int radius = ::MulDiv(8, ::GetDpiForSystem(), DESKTOP_DPI);
 	RECT rt = m_closeRect;
 
 	RECT body = { rt.left, rt.top, rt.right - radius, rt.bottom };
@@ -109,7 +119,7 @@ void MasterHandAppearManager::Render(HDC hdc)
 	::FillRect(hdc, &body, brush);
 	::FillRect(hdc, &side, brush);
 	{
-		GDISelector brushSel(hdc, brushType);
+		GDISelector brushSel(hdc, BrushType::CloseInactive);
 		GDISelector penSel(hdc, PenType::Hollow);
 		::Ellipse(hdc, rt.right - radius * 2, rt.top, rt.right + 1, rt.top + radius * 2 + 1);
 	}
@@ -122,7 +132,7 @@ void MasterHandAppearManager::Render(HDC hdc)
 	}
 }
 
-void MasterHandAppearManager::SetCloseRect()
+void MasterHandAppearManager::SetCloseBarRect()
 {
 	m_closeRect = {};
 	HWND fake = GET_SINGLE(Core)->GetFakeHwnd();
@@ -130,18 +140,13 @@ void MasterHandAppearManager::SetCloseRect()
 	::DwmGetWindowAttribute(fake, DWMWA_CAPTION_BUTTON_BOUNDS, &area, sizeof(area));
 	RECT wr = {};
 	::GetWindowRect(fake, &wr);
-	int width = ::MulDiv(46, ::GetDpiForWindow(fake), 96);
+	int width = ::MulDiv(46, ::GetDpiForSystem(), DESKTOP_DPI);
 	m_closeRect = { wr.left + area.right - 1 - width, wr.top + area.top + 1,
 		wr.left + area.right - 1, wr.top + area.bottom };
 }
 
-void MasterHandAppearManager::MoveHand(float targetY, float duration)
+void MasterHandAppearManager::MoveHand(Vec2 target, float duration)
 {
-	m_targetY = targetY;
-	m_velocity = (targetY - m_hand->GetPos().y) / duration;
-}
-
-void MasterHandAppearManager::Hit(float duration, float power)
-{
-	GET_SINGLE(Core)->ShakeScreen(duration, power);
+	m_target = target;
+	m_velocity = (target - m_hand->GetPos()) / duration;
 }

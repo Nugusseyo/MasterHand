@@ -107,10 +107,10 @@ void Window::Create()
 
 void Window::CreateFake()
 {
-    DWORD style = (WS_OVERLAPPEDWINDOW & ~(WS_THICKFRAME | WS_MAXIMIZEBOX)) | WS_DISABLED;
+    DWORD style = (WS_OVERLAPPEDWINDOW & ~WS_THICKFRAME & ~WS_MAXIMIZEBOX) | WS_DISABLED;
     UINT dpi = ::GetDpiForSystem();
-    RECT rt = { 0, 0, ::MulDiv(FAKE_WIDTH, dpi, 96), ::MulDiv(FAKE_HEIGHT, dpi, 96) };
-    ::AdjustWindowRect(&rt, style, FALSE);
+    RECT rt = { 0, 0, ::MulDiv(FAKE_WIDTH, dpi, DESKTOP_DPI), ::MulDiv(FAKE_HEIGHT, dpi, DESKTOP_DPI) };
+    ::AdjustWindowRect(&rt, style, false);
     int w = rt.right - rt.left;
     int h = rt.bottom - rt.top;
 

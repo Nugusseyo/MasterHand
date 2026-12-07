@@ -8,4 +8,7 @@ protected:
 	void OnUpdate() override;
 	void OnRender(HDC hdc) override;
 	void OnRelease() override;
+private:
+	int  m_iconIndex = -1;
+	bool m_highlight = false;
 };

@@ -17,7 +17,7 @@ void Core::MainUpdate()
 	while (m_physicsAccum >= FIXED_DT)
 	{
 		// 힘 -> 속도 -> 위치 (이걸 적분한다고 한다)
-		GET_SINGLE(SceneManager)->FixedUpdate(FIXED_DT);   
+		GET_SINGLE(SceneManager)->FixedUpdate(FIXED_DT);
 		// 겹침 -> 밀어내기(Resolve) -> Enter/Stay/Exit
 		GET_SINGLE(CollisionManager)->Update();            
 		m_physicsAccum -= FIXED_DT;

@@ -18,6 +18,7 @@ private:
 	void RegisterBrushes();
 	void RegisterPens();
 	void RegisterFonts();
+	void RegisterIconTextures();
 private:
 	HPEN m_pens[(int)PenType::END] = {};
 	HBRUSH m_brushes[(int)BrushType::END] = {};
