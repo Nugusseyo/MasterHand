@@ -17,7 +17,7 @@ private:
     void  StartDash(float dirX);
     void  UpdateDash();
     void  UpdateAnimation(float dirX);
-    void  Fire();
+    void  Punch();
 private:
     Rigidbody* m_rb;
     Animator* m_animator;
@@ -29,7 +29,8 @@ private:
     Key m_keyAttack = Key::X;
     Key m_keyDash = Key::C;
 
-    float m_fireTimer = 0.f;
+    // 펀치
+    float m_punchCooldown = 0.f;
 
     // 대쉬 관련 변수들
     float m_dashTimer = 0.f;

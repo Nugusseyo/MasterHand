@@ -22,6 +22,7 @@ enum class PenType
 {
 	Green,
 	Red,
+	Guide,
 	END
 };
 enum class FontType

@@ -1,12 +1,14 @@
-#include "pch.h"
+ï»¿#include "pch.h"
 #include "SceneManager.h"
 #include "GameScene.h"
 #include "TitleScene.h"
+#include "DrawScene.h"
 #include "CollisionManager.h"
 void SceneManager::Init()
 {
 	RegisterScene<GameScene>(L"Game");
 	RegisterScene<TitleScene>(L"Title");
+	RegisterScene<DrawScene>(L"Draw");
 
 	LoadScene(L"Title");
 }
@@ -39,11 +41,11 @@ void SceneManager::Update()
 {
 	if (m_curScene != nullptr)
 		m_curScene->Update();
-	//// ¿¹¾àµÈ ¾ÀÀÌ ÀÖÀ¸¸é
+	//// ì˜ˆì•½ëœ ì”¬ì´ ìžˆìœ¼ë©´
 	//if (m_nextScene != nullptr)
 	//{
 	//	GET_SINGLE(CollisionManager)->Clear();
-	//	// ÇöÀç ¾À ÀÖÀ¸¸é
+	//	// í˜„ìž¬ ì”¬ ìžˆìœ¼ë©´
 	//	if (m_curScene != nullptr)
 	//		m_curScene->Release();
 

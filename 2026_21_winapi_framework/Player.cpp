@@ -2,7 +2,7 @@
 #include "Player.h"
 #include "SceneManager.h"
 #include "Scene.h"
-#include "Bullet.h"
+#include "Fist.h"
 #include "ResourceManager.h"
 #include "Texture.h"
 #include "BoxCollider.h"
@@ -24,50 +24,6 @@ Player::Player()
 	SetSize(m_animator->GetFrameSize());
 	// size
 }
-//void Player::Render(HDC hdc)
-//{
-//	//Utils::DrawTextureAlpha(hdc, m_tex, GetPos(), GetSize(), 128);
-///*	RECT r = Utils::MakeRect(GetPos(), GetSize());
-//	BLENDFUNCTION bf = { AC_SRC_OVER, 0, 128, 0 };
-//	::AlphaBlend(hdc, r.left, r.top, r.right - r.left, r.bottom - r.top,
-//		m_tex->GetTextureDC(), 0, 0, m_tex->GetWidth(), m_tex->GetHeight(), bf);
-//	
-//	*/
-//	//Utils::DrawTextureRotated(hdc, m_tex, GetPos(), GetSize(), m_angle);
-//	//float rad = DegToRad(m_angle);
-//	//Vec2 halfSize = GetSize() / 2.f;
-//	//Vec2 lt = GetPos() + Vec2{-halfSize.x, -halfSize.y}.Rotated(rad);
-//	//Vec2 rt = GetPos() + Vec2{halfSize.x, -halfSize.y}.Rotated(rad);
-//	//Vec2 lb = GetPos() + Vec2{-halfSize.x, halfSize.y}.Rotated(rad);
-//	//POINT pts[3] = { {(LONG)lt.x, (LONG)lt.y}, {(LONG)rt.x, (LONG)rt.y},{(LONG)lb.x, (LONG)lb.y} };
-//
-//	//::PlgBlt(hdc, pts,
-//	//	m_tex->GetTextureDC(), 0, 0, m_tex->GetWidth(), m_tex->GetHeight(),
-//	//	m_tex->GetMask(), 0, 0);
-//
-//	//Utils::DrawTexture(hdc, m_tex, GetPos(), GetSize());
-//
-//	// 비용 차이
-//	// plgblt >>>> trans >> stertch >> bit
-//	
-//	//Utils::DrawEllipse(hdc, GetPos(), GetSize());
-//	//RECT rt = Utils::MakeRect(GetPos(), GetSize());
-//	//::BitBlt(hdc, rt.left, rt.top, m_tex->GetWidth(), m_tex->GetHeight(),
-//	//	m_tex->GetTextureDC(), 0, 0, SRCCOPY);
-//	//::TransparentBlt(hdc, rt.left, rt.top, m_tex->GetWidth(), m_tex->GetHeight(),
-//	//	m_tex->GetTextureDC(), 0, 0, m_tex->GetWidth(), m_tex->GetHeight()
-//	//,RGB(255,0,255));
-//	//::TransparentBlt(hdc, rt.left, rt.top, rt.right - rt.left, rt.bottom - rt.top,
-//	//	m_tex->GetTextureDC(), 0, 0, m_tex->GetWidth(), m_tex->GetHeight()
-//	//	, RGB(255, 0, 255));
-//	///::BitBlt();
-//	//int width = rt.right - rt.left;
-//	//int height = rt.bottom - rt.top;
-//	//::StretchBlt(hdc, rt.left, rt.top, width, height,
-//	//	m_tex->GetTextureDC(), 0, 0, m_tex->GetWidth(), m_tex->GetHeight()
-//	//	,SRCCOPY);
-//
-//}
 
 void Player::Update()
 {
@@ -84,10 +40,10 @@ void Player::Update()
 	float dirX = Move();
 	Jump(onGround);
 	StartDash(dirX);
+	Punch();
 	UpdateAnimation(dirX);
 }
 
-// 좌우 이동
 float Player::Move()
 {
 	constexpr float MOVE_SPEED = 300.f;
@@ -149,7 +105,6 @@ void Player::UpdateDash()
 		m_rb->SetUseGravity(true);
 }
 
-// 움직이면 Walk, 멈추면 Idle.
 void Player::UpdateAnimation(float dirX)
 {
 	m_animator->Play(dirX != 0.f ? L"Walk" : L"Idle");
@@ -177,26 +132,18 @@ bool Player::StandOnScreenBottom()
 	return onGround;
 }
 
-// 주먹으로 교체 예정
-void Player::Fire()
+void Player::Punch()
 {
-	// scene.AddObject();
-	// 1. 씬매니저 통해서 하기
+	constexpr float PUNCH_COOLDOWN = 0.3f;
+	if (m_punchCooldown > 0.f)
+		m_punchCooldown -= fDT;
+	if (!GET_KEYDOWN(m_keyAttack) || m_punchCooldown > 0.f)
+		return;
+
+	Vec2 dir = { m_animator->GetFlipX() ? -1.f : 1.f, 0.f };
 	Scene* scene = GET_SINGLE(SceneManager)->GetCurScene();
-	Bullet* bullet = scene->AddObject<Bullet>(Layer::PlayerBullet);
-	bullet->SetSize({ 10.f, 20.f });
-	bullet->SetPos(GetPos() - Vec2{ 0.f, GetSize().y / 2 });
-	//bullet->SetVelocity({0.f, -500.f});
-	static float angle = 0.f;
-	bullet->SetVelocity(Vec2::FromAngle(DegToRad(angle)) * 200.f);
-	angle += 10.f;
-
-	//// 2. 씬을 주입시키는거야
-	//m_scene->addobject();
-
-	//// 3. 층을 나누는거야.
-
-	//// 4. 오브젝
-
-	//// 5. IObjectSpawner
+	Fist* fist = scene->AddObject<Fist>(Layer::PlayerAttack);
+	fist->SetSize({ 5.f, 5.f });
+	fist->SetOwner(this, dir);
+	m_punchCooldown = PUNCH_COOLDOWN;
 }
