@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "Object.h"
 class Texture; class Animator;
 class Rigidbody;
@@ -12,12 +12,31 @@ public:
     //void Render(HDC hdc) override;
     //void SetScene(Scene* scene) { m_scene = scene; }
 private:
-    void Fire();
+    float Move();
+    void  Jump(bool onGround);
+    void  StartDash(float dirX);
+    void  UpdateDash();
+    void  UpdateAnimation(float dirX);
+    void  Fire();
 private:
     Rigidbody* m_rb;
     Animator* m_animator;
+
+    // 키 바인딩을 위한 변수로 빼두기
+    Key m_keyLeft = Key::LEFT;
+    Key m_keyRight = Key::RIGHT;
+    Key m_keyJump = Key::Z;
+    Key m_keyAttack = Key::X;
+    Key m_keyDash = Key::C;
+
     float m_fireTimer = 0.f;
+
+    // 대쉬 관련 변수들
+    float m_dashTimer = 0.f;
+    float m_dashCooldown = 0.f;
+    float m_dashDir = 1.f;
+    bool  m_canDash = true;
+
     Texture* m_tex;
     //Scene* m_scene;
 };
-

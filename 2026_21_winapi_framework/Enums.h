@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 enum class Layer
 {
 	BackGround,
@@ -6,6 +6,7 @@ enum class Layer
 	Enemy,
 	Player,
 	PlayerBullet,
+	PlayerAttack,
 	EnemyBullet,
 	Effect,
 	END

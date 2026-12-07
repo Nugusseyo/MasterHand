@@ -1,4 +1,4 @@
-#include "pch.h"
+ï»¿#include "pch.h"
 #include "Player.h"
 #include "SceneManager.h"
 #include "Scene.h"
@@ -47,7 +47,7 @@ Player::Player()
 //
 //	//Utils::DrawTexture(hdc, m_tex, GetPos(), GetSize());
 //
-//	// ºñ¿ë Â÷ÀÌ
+//	// ë¹„ìš© ì°¨ì´
 //	// plgblt >>>> trans >> stertch >> bit
 //	
 //	//Utils::DrawEllipse(hdc, GetPos(), GetSize());
@@ -71,75 +71,93 @@ Player::Player()
 
 void Player::Update()
 {
-	/*if (GET_KEY(Key::LEFT))
-		Translate({ -100.f * fDT, 0 });
-	if (GET_KEY(Key::RIGHT))
-		Translate({ 100.f * fDT, 0 });
-	if (GET_KEY(Key::UP))
-		Translate({ 0,-100.f * fDT });
-	if (GET_KEY(Key::DOWN))
-		Translate({ 0,100.f * fDT });*/
-	StandOnScreenBottom();
-	Vec2 dir = {};
-	if (GET_KEY(Key::LEFT))  dir.x -= 1.f;
-	if (GET_KEY(Key::RIGHT)) dir.x += 1.f;
-	//if (GET_KEY(Key::UP))    dir.y -= 1.f;
-	if (GET_KEYDOWN(Key::UP))
-		m_rb->AddImpulse({ 0.f, -400.f * m_rb->GetMass() });
-	//if (GET_KEY(Key::DOWN))  dir.y += 1.f;
-	if (GET_KEY(Key::Q)) Rotate(-90.f * fDT);
-	if (GET_KEYDOWN(Key::E)) Rotate(90.f);
-	Vec2 pos = GetPos() + dir.Normalized() * 100.f * fDT;
-	Vec2 half = GetSize() / 2.f;
-	pos.x = std::clamp(pos.x, half.x, WINDOW_WIDTH - half.x);
-	pos.y = std::clamp(pos.y, half.y, WINDOW_HEIGHT - half.y);
+	bool onGround = StandOnScreenBottom() || m_rb->IsGrounded();
+	if (onGround)
+		m_canDash = true; // ê³µì¤‘ì—ì„œëŠ” ëŒ€ì‰¬ í•œë²ˆë§Œ
 
-	SetPos(pos);
-	bool isMove = GET_KEY(Key::LEFT) || GET_KEY(Key::RIGHT) || GET_KEY(Key::UP) || GET_KEY(Key::DOWN);
-	m_animator->Play(isMove ? L"Walk" : L"Idle");
-	if (GET_KEY(Key::LEFT)) m_animator->SetFlipX(true);
-	if (GET_KEY(Key::RIGHT))m_animator->SetFlipX(false);
-	//if (isMove)
-	//{
-	//	m_animator->Play(L"Walk");
-	//}
-	//else
-	//	m_animator->Play(L"Idle");
-	
-	// ¹ÛÀ¸·Î ¸ø³ª°¡°Ô clamp
-
-
-
-	constexpr float FIRE_INTERVAL = 0.1f;
-	if (m_fireTimer > 0.f)
-		m_fireTimer -= fDT;
-	//if (GET_KEY(Key::SPACE) && m_fireTimer <= 0.f)
-	if (GET_KEY(Key::SPACE))
+	// ëŒ€ì‰¬ ì¤‘ì´ë©´ ì´ë™/ì í”„ ë§‰ê³  ëŒ€ì‰¬ë§Œ
+	if (m_dashTimer > 0.f)
 	{
-		Fire();
-		m_fireTimer += FIRE_INTERVAL;
+		UpdateDash();
+		return;
 	}
-
-	if (GET_KEYDOWN(Key::Z))
-		Scale(0.5f);
-	// 1ÃÊ¿¡ 2¹è¾¿ Ä¿Áö°Ô ÇØÁÖ¼¼¿ä.
-	if (GET_KEY(Key::X))
-		Scale(std::pow(2.f, fDT));
-		// x^60 = 2;
-		// 
-
-	//if (GET_KEYDOWN(Key::SPACE))
-	//	GET_SINGLE(SceneManager)->LoadScene(L"Title");
-	//Vec2 pos = GetPos();
-	//if (GET_KEY(Key::LEFT))
-	//	Translate();
-	////	pos.x -= 100.f * fDT;
-	//if(GET_KEY(Key::RIGHT))
-	//	pos.x += 100.f * fDT;
-	//SetPos(pos);
+	float dirX = Move();
+	Jump(onGround);
+	StartDash(dirX);
+	UpdateAnimation(dirX);
 }
 
-// È­¸é ¾Æ·¡·Î ³»·Á°¬À¸¸é ¿Ã·Á³õ°í ¶³¾îÁö´ø ¼Óµµ¸¦ Áö¿î´Ù
+// ì¢Œìš° ì´ë™
+float Player::Move()
+{
+	constexpr float MOVE_SPEED = 300.f;
+	float dirX = 0.f;
+	if (GET_KEY(m_keyLeft)) dirX -= 1.f;
+	if (GET_KEY(m_keyRight)) dirX += 1.f;
+
+	Vec2 pos = GetPos();
+	pos.x += dirX * MOVE_SPEED * fDT;
+	// ë°–ìœ¼ë¡œ ëª»ë‚˜ê°€ê²Œ clampë¥¼ í•´ì¤€ë‹¤
+	float halfX = GetSize().x / 2.f;
+	pos.x = std::clamp(pos.x, halfX, WINDOW_WIDTH - halfX);
+	SetPos(pos);
+	return dirX;
+}
+
+void Player::Jump(bool onGround)
+{
+	constexpr float JUMP_POWER = 500.f;
+	if (GET_KEYDOWN(m_keyJump) && onGround)
+		m_rb->AddImpulse({ 0.f, -JUMP_POWER * m_rb->GetMass() });
+}
+
+void Player::StartDash(float dirX)
+{
+	constexpr float DASH_TIME = 0.15f;
+	constexpr float DASH_COOLDOWN = 0.5f;
+	if (m_dashCooldown > 0.f)
+		m_dashCooldown -= fDT;
+	if (!GET_KEYDOWN(m_keyDash) || m_dashCooldown > 0.f || !m_canDash)
+		return;
+
+	if (dirX != 0.f)
+		m_dashDir = dirX;
+	else
+		m_dashDir = m_animator->GetFlipX() ? -1.f : 1.f;
+
+	m_dashTimer = DASH_TIME;
+	m_dashCooldown = DASH_COOLDOWN;
+	m_canDash = false;
+
+	m_rb->SetUseGravity(false);
+	m_rb->SetVelocity({ 0.f, 0.f });
+}
+
+void Player::UpdateDash()
+{
+	constexpr float DASH_SPEED = 900.f;
+	Vec2 pos = GetPos();
+	pos.x += m_dashDir * DASH_SPEED * fDT;
+
+	// ë°–ìœ¼ë¡œ ëª»ë‚˜ê°€ê²Œ clamp
+	float halfX = GetSize().x / 2.f;
+	pos.x = std::clamp(pos.x, halfX, WINDOW_WIDTH - halfX);
+	SetPos(pos);
+
+	m_dashTimer -= fDT;
+	if (m_dashTimer <= 0.f)
+		m_rb->SetUseGravity(true);
+}
+
+// ì›€ì§ì´ë©´ Walk, ë©ˆì¶”ë©´ Idle.
+void Player::UpdateAnimation(float dirX)
+{
+	m_animator->Play(dirX != 0.f ? L"Walk" : L"Idle");
+	if (dirX < 0.f) m_animator->SetFlipX(true);
+	if (dirX > 0.f) m_animator->SetFlipX(false);
+}
+
+// í™”ë©´ ì•„ë˜ë¡œ ë‚´ë ¤ê°”ìœ¼ë©´ ì˜¬ë ¤ë†“ê³  ë–¨ì–´ì§€ë˜ ì†ë„ë¥¼ ì§€ìš´ë‹¤
 bool Player::StandOnScreenBottom()
 {
 	Vec2 pos = GetPos();
@@ -159,27 +177,26 @@ bool Player::StandOnScreenBottom()
 	return onGround;
 }
 
-
-
+// ì£¼ë¨¹ìœ¼ë¡œ êµì²´ ì˜ˆì •
 void Player::Fire()
 {
 	// scene.AddObject();
-	// 1. ¾À¸Å´ÏÀú ÅëÇØ¼­ ÇÏ±â
+	// 1. ì”¬ë§¤ë‹ˆì € í†µí•´ì„œ í•˜ê¸°
 	Scene* scene = GET_SINGLE(SceneManager)->GetCurScene();
 	Bullet* bullet = scene->AddObject<Bullet>(Layer::PlayerBullet);
-	bullet->SetSize({10.f, 20.f});
-	bullet->SetPos(GetPos() - Vec2{0.f, GetSize().y / 2});
+	bullet->SetSize({ 10.f, 20.f });
+	bullet->SetPos(GetPos() - Vec2{ 0.f, GetSize().y / 2 });
 	//bullet->SetVelocity({0.f, -500.f});
 	static float angle = 0.f;
-	bullet->SetVelocity(Vec2::FromAngle(DegToRad(angle))* 200.f);
+	bullet->SetVelocity(Vec2::FromAngle(DegToRad(angle)) * 200.f);
 	angle += 10.f;
-	
-	//// 2. ¾ÀÀ» ÁÖÀÔ½ÃÅ°´Â°Å¾ß
+
+	//// 2. ì”¬ì„ ì£¼ì…ì‹œí‚¤ëŠ”ê±°ì•¼
 	//m_scene->addobject();
 
-	//// 3. ÃşÀ» ³ª´©´Â°Å¾ß.
+	//// 3. ì¸µì„ ë‚˜ëˆ„ëŠ”ê±°ì•¼.
 
-	//// 4. ¿ÀºêÁ§
+	//// 4. ì˜¤ë¸Œì 
 
 	//// 5. IObjectSpawner
 }
