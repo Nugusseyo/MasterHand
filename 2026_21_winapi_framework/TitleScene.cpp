@@ -11,6 +11,8 @@ void TitleScene::OnUpdate()
 		GET_SINGLE(SceneManager)->LoadScene(L"Game");
 	if (GET_KEYDOWN(Key::D))
 		GET_SINGLE(SceneManager)->LoadScene(L"Draw");
+	if (GET_KEYDOWN(Key::F))
+		GET_SINGLE(SceneManager)->LoadScene(L"MasterHandTest");
 }
 
 void TitleScene::OnRender(HDC hdc)

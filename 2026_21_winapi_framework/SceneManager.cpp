@@ -4,11 +4,14 @@
 #include "TitleScene.h"
 #include "DrawScene.h"
 #include "CollisionManager.h"
+#include "MasterHandTestScene.h"
+
 void SceneManager::Init()
 {
 	RegisterScene<GameScene>(L"Game");
 	RegisterScene<TitleScene>(L"Title");
 	RegisterScene<DrawScene>(L"Draw");
+	RegisterScene<MasterHandTestScene>(L"MasterHandTest");
 
 	LoadScene(L"Title");
 }

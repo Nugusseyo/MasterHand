@@ -16,6 +16,8 @@ enum class BrushType
 {
 	Hollow,
 	Pink,
+	CloseActive,
+	CloseInactive,
 	END
 };
 enum class PenType
@@ -24,9 +26,12 @@ enum class PenType
 	Red,
 	Guide,
 	Paint,
+	Blue,
+	Hollow,
 	END
 };
 enum class FontType
 {
-
+	CaptionIcon,
+	END
 };
