@@ -30,7 +30,9 @@ private:
     Key m_keyDash = Key::C;
 
     // 펀치
-    float m_punchCooldown = 0.f;
+    float  m_punchCooldown = 0.f;
+    size_t m_comboStep = 0;      // 지금 몇번째 펀치
+    float  m_comboTimer = 0.f;
 
     // 대쉬 관련 변수들
     float m_dashTimer = 0.f;

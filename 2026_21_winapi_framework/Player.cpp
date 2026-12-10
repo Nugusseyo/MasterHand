@@ -8,6 +8,21 @@
 #include "BoxCollider.h"
 #include "Animator.h"
 #include "Rigidbody.h"
+
+// 콤보 펀치 수치 (잽 → 스트레이트 → 어퍼컷)
+struct PunchInfo
+{
+	Vec2  dir;
+	float range;
+	float time; 
+	float size;
+};
+const PunchInfo COMBO[] =
+{
+	{ { 1.f,  0.f  }, 50.f, 0.12f, 12.f },  
+	{ { 1.f,  0.f  }, 80.f, 0.18f, 16.f }, 
+};
+
 Player::Player()
 {
 	m_rb = AddComponent<Rigidbody>();
@@ -29,9 +44,9 @@ void Player::Update()
 {
 	bool onGround = StandOnScreenBottom() || m_rb->IsGrounded();
 	if (onGround)
-		m_canDash = true; // 공중에서는 대쉬 한번만
+		m_canDash = true;
 
-	// 대쉬 중이면 이동/점프 막고 대쉬만
+	// 대쉬 중이면 이동, 점프 막고 대쉬만
 	if (m_dashTimer > 0.f)
 	{
 		UpdateDash();
@@ -53,7 +68,7 @@ float Player::Move()
 
 	Vec2 pos = GetPos();
 	pos.x += dirX * MOVE_SPEED * fDT;
-	// 밖으로 못나가게 clamp를 해준다
+
 	float halfX = GetSize().x / 2.f;
 	pos.x = std::clamp(pos.x, halfX, WINDOW_WIDTH - halfX);
 	SetPos(pos);
@@ -134,16 +149,41 @@ bool Player::StandOnScreenBottom()
 
 void Player::Punch()
 {
-	constexpr float PUNCH_COOLDOWN = 0.3f;
+	constexpr float PUNCH_COOLDOWN = 0.15f; // 펀치 사이 최소 간격
+	constexpr float COMBO_WINDOW = 0.4f; // 이 안에 누르면 다음 펀치
+	constexpr float FINISH_COOLDOWN = 0.5f;
+
 	if (m_punchCooldown > 0.f)
 		m_punchCooldown -= fDT;
+	if (m_comboTimer > 0.f)
+	{
+		m_comboTimer -= fDT;
+		if (m_comboTimer <= 0.f)
+			m_comboStep = 0;
+	}
 	if (!GET_KEYDOWN(m_keyAttack) || m_punchCooldown > 0.f)
 		return;
 
-	Vec2 dir = { m_animator->GetFlipX() ? -1.f : 1.f, 0.f };
+	const PunchInfo& info = COMBO[m_comboStep];
+	float facing = m_animator->GetFlipX() ? -1.f : 1.f;
+	Vec2 dir = { info.dir.x * facing, info.dir.y };
+
 	Scene* scene = GET_SINGLE(SceneManager)->GetCurScene();
 	Fist* fist = scene->AddObject<Fist>(Layer::PlayerAttack);
-	fist->SetSize({ 5.f, 5.f });
+	fist->SetSize({ info.size, info.size });
 	fist->SetOwner(this, dir);
-	m_punchCooldown = PUNCH_COOLDOWN;
+	fist->SetPunch(info.range, info.time);
+
+	++m_comboStep;
+	if (m_comboStep >= std::size(COMBO))
+	{
+		m_comboStep = 0;
+		m_comboTimer = 0.f;
+		m_punchCooldown = FINISH_COOLDOWN;
+	}
+	else
+	{	
+		m_comboTimer = COMBO_WINDOW;
+		m_punchCooldown = PUNCH_COOLDOWN;
+	}
 }

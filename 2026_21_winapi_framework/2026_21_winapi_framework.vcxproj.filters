@@ -181,6 +181,12 @@
     <ClInclude Include="TraceGuide.h">
       <Filter>PMS</Filter>
     </ClInclude>
+    <ClInclude Include="Canvas.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
+    <ClInclude Include="Palette.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="2026_21_winapi_framework.rc">
@@ -293,6 +299,12 @@
       <Filter>PMS</Filter>
     </ClCompile>
     <ClCompile Include="TraceGuide.cpp">
+      <Filter>PMS</Filter>
+    </ClCompile>
+    <ClCompile Include="Canvas.cpp">
+      <Filter>PMS</Filter>
+    </ClCompile>
+    <ClCompile Include="Palette.cpp">
       <Filter>PMS</Filter>
     </ClCompile>
   </ItemGroup>
