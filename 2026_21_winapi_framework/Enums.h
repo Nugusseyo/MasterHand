@@ -8,6 +8,7 @@ enum class Layer
 	PlayerBullet,
 	EnemyBullet,
 	Effect,
+	UI,
 	END
 };
 
@@ -16,7 +17,12 @@ enum class BrushType
 	Hollow,
 	Pink,
 	CloseActive,
-	CloseInactive,
+	CloseBtn,
+	HpShadow,
+	HpBack,
+	HpFill,
+	HpTag,
+	HpAccent,
 	END
 };
 enum class PenType
@@ -25,10 +31,12 @@ enum class PenType
 	Green,
 	Red,
 	Blue,
+	HpOutline,
 	END
 };
 enum class FontType
 {
-	CaptionIcon,
+	CaptionName,
+	BossName,
 	END
 };

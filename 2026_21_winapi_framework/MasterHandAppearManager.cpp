@@ -110,7 +110,7 @@ void MasterHandAppearManager::Render(HDC hdc)
 	if (!m_playing || m_time < 7.10f || fake == nullptr)
 		return;
 
-	HBRUSH brush = GET_SINGLE(ResourceManager)->GetBrush(BrushType::CloseInactive);
+	HBRUSH brush = GET_SINGLE(ResourceManager)->GetBrush(BrushType::CloseBtn);
 	int radius = ::MulDiv(8, ::GetDpiForSystem(), DESKTOP_DPI);
 	RECT rt = m_closeRect;
 
@@ -119,12 +119,12 @@ void MasterHandAppearManager::Render(HDC hdc)
 	::FillRect(hdc, &body, brush);
 	::FillRect(hdc, &side, brush);
 	{
-		GDISelector brushSel(hdc, BrushType::CloseInactive);
+		GDISelector brushSel(hdc, BrushType::CloseBtn);
 		GDISelector penSel(hdc, PenType::Hollow);
 		::Ellipse(hdc, rt.right - radius * 2, rt.top, rt.right + 1, rt.top + radius * 2 + 1);
 	}
 	{
-		GDISelector font(hdc, FontType::CaptionIcon);
+		GDISelector font(hdc, FontType::CaptionName);
 		Vec2 pos = { (rt.left + rt.right) * 0.5f, (rt.top + rt.bottom) * 0.5f };
 		Vec2 size = { rt.right - rt.left, rt.bottom - rt.top };
 		Utils::DrawTextColorBox(hdc, pos, size, L"\uE8BB", RGB(255, 255, 255));

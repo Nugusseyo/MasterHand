@@ -4,7 +4,7 @@
 #include<assert.h>
 Texture::~Texture()
 {
-	::DeleteDC(m_hFlipDC);       // 거울 판도 붓 → 종이 순서로
+	::DeleteDC(m_hFlipDC);
 	::DeleteObject(m_hFlipBit);
 	::DeleteObject(m_hMaskBit);
 	::DeleteDC(m_hDC);

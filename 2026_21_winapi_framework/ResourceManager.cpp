@@ -23,7 +23,12 @@ void ResourceManager::RegisterBrushes()
 	m_brushes[(int)BrushType::Pink] = ::CreateSolidBrush(RGB(255, 0, 255));
 	m_brushes[(int)BrushType::Hollow] = (HBRUSH)::GetStockObject(HOLLOW_BRUSH);
 	m_brushes[(int)BrushType::CloseActive] = ::CreateSolidBrush(RGB(196, 43, 28));
-	m_brushes[(int)BrushType::CloseInactive] = ::CreateSolidBrush(RGB(224, 163, 157));
+	m_brushes[(int)BrushType::CloseBtn] = ::CreateSolidBrush(RGB(224, 163, 157));
+	m_brushes[(int)BrushType::HpShadow] = ::CreateSolidBrush(RGB(22, 6, 12));
+	m_brushes[(int)BrushType::HpBack] = ::CreateSolidBrush(RGB(64, 14, 26));
+	m_brushes[(int)BrushType::HpFill] = ::CreateSolidBrush(RGB(232, 28, 52));
+	m_brushes[(int)BrushType::HpTag] = ::CreateSolidBrush(RGB(16, 8, 12));
+	m_brushes[(int)BrushType::HpAccent] = ::CreateSolidBrush(RGB(255, 255, 255));
 }
 
 void ResourceManager::RegisterPens()
@@ -32,53 +37,53 @@ void ResourceManager::RegisterPens()
 	m_pens[(int)PenType::Green] = ::CreatePen(PS_SOLID, 1, RGB(0, 255, 0));
 	m_pens[(int)PenType::Red] = ::CreatePen(PS_SOLID, 1, RGB(255, 0, 0));
 	m_pens[(int)PenType::Blue] = ::CreatePen(PS_SOLID, 2, RGB(0, 0, 255));
+	m_pens[(int)PenType::HpOutline] = ::CreatePen(PS_SOLID, 2, RGB(255, 255, 255));
 }
 
 void ResourceManager::RegisterFonts()
 {
 	UINT dpi = ::GetDpiForSystem();
-	m_fonts[(int)FontType::CaptionIcon] = ::CreateFontW(-::MulDiv(10, dpi, DESKTOP_DPI), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+	m_fonts[(int)FontType::CaptionName] = ::CreateFontW(-::MulDiv(10, dpi, DESKTOP_DPI), 0, 0, 0, FW_NORMAL, false, false, false,
 		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Segoe Fluent Icons");
+	m_fonts[(int)FontType::BossName] = ::CreateFontW(-24, 0, 0, 0, FW_BOLD, true, false, false,
+		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Bahnschrift SemiBold Condensed");
 }
 
 void ResourceManager::RegisterIconTextures()
 {
 	HDC mainDC = GET_SINGLE(Core)->GetMainDC();
+	HDC bitmapDC = ::CreateCompatibleDC(mainDC);
 	vector<IconData>& icons = GET_SINGLE(COMManager)->GetIconData();
 	for (size_t i = 0; i < icons.size(); ++i)
 	{
-		if (icons[i].bitmap == nullptr)
-			continue;
+		BITMAP bitmap = {};
 
-		DIBSECTION ds = {};
-		::GetObject(icons[i].bitmap, sizeof(DIBSECTION), &ds);
-		if (ds.dsBm.bmBits == nullptr || ds.dsBm.bmBitsPixel != 32)
-			continue;
+		::GetObject(icons[i].bitmap, sizeof(BITMAP), &bitmap);
 
-		BITMAPINFO bi = {};
-		bi.bmiHeader = ds.dsBmih;
-		bi.bmiHeader.biCompression = BI_RGB;
-		void* bits = nullptr;
-		HBITMAP canvas = ::CreateDIBSection(mainDC, &bi, DIB_RGB_COLORS, &bits, nullptr, 0);
-		if (canvas == nullptr)
-			continue;
+		int wid = bitmap.bmWidth;
+		int hei = bitmap.bmHeight;
 
-		const BYTE* srcPx = (const BYTE*)ds.dsBm.bmBits;
-		BYTE* dstPx = (BYTE*)bits;
-		int count = ds.dsBm.bmWidth * ds.dsBm.bmHeight;
-		for (int p = 0; p < count * 4; p += 4)
-		{
-			int a = srcPx[p + 3];
-			dstPx[p + 0] = (BYTE)((srcPx[p + 0] * a + 255 * (255 - a)) / 255);
-			dstPx[p + 1] = (BYTE)((srcPx[p + 1] * a) / 255);
-			dstPx[p + 2] = (BYTE)((srcPx[p + 2] * a + 255 * (255 - a)) / 255);
-			dstPx[p + 3] = 0;
-		}
+		ICONINFO iconInfo = {};
+		iconInfo.fIcon = true;	//true면 Icon임을 나타내는것임.
+		iconInfo.hbmMask = ::CreateBitmap(wid, hei, 1, 1, nullptr); //세번째 인자값은 무조건 1, 마지막은 nullptr
+		iconInfo.hbmColor = icons[i].bitmap;
+		HICON icon = ::CreateIconIndirect(&iconInfo);
+
+		HBITMAP compBitmap = ::CreateCompatibleBitmap(mainDC, wid, hei);
+		HBITMAP old = (HBITMAP)::SelectObject(bitmapDC, compBitmap);
+		RECT rt = { 0, 0, wid, hei };
+		::FillRect(bitmapDC, &rt, m_brushes[(int)BrushType::Pink]);
+		::DrawIconEx(bitmapDC, 0, 0, icon, wid, hei, 0, nullptr, DI_NORMAL);
+		::SelectObject(bitmapDC, old);
+
+		::DestroyIcon(icon);
+		::DeleteObject(iconInfo.hbmMask);
 
 		auto tex = std::make_unique<Texture>();
-		tex->LoadFromBitmap(canvas);
+		tex->LoadFromBitmap(compBitmap);
 		m_textures[L"Icon_" + std::to_wstring(i)] = std::move(tex);
 	}
+	::DeleteDC(bitmapDC);
 }
 
 void ResourceManager::Release()

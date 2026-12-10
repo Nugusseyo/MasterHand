@@ -166,6 +166,15 @@
     <ClInclude Include="Animator.h">
       <Filter>Engine\06. Component\Animation</Filter>
     </ClInclude>
+    <ClInclude Include="UI.h">
+      <Filter>Engine\07. UI</Filter>
+    </ClInclude>
+    <ClInclude Include="HealthBar.h">
+      <Filter>Engine\07. UI</Filter>
+    </ClInclude>
+    <ClInclude Include="TextPopup.h">
+      <Filter>Engine\07. UI</Filter>
+    </ClInclude>
     <ClInclude Include="Splash.h">
       <Filter>Engine\03. Object\Effect</Filter>
     </ClInclude>
@@ -177,6 +186,12 @@
     </ClInclude>
     <ClInclude Include="COMManager.h">
       <Filter>Game\COM</Filter>
+    </ClInclude>
+    <ClInclude Include="AlarmManager.h">
+      <Filter>Engine\02. Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="AlarmStorage.h">
+      <Filter>Engine\02. Manager</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -277,6 +292,12 @@
     <ClCompile Include="Animator.cpp">
       <Filter>Engine\06. Component\Animation</Filter>
     </ClCompile>
+    <ClCompile Include="HealthBar.cpp">
+      <Filter>Engine\07. UI</Filter>
+    </ClCompile>
+    <ClCompile Include="TextPopup.cpp">
+      <Filter>Engine\07. UI</Filter>
+    </ClCompile>
     <ClCompile Include="Splash.cpp">
       <Filter>Engine\03. Object\Effect</Filter>
     </ClCompile>
@@ -291,6 +312,9 @@
     </ClCompile>
     <ClCompile Include="COMManager.cpp">
       <Filter>Game\COM</Filter>
+    </ClCompile>
+    <ClCompile Include="AlarmManager.cpp">
+      <Filter>Engine\02. Manager</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

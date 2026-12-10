@@ -19,6 +19,13 @@ namespace Utils
 		RECT rt = MakeRect(pos, size);
 		::Rectangle(hdc, rt.left, rt.top, rt.right, rt.bottom);
 	}
+	inline void DrawParallelogram(HDC hdc, Vec2 pos, Vec2 size, int skew)
+	{
+		RECT rt = MakeRect(pos, size);
+		POINT pts[4] = { { rt.left + skew, rt.top }, { rt.right + skew, rt.top },
+			{ rt.right, rt.bottom }, { rt.left, rt.bottom } };
+		::Polygon(hdc, pts, 4);
+	}
 	// Å¸¿ø
 	inline void DrawEllipse(HDC hdc, Vec2 pos, Vec2 size)
 	{

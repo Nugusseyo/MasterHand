@@ -77,7 +77,7 @@ void Window::Create()
     RECT windowRt = { 0, 0, WINDOW_WIDTH * SCALE, WINDOW_HEIGHT * SCALE };
     ::AdjustWindowRect(&windowRt, style, false);
     int winW = windowRt.right - windowRt.left;
-    int winH = windowRt.bottom - windowRt.top;
+    int winH = windowRt.bottom - windowRt.top - 1; //알림 방해 금지 모드 안받게 하려고 1픽셀 렌더 x
 
     int windowPosX = (::GetSystemMetrics(SM_CXSCREEN) - winW) / 2;
     int windowPosY = (::GetSystemMetrics(SM_CYSCREEN) - winH) / 2;

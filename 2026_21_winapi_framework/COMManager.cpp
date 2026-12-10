@@ -45,7 +45,7 @@ void COMManager::Init()
 	PITEMID_CHILD pidl = nullptr;
 
 	int iconSize = MulDiv(48, GetDpiForSystem(), DESKTOP_DPI);
-
+	
 	while (item->Next(1, &pidl, nullptr) == S_OK)
 	{
 		STRRET str;
@@ -58,7 +58,7 @@ void COMManager::Init()
 
 		HBITMAP bitmap = nullptr;
 		IShellItemImageFactory* factory = nullptr;
-		if (SHCreateItemFromIDList((PCIDLIST_ABSOLUTE)pidl, IID_PPV_ARGS(&factory)) == S_OK)
+		if (SHCreateItemFromIDList(pidl, IID_PPV_ARGS(&factory)) == S_OK)
 		{
 			factory->GetImage({ iconSize, iconSize }, SIIGBF_ICONONLY, &bitmap);
 			factory->Release();

@@ -5,6 +5,7 @@
 #include "CollisionManager.h"
 #include "SoundManager.h"
 #include "COMManager.h"
+#include "AlarmManager.h"
 void Core::MainUpdate()
 {
 	Time::Update();
@@ -42,6 +43,7 @@ bool Core::Init(HWND hWnd)
 
 	Time::Init();
 	std::srand((unsigned)time(nullptr));
+	GET_SINGLE(AlarmManager)->Init(m_hWnd);
 	GET_SINGLE(COMManager)->Init();
 	GET_SINGLE(ResourceManager)->Init();
 	GET_SINGLE(SceneManager)->Init();
@@ -57,6 +59,7 @@ void Core::CleanUp()
 	::ReleaseDC(m_hSubWnd, m_hSubDC);
 	::ReleaseDC(m_hWnd, m_hDC);
 	GET_SINGLE(COMManager)->Release();
+	GET_SINGLE(AlarmManager)->Release();
 }
 
 

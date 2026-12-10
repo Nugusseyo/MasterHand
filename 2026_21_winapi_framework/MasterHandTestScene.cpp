@@ -1,9 +1,10 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "MasterHandTestScene.h"
 #include "SceneManager.h"
 #include "MasterHandAppearManager.h"
 #include "ResourceManager.h"
 #include "COMManager.h"
+#include "AlarmManager.h"
 
 void MasterHandTestScene::Init()
 {
@@ -30,6 +31,12 @@ void MasterHandTestScene::OnUpdate()
 	if (GET_KEYDOWN(Key::K) && m_iconIndex >= 0)
 		m_highlight = true;
 	GET_SINGLE(MasterHandAppearManager)->Update();
+
+
+
+	//Alarm Test Area. 검사 내용 포함 x 부분
+	if (GET_KEYDOWN(Key::M))
+		GET_SINGLE(AlarmManager)->ToastAlarm(L"Master Hand", L"사용자의 계정이 탈취되었습니다.");
 }
 
 void MasterHandTestScene::OnRender(HDC hdc)
@@ -42,7 +49,7 @@ void MasterHandTestScene::OnRender(HDC hdc)
 	if (tex == nullptr)
 		return;
 
-	const IconData& icon = GET_SINGLE(COMManager)->GetIconData()[m_iconIndex];
+	IconData& icon = GET_SINGLE(COMManager)->GetIconData()[m_iconIndex];
 	Vec2 size = { (float)tex->GetWidth(), (float)tex->GetHeight() };
 	Vec2 pos = { icon.point.x + size.x * 0.5f, icon.point.y + size.y * 0.5f };
 	Utils::DrawTexture(hdc, tex, pos, size);
