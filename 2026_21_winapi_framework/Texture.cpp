@@ -11,10 +11,10 @@ Texture::~Texture()
 	::DeleteObject(m_hBit);
 }
 
-void Texture::Load(const wstring& filePath)
+void Texture::Load(const wstring& filePath, int width, int height)
 {
 	m_hBit = (HBITMAP)::LoadImage(nullptr, filePath.c_str(), IMAGE_BITMAP
-		, 0, 0, LR_LOADFROMFILE | LR_CREATEDIBSECTION);
+		, width, height, LR_LOADFROMFILE | LR_CREATEDIBSECTION);
 
 	// 엄청 중요한거 지우면 준용쌤이 화냄
 	assert(m_hBit);

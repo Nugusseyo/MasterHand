@@ -15,6 +15,8 @@ void GameScene::OnUpdate()
 	// °ÔÀÓ¾À¸¸ÀÇ update
 	if (GET_KEYDOWN(Key::ESC))
 		GET_SINGLE(SceneManager)->LoadScene(L"Title");
+	if (GET_KEYDOWN(Key::F))
+		GET_SINGLE(SceneManager)->LoadScene(L"MasterHandTest");
 }
 void GameScene::OnRender(HDC hdc)
 {

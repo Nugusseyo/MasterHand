@@ -33,4 +33,5 @@ inline int WINDOW_HEIGHT = GetSystemMetrics(SM_CYSCREEN);
 constexpr int SCALE = 1;
 constexpr int FAKE_WIDTH = 800;
 constexpr int FAKE_HEIGHT = 600;
+constexpr int DESKTOP_DPI = 96;
 constexpr float FIXED_DT = 1.f / 60.f;

@@ -44,7 +44,7 @@ void COMManager::Init()
 	folderView->Items(SVGIO_ALLVIEW, IID_PPV_ARGS(&item));
 	PITEMID_CHILD pidl = nullptr;
 
-	int iconSize = MulDiv(48, GetDpiForSystem(), 96);
+	int iconSize = MulDiv(48, GetDpiForSystem(), DESKTOP_DPI);
 
 	while (item->Next(1, &pidl, nullptr) == S_OK)
 	{

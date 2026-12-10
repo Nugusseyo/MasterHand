@@ -28,7 +28,7 @@ int Window::Run(HINSTANCE hInstance, int nCmdShow)
     GET_SINGLE(Core)->SetFakeHwnd(m_hFakeWnd);
     ::SetWindowPos(m_hFakeWnd, m_hWnd, 0, 0, 0, 0,
         SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
-    ::SendMessage(m_hFakeWnd, WM_NCACTIVATE, ::GetForegroundWindow() == m_hWnd, 0);
+    ::SendMessage(m_hFakeWnd, WM_NCACTIVATE, true, 0);
 
     return MessageLoop();
 }
@@ -107,10 +107,10 @@ void Window::Create()
 
 void Window::CreateFake()
 {
-    DWORD style = (WS_OVERLAPPEDWINDOW & ~(WS_THICKFRAME | WS_MAXIMIZEBOX)) | WS_DISABLED;
+    DWORD style = (WS_OVERLAPPEDWINDOW & ~WS_THICKFRAME & ~WS_MAXIMIZEBOX) | WS_DISABLED;
     UINT dpi = ::GetDpiForSystem();
-    RECT rt = { 0, 0, ::MulDiv(FAKE_WIDTH, dpi, 96), ::MulDiv(FAKE_HEIGHT, dpi, 96) };
-    ::AdjustWindowRect(&rt, style, FALSE);
+    RECT rt = { 0, 0, ::MulDiv(FAKE_WIDTH, dpi, DESKTOP_DPI), ::MulDiv(FAKE_HEIGHT, dpi, DESKTOP_DPI) };
+    ::AdjustWindowRect(&rt, style, false);
     int w = rt.right - rt.left;
     int h = rt.bottom - rt.top;
 
@@ -159,13 +159,6 @@ LRESULT Window::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
     case WM_MOUSEWHEEL:
         m_wheelDelta += GET_WHEEL_DELTA_WPARAM(wParam);
         break;
-    case WM_ACTIVATE:
-    {
-        HWND fake = GET_SINGLE(Core)->GetFakeHwnd();
-        if (fake)
-            ::SendMessage(fake, WM_NCACTIVATE, LOWORD(wParam) != WA_INACTIVE, 0);
-    }
-        return ::DefWindowProc(hWnd, message, wParam, lParam);
     case WM_LBUTTONDOWN:
     case WM_RBUTTONDOWN:
     case WM_MBUTTONDOWN:
