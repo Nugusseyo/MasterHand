@@ -121,7 +121,13 @@
     <ClInclude Include="MasterHand.h">
       <Filter>Engine\03. Object</Filter>
     </ClInclude>
+    <ClInclude Include="MasterHandAsset.h">
+      <Filter>Engine\03. Object</Filter>
+    </ClInclude>
     <ClInclude Include="MasterHandAppearManager.h">
+      <Filter>Engine\02. Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="MasterHandController.h">
       <Filter>Engine\02. Manager</Filter>
     </ClInclude>
     <ClInclude Include="Enemy.h">
@@ -248,6 +254,9 @@
       <Filter>Engine\03. Object</Filter>
     </ClCompile>
     <ClCompile Include="MasterHandAppearManager.cpp">
+      <Filter>Engine\02. Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="MasterHandController.cpp">
       <Filter>Engine\02. Manager</Filter>
     </ClCompile>
     <ClCompile Include="Enemy.cpp">

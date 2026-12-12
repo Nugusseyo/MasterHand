@@ -5,12 +5,23 @@
 #include "ResourceManager.h"
 #include "COMManager.h"
 #include "AlarmManager.h"
+#include "MasterHandController.h"
+#include "MasterHand.h"
 
 void MasterHandTestScene::Init()
 {
 	m_iconIndex = -1;
 	m_highlight = false;
-	GET_SINGLE(MasterHandAppearManager)->Init(this);
+	ResourceManager* res = GET_SINGLE(ResourceManager);
+	m_rightAsset = MasterHandAsset(true, res->GetTexture(L"MasterHand_IdleR"), 3, 0.2f,
+		res->GetTexture(L"MasterHand_Fist"), res->GetTexture(L"MasterHand_Fist"), { 0.28f, -0.17f });
+	m_leftAsset = MasterHandAsset(false, res->GetTexture(L"MasterHand_IdleL"), 3, 0.2f,
+		res->GetTexture(L"MasterHand_Fist"), res->GetTexture(L"MasterHand_Fist"), { 0.28f, -0.17f });
+
+	GET_SINGLE(MasterHandAppearManager)->Init(this, &m_rightAsset);
+	m_leftHand = AddObject<MasterHand>(Layer::Enemy);
+	m_leftHand->SetAsset(&m_leftAsset);
+	m_leftHand->SetPos({ WINDOW_WIDTH * 0.35f, WINDOW_HEIGHT * 0.2f });
 }
 
 void MasterHandTestScene::OnUpdate()
@@ -31,6 +42,10 @@ void MasterHandTestScene::OnUpdate()
 	if (GET_KEYDOWN(Key::K) && m_iconIndex >= 0)
 		m_highlight = true;
 	GET_SINGLE(MasterHandAppearManager)->Update();
+
+	if (GET_KEYDOWN(Key::N))
+		GET_SINGLE(MasterHandController)->HandMoveIcon(L"discord");
+	GET_SINGLE(MasterHandController)->Update();
 
 
 
@@ -64,4 +79,5 @@ void MasterHandTestScene::OnRender(HDC hdc)
 void MasterHandTestScene::OnRelease()
 {
 	GET_SINGLE(MasterHandAppearManager)->Release();
+	GET_SINGLE(MasterHandController)->Release();
 }

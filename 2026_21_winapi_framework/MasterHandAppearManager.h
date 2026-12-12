@@ -1,11 +1,12 @@
 #pragma once
 class Scene;
 class MasterHand;
+class MasterHandAsset;
 class MasterHandAppearManager
 {
 	DECLARE_SINGLE(MasterHandAppearManager);
 public:
-	void Init(Scene* scene);
+	void Init(Scene* scene, const MasterHandAsset* asset);
 	void Start();
 	void Release();
 	void Update();

@@ -125,6 +125,9 @@ void ResourceManager::RegisterTextures()
 	int handH = ::MulDiv(70, dpi, DESKTOP_DPI);
 	LoadTexture(L"MasterHand_Hand", L"Texture\\MasterHand\\masterhand_hand.bmp", handW, handH);
 	LoadTexture(L"MasterHand_Fist", L"Texture\\MasterHand\\masterhand_fist.bmp", handW, handH);
+	int idleSize = ::MulDiv(80, dpi, DESKTOP_DPI);
+	LoadTexture(L"MasterHand_IdleL", L"Texture\\MasterHand\\masterhand_idle_l.bmp", idleSize * 3, idleSize);
+	LoadTexture(L"MasterHand_IdleR", L"Texture\\MasterHand\\masterhand_idle_r.bmp", idleSize * 3, idleSize);
 }
 
 void ResourceManager::LoadTexture(const wstring& key, const wstring& path, int width, int height)

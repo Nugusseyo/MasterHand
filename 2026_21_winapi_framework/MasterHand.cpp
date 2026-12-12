@@ -3,14 +3,54 @@
 #include "ResourceManager.h"
 #include "SceneManager.h"
 #include "HealthBar.h"
+#include "Animator.h"
+#include "MasterHandAsset.h"
+
+namespace
+{
+	const wchar_t* ANIM_NAMES[(int)HandAnim::END] = { L"Idle", L"Fist", L"Grab" };
+}
 
 MasterHand::MasterHand()
 {
-	m_handTex = GET_SINGLE(ResourceManager)->GetTexture(L"MasterHand_Hand");
-	m_fistTex = GET_SINGLE(ResourceManager)->GetTexture(L"MasterHand_Fist");
-	if (m_handTex)
-		SetSize({ m_handTex->GetWidth(), m_handTex->GetHeight() });
+	m_animator = AddComponent<Animator>();
+}
 
+void MasterHand::SetAsset(const MasterHandAsset* asset)
+{
+	if (asset == nullptr || m_asset != nullptr)
+		return;
+	m_asset = asset;
+
+	Texture* idle = m_asset->GetIdleTex();
+	if (idle)
+	{
+		int count = m_asset->GetIdleCount();
+		Vec2 frame = { (float)idle->GetWidth() / count, (float)idle->GetHeight() };
+		m_animator->AddAnimation(ANIM_NAMES[(int)HandAnim::Idle], idle, { 0, 0 }, frame, { frame.x, 0 }, count, m_asset->GetIdleFrameTime());
+	}
+	AddFrameAnim(HandAnim::Fist, m_asset->GetFistTex());
+	AddFrameAnim(HandAnim::Grab, m_asset->GetGrabTex());
+
+	Animation* grab = m_animator->FindAnimation(ANIM_NAMES[(int)HandAnim::Grab]);
+	if (grab)
+		m_grabSize = grab->GetFrameSize();
+	SetAnim(HandAnim::Idle);
+
+	if (m_asset->IsRight())
+		CreateHealthBar();
+}
+
+void MasterHand::AddFrameAnim(HandAnim anim, Texture* tex)
+{
+	if (tex == nullptr)
+		return;
+	Vec2 size = { (float)tex->GetWidth(), (float)tex->GetHeight() };
+	m_animator->AddAnimation(ANIM_NAMES[(int)anim], tex, { 0, 0 }, size, { 0, 0 }, 1, 1.f);
+}
+
+void MasterHand::CreateHealthBar()
+{
 	Scene* scene = GET_SINGLE(SceneManager)->GetCurScene();
 	if (scene == nullptr)
 		return;
@@ -43,9 +83,31 @@ void MasterHand::SetHp(int hp)
 
 void MasterHand::Render(HDC hdc)
 {
-	Utils::DrawTexture(hdc, 
-		m_fist 
-		? m_fistTex 
-		: m_handTex
-		, GetPos(), GetSize());
+	if (m_grabIcon)
+	{
+		Vec2 iconSize = { (float)m_grabIcon->GetWidth(), (float)m_grabIcon->GetHeight() };
+		Utils::DrawTexture(hdc, m_grabIcon, GetPos() + GetGrabOffset(), iconSize);
+	}
+}
+
+bool MasterHand::IsRight() const
+{
+	return m_asset != nullptr && m_asset->IsRight();
+}
+
+Vec2 MasterHand::GetGrabOffset() const
+{
+	if (m_asset == nullptr)
+		return {};
+	Vec2 ratio = m_asset->GetGrabRatio();
+	return { m_grabSize.x * ratio.x, m_grabSize.y * ratio.y };
+}
+
+void MasterHand::SetAnim(HandAnim anim)
+{
+	if (m_animator == nullptr || anim == HandAnim::END)
+		return;
+	m_anim = anim;
+	m_animator->Play(ANIM_NAMES[(int)anim]);
+	SetSize(m_animator->GetFrameSize());
 }

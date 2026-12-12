@@ -169,7 +169,9 @@
     <ClInclude Include="GDISelector.h" />
     <ClInclude Include="Input.h" />
     <ClInclude Include="MasterHand.h" />
+    <ClInclude Include="MasterHandAsset.h" />
     <ClInclude Include="MasterHandAppearManager.h" />
+    <ClInclude Include="MasterHandController.h" />
     <ClInclude Include="MasterHandTestScene.h" />
     <ClInclude Include="Object.h" />
     <ClInclude Include="pch.h" />
@@ -212,6 +214,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MasterHand.cpp" />
     <ClCompile Include="MasterHandAppearManager.cpp" />
+    <ClCompile Include="MasterHandController.cpp" />
     <ClCompile Include="MasterHandTestScene.cpp" />
     <ClCompile Include="Object.cpp" />
     <ClCompile Include="pch.cpp">

@@ -1,5 +1,7 @@
 #pragma once
 #include "Scene.h"
+#include "MasterHandAsset.h"
+class MasterHand;
 class MasterHandTestScene : public Scene
 {
 public:
@@ -11,4 +13,7 @@ protected:
 private:
 	int  m_iconIndex = -1;
 	bool m_highlight = false;
+	MasterHand* m_leftHand = nullptr;
+	MasterHandAsset m_rightAsset;
+	MasterHandAsset m_leftAsset;
 };

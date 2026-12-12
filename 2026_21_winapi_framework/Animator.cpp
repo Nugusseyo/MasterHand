@@ -27,7 +27,11 @@ void Animator::Play(const wstring& name)
 
 Animation* Animator::AddAnimation(const wstring& name, const wstring& texKey, Vec2 lt, Vec2 size, Vec2 step, int count, float frameTime, bool loop)
 {
-	Texture* tex = GET_SINGLE(ResourceManager)->GetTexture(texKey);
+	return AddAnimation(name, GET_SINGLE(ResourceManager)->GetTexture(texKey), lt, size, step, count, frameTime, loop);
+}
+
+Animation* Animator::AddAnimation(const wstring& name, Texture* tex, Vec2 lt, Vec2 size, Vec2 step, int count, float frameTime, bool loop)
+{
 	if (tex == nullptr)
 		return nullptr;
 	auto anim = std::make_unique<Animation>(this, tex, lt, size, step, count, frameTime,loop);

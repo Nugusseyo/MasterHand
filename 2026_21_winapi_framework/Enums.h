@@ -40,3 +40,10 @@ enum class FontType
 	BossName,
 	END
 };
+enum class HandAnim
+{
+	Idle,
+	Fist,
+	Grab,
+	END
+};

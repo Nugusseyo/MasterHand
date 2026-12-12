@@ -2,12 +2,13 @@
 #include "MasterHandAppearManager.h"
 #include "Scene.h"
 #include "MasterHand.h"
+#include "MasterHandController.h"
 #include "Core.h"
 #include "ResourceManager.h"
 #include <dwmapi.h>
 #pragma comment(lib, "dwmapi.lib")
 
-void MasterHandAppearManager::Init(Scene* scene)
+void MasterHandAppearManager::Init(Scene* scene, const MasterHandAsset* asset)
 {
 	if (m_used || scene == nullptr || GET_SINGLE(Core)->GetFakeHwnd() == nullptr)
 		return;
@@ -15,6 +16,8 @@ void MasterHandAppearManager::Init(Scene* scene)
 	m_fakeRect = GET_SINGLE(Core)->GetFakeClientRect();
 	SetCloseBarRect();
 	m_hand = scene->AddObject<MasterHand>(Layer::Enemy);
+	m_hand->SetAsset(asset);
+	GET_SINGLE(MasterHandController)->Init(m_hand);
 	m_time = 0.f;
 	m_prevTime = 0.f;
 
@@ -36,7 +39,7 @@ void MasterHandAppearManager::Start()
 	if (m_hand == nullptr || m_playing || m_time > 0.f)
 		return;
 	m_playing = true;
-	m_hand->SetFist(true);
+	m_hand->SetAnim(HandAnim::Fist);
 	MoveHand({ m_centerX, m_topY }, 0.30f);
 }
 
@@ -80,14 +83,14 @@ void MasterHandAppearManager::Update()
 
 	
 	if (IsMyTime(5.00f)) {
-		m_hand->SetFist(false);
+		m_hand->SetAnim(HandAnim::Idle);
 		MoveHand({ m_centerX - 30, m_topY - 50 }, 0.80f);
 	}
 	if (IsMyTime(5.80f)) MoveHand({ m_centerX + 30, m_topY - 50 }, 0.80f);
 	if (IsMyTime(6.60f)) MoveHand({ m_centerX - 30, m_topY + 50 }, 0.80f);
 	if (IsMyTime(7.40f)) MoveHand({ m_centerX + 30, m_topY + 50 }, 0.80f);
 
-	if (IsMyTime(9.50f)) m_hand->SetFist(true);
+	if (IsMyTime(9.50f)) m_hand->SetAnim(HandAnim::Fist);
 	if (IsMyTime(9.70f)) MoveHand({ m_centerX, m_highY }, 0.50f);
 	if (IsMyTime(10.30f)) MoveHand({ m_centerX, m_floorY + 50 }, 0.07f);
 
