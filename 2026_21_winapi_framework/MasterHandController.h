@@ -12,6 +12,10 @@ public:
 private:
 	void StartMove(Vec2 target, float duration, float delay = 0.f);
 private:
+	static constexpr float REACH_TIME = 2.f;
+	static constexpr float CARRY_TIME = 1.8f;
+	static constexpr float GRAB_WAIT = 2.f;
+private:
 	MasterHand* m_hand = nullptr;
 	Texture* m_iconTex = nullptr;
 	Vec2  m_from = {};

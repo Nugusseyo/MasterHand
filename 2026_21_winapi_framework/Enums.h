@@ -23,6 +23,12 @@ enum class BrushType
 	HpFill,
 	HpTag,
 	HpAccent,
+	ConfettiRed,
+	ConfettiYellow,
+	ConfettiGreen,
+	ConfettiBlue,
+	ConfettiOrange,
+	ConfettiCyan,
 	END
 };
 enum class PenType
@@ -38,6 +44,7 @@ enum class FontType
 {
 	CaptionName,
 	BossName,
+	Congrats,
 	END
 };
 enum class HandAnim
@@ -45,5 +52,7 @@ enum class HandAnim
 	Idle,
 	Fist,
 	Grab,
+	Swipe,
+	Hand,
 	END
 };

@@ -172,6 +172,8 @@
     <ClInclude Include="MasterHandAsset.h" />
     <ClInclude Include="MasterHandAppearManager.h" />
     <ClInclude Include="MasterHandController.h" />
+    <ClInclude Include="ConfettiManager.h" />
+    <ClInclude Include="ClapManager.h" />
     <ClInclude Include="MasterHandTestScene.h" />
     <ClInclude Include="Object.h" />
     <ClInclude Include="pch.h" />
@@ -185,7 +187,6 @@
     <ClInclude Include="Splash.h" />
     <ClInclude Include="UI.h" />
     <ClInclude Include="HealthBar.h" />
-    <ClInclude Include="TextPopup.h" />
     <ClInclude Include="targetver.h" />
     <ClInclude Include="Texture.h" />
     <ClInclude Include="Time.h" />
@@ -215,6 +216,8 @@
     <ClCompile Include="MasterHand.cpp" />
     <ClCompile Include="MasterHandAppearManager.cpp" />
     <ClCompile Include="MasterHandController.cpp" />
+    <ClCompile Include="ConfettiManager.cpp" />
+    <ClCompile Include="ClapManager.cpp" />
     <ClCompile Include="MasterHandTestScene.cpp" />
     <ClCompile Include="Object.cpp" />
     <ClCompile Include="pch.cpp">
@@ -229,7 +232,6 @@
     <ClCompile Include="SoundManager.cpp" />
     <ClCompile Include="Splash.cpp" />
     <ClCompile Include="HealthBar.cpp" />
-    <ClCompile Include="TextPopup.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="Time.cpp" />
     <ClCompile Include="TitleScene.cpp" />

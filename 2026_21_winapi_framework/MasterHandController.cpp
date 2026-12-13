@@ -4,13 +4,6 @@
 #include "COMManager.h"
 #include "ResourceManager.h"
 
-namespace
-{
-	constexpr float REACH_TIME = 2.f;
-	constexpr float CARRY_TIME = 1.8f;
-	constexpr float GRAB_WAIT = 2.f;
-}
-
 void MasterHandController::Init(MasterHand* hand)
 {
 	m_hand = hand;

@@ -19,6 +19,10 @@ namespace Utils
 		RECT rt = MakeRect(pos, size);
 		::Rectangle(hdc, rt.left, rt.top, rt.right, rt.bottom);
 	}
+	inline float RandRange(float minV, float maxV)
+	{
+		return minV + (maxV - minV) * ((float)std::rand() / RAND_MAX);
+	}
 	inline void DrawParallelogram(HDC hdc, Vec2 pos, Vec2 size, int skew)
 	{
 		RECT rt = MakeRect(pos, size);

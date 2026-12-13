@@ -6,17 +6,12 @@
 #include "Animator.h"
 #include "MasterHandAsset.h"
 
-namespace
-{
-	const wchar_t* ANIM_NAMES[(int)HandAnim::END] = { L"Idle", L"Fist", L"Grab" };
-}
-
 MasterHand::MasterHand()
 {
 	m_animator = AddComponent<Animator>();
 }
 
-void MasterHand::SetAsset(const MasterHandAsset* asset)
+void MasterHand::SetAsset(MasterHandAsset* asset)
 {
 	if (asset == nullptr || m_asset != nullptr)
 		return;
@@ -31,6 +26,8 @@ void MasterHand::SetAsset(const MasterHandAsset* asset)
 	}
 	AddFrameAnim(HandAnim::Fist, m_asset->GetFistTex());
 	AddFrameAnim(HandAnim::Grab, m_asset->GetGrabTex());
+	AddFrameAnim(HandAnim::Swipe, m_asset->GetSwipeTex());
+	AddFrameAnim(HandAnim::Hand, m_asset->GetHandTex());
 
 	Animation* grab = m_animator->FindAnimation(ANIM_NAMES[(int)HandAnim::Grab]);
 	if (grab)
@@ -74,6 +71,12 @@ void MasterHand::Update()
 		SetHp(m_hp + 10);
 }
 
+void MasterHand::ShowHealthBar()
+{
+	if (m_healthBar)
+		m_healthBar->SetActive(true);
+}
+
 void MasterHand::SetHp(int hp)
 {
 	m_hp = std::clamp(hp, 0, m_maxHp);
@@ -90,12 +93,12 @@ void MasterHand::Render(HDC hdc)
 	}
 }
 
-bool MasterHand::IsRight() const
+bool MasterHand::IsRight()
 {
 	return m_asset != nullptr && m_asset->IsRight();
 }
 
-Vec2 MasterHand::GetGrabOffset() const
+Vec2 MasterHand::GetGrabOffset()
 {
 	if (m_asset == nullptr)
 		return {};

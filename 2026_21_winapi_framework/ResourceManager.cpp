@@ -29,6 +29,12 @@ void ResourceManager::RegisterBrushes()
 	m_brushes[(int)BrushType::HpFill] = ::CreateSolidBrush(RGB(232, 28, 52));
 	m_brushes[(int)BrushType::HpTag] = ::CreateSolidBrush(RGB(16, 8, 12));
 	m_brushes[(int)BrushType::HpAccent] = ::CreateSolidBrush(RGB(255, 255, 255));
+	m_brushes[(int)BrushType::ConfettiRed] = ::CreateSolidBrush(RGB(255, 70, 70));
+	m_brushes[(int)BrushType::ConfettiYellow] = ::CreateSolidBrush(RGB(255, 214, 0));
+	m_brushes[(int)BrushType::ConfettiGreen] = ::CreateSolidBrush(RGB(60, 200, 90));
+	m_brushes[(int)BrushType::ConfettiBlue] = ::CreateSolidBrush(RGB(50, 140, 255));
+	m_brushes[(int)BrushType::ConfettiOrange] = ::CreateSolidBrush(RGB(255, 140, 0));
+	m_brushes[(int)BrushType::ConfettiCyan] = ::CreateSolidBrush(RGB(0, 220, 220));
 }
 
 void ResourceManager::RegisterPens()
@@ -47,6 +53,8 @@ void ResourceManager::RegisterFonts()
 		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Segoe Fluent Icons");
 	m_fonts[(int)FontType::BossName] = ::CreateFontW(-24, 0, 0, 0, FW_BOLD, true, false, false,
 		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Bahnschrift SemiBold Condensed");
+	m_fonts[(int)FontType::Congrats] = ::CreateFontW(-::MulDiv(72, dpi, DESKTOP_DPI), 0, 0, 0, FW_HEAVY, false, false, false,
+		HANGUL_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, NONANTIALIASED_QUALITY, DEFAULT_PITCH, L"Malgun Gothic");
 }
 
 void ResourceManager::RegisterIconTextures()
@@ -121,13 +129,20 @@ void ResourceManager::RegisterTextures()
 	LoadTexture(L"Player_splash", L"Texture\\water_splash_sheet.bmp");
 
 	UINT dpi = ::GetDpiForSystem();
-	int handW = ::MulDiv(50, dpi, DESKTOP_DPI);
-	int handH = ::MulDiv(70, dpi, DESKTOP_DPI);
-	LoadTexture(L"MasterHand_Hand", L"Texture\\MasterHand\\masterhand_hand.bmp", handW, handH);
-	LoadTexture(L"MasterHand_Fist", L"Texture\\MasterHand\\masterhand_fist.bmp", handW, handH);
-	int idleSize = ::MulDiv(80, dpi, DESKTOP_DPI);
+	int idleSize = ::MulDiv(120, dpi, DESKTOP_DPI);
 	LoadTexture(L"MasterHand_IdleL", L"Texture\\MasterHand\\masterhand_idle_l.bmp", idleSize * 3, idleSize);
 	LoadTexture(L"MasterHand_IdleR", L"Texture\\MasterHand\\masterhand_idle_r.bmp", idleSize * 3, idleSize);
+	LoadTexture(L"MasterHand_FistL", L"Texture\\MasterHand\\masterhand_fist_l.bmp", idleSize, idleSize);
+	LoadTexture(L"MasterHand_FistR", L"Texture\\MasterHand\\masterhand_fist_r.bmp", idleSize, idleSize);
+	LoadTexture(L"MasterHand_GrabL", L"Texture\\MasterHand\\masterhand_grab_l.bmp", idleSize, idleSize);
+	LoadTexture(L"MasterHand_GrabR", L"Texture\\MasterHand\\masterhand_grab_r.bmp", idleSize, idleSize);
+	LoadTexture(L"MasterHand_SwipeL", L"Texture\\MasterHand\\masterhand_swipe_l.bmp", idleSize, idleSize);
+	LoadTexture(L"MasterHand_SwipeR", L"Texture\\MasterHand\\masterhand_swipe_r.bmp", idleSize, idleSize);
+	LoadTexture(L"MasterHand_Hand", L"Texture\\MasterHand\\masterhand_hand.bmp", idleSize, idleSize);
+	LoadTexture(L"MasterHand_ClapL", L"Texture\\MasterHand\\masterhand_clap_l.bmp", idleSize / 2, idleSize);
+	LoadTexture(L"MasterHand_ClapR", L"Texture\\MasterHand\\masterhand_clap_r.bmp", idleSize / 2, idleSize);
+	for (int i = 1; i <= 4; ++i)
+		LoadTexture(L"ScreenCrack_" + std::to_wstring(i), L"Texture\\Crack\\screen_crack_" + std::to_wstring(i) + L".bmp", WINDOW_WIDTH, WINDOW_HEIGHT);
 }
 
 void ResourceManager::LoadTexture(const wstring& key, const wstring& path, int width, int height)

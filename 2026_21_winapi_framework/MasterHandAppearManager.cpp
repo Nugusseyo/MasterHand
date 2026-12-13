@@ -3,12 +3,16 @@
 #include "Scene.h"
 #include "MasterHand.h"
 #include "MasterHandController.h"
+#include "ConfettiManager.h"
+#include "ClapManager.h"
 #include "Core.h"
 #include "ResourceManager.h"
+#include "AlarmManager.h"
+#include "AlarmStorage.h"
 #include <dwmapi.h>
 #pragma comment(lib, "dwmapi.lib")
 
-void MasterHandAppearManager::Init(Scene* scene, const MasterHandAsset* asset)
+void MasterHandAppearManager::Init(Scene* scene, MasterHandAsset* asset)
 {
 	if (m_used || scene == nullptr || GET_SINGLE(Core)->GetFakeHwnd() == nullptr)
 		return;
@@ -17,21 +21,13 @@ void MasterHandAppearManager::Init(Scene* scene, const MasterHandAsset* asset)
 	SetCloseBarRect();
 	m_hand = scene->AddObject<MasterHand>(Layer::Enemy);
 	m_hand->SetAsset(asset);
+	m_hand->SetActive(false);
 	GET_SINGLE(MasterHandController)->Init(m_hand);
 	m_time = 0.f;
 	m_prevTime = 0.f;
-
-	float top = m_fakeRect.top;
-	float bottom = m_fakeRect.bottom - 30;
-	float halfHeight = m_hand->GetSize().y * 0.5f;
-	float defaultY = top + (bottom - top) * 0.5f;
-	m_topY = top + (bottom - top) * 0.33f;
-	m_highY = top + halfHeight;
-	m_floorY = bottom - halfHeight;
-	m_centerX = (m_fakeRect.left + m_fakeRect.right) * 0.5f;
-	m_target = { m_centerX, defaultY };
+	m_revealed = false;
+	m_target = {};
 	m_velocity = {};
-	m_hand->SetPos({ m_centerX, defaultY });
 }
 
 void MasterHandAppearManager::Start()
@@ -39,8 +35,9 @@ void MasterHandAppearManager::Start()
 	if (m_hand == nullptr || m_playing || m_time > 0.f)
 		return;
 	m_playing = true;
-	m_hand->SetAnim(HandAnim::Fist);
-	MoveHand({ m_centerX, m_topY }, 0.30f);
+	GET_SINGLE(ConfettiManager)->Fire();
+	GET_SINGLE(ConfettiManager)->ShowCongrats();
+	GET_SINGLE(ClapManager)->PlayFrenzy();
 }
 
 void MasterHandAppearManager::Release()
@@ -63,43 +60,30 @@ void MasterHandAppearManager::Update()
 	m_prevTime = m_time;
 	m_time += fDT;
 
-	if (IsMyTime(0.3f)) MoveHand({ m_centerX, m_floorY }, 0.07f);
-	if (IsMyTime(0.35f)) GET_SINGLE(Core)->ShakeScreen(0.15f, 8.f);
-	
-	if (IsMyTime(0.6f)) MoveHand({ m_centerX, m_topY }, 0.30f);
-	if (IsMyTime(0.9f)) MoveHand({ m_centerX, m_floorY }, 0.07f);
-	if (IsMyTime(0.95f)) GET_SINGLE(Core)->ShakeScreen(0.15f, 8.f);
+	if (IsMyTime(CONFETTI_GAP) || IsMyTime(CONFETTI_GAP * 2.f))
+		GET_SINGLE(ConfettiManager)->Fire();
 
-	if (IsMyTime(1.25f)) MoveHand({ m_centerX, m_highY }, 0.50f);
-	if (IsMyTime(1.75f)) MoveHand({ m_centerX, m_floorY }, 0.07f);
-	if (IsMyTime(1.80f)) GET_SINGLE(Core)->ShakeScreen(0.25f, 16.f);
-
-	if (IsMyTime(2.30f))
+	if (IsMyTime(HANG_TIME))
 	{
 		wstring title = wstring(TITLE_NAME) + L" (응답 없음)";
 		::SetWindowTextW(GET_SINGLE(Core)->GetFakeHwnd(), title.c_str());
 		GET_SINGLE(Core)->SetBusyCursor(true);
+		GET_SINGLE(ClapManager)->SetStutter(true);
 	}
+	if (IsMyTime(FREEZE_TIME))
+		GET_SINGLE(ClapManager)->Freeze();
+	if (IsMyTime(TOAST_TIME))
+		GET_SINGLE(AlarmManager)->ToastAlarm(AccountStolen.title, AccountStolen.message);
+	if (IsMyTime(FINAL_CLAP_TIME))
+		GET_SINGLE(ClapManager)->FinalClap();
 
-	
-	if (IsMyTime(5.00f)) {
-		m_hand->SetAnim(HandAnim::Idle);
-		MoveHand({ m_centerX - 30, m_topY - 50 }, 0.80f);
-	}
-	if (IsMyTime(5.80f)) MoveHand({ m_centerX + 30, m_topY - 50 }, 0.80f);
-	if (IsMyTime(6.60f)) MoveHand({ m_centerX - 30, m_topY + 50 }, 0.80f);
-	if (IsMyTime(7.40f)) MoveHand({ m_centerX + 30, m_topY + 50 }, 0.80f);
-
-	if (IsMyTime(9.50f)) m_hand->SetAnim(HandAnim::Fist);
-	if (IsMyTime(9.70f)) MoveHand({ m_centerX, m_highY }, 0.50f);
-	if (IsMyTime(10.30f)) MoveHand({ m_centerX, m_floorY + 50 }, 0.07f);
-
-	if (IsMyTime(10.40f))
+	if (!m_revealed && m_time >= FINAL_CLAP_TIME && !GET_SINGLE(ClapManager)->IsPlaying())
+		Reveal();
+	if (m_revealed && IsMyTime(m_revealTime + RISE_TIME))
 	{
-		GET_SINGLE(Core)->ShakeScreen(0.25f, 16.f);
-		GET_SINGLE(Core)->DestroyFakeWindow();
-		GET_SINGLE(Core)->SetBusyCursor(false);
+		m_hand->SetPos(m_target);
 		m_playing = false;
+		return;
 	}
 
 	Vec2 target = m_target - m_hand->GetPos();
@@ -107,10 +91,25 @@ void MasterHandAppearManager::Update()
 		m_hand->Translate(m_velocity * fDT);
 }
 
+void MasterHandAppearManager::Reveal()
+{
+	m_revealed = true;
+	m_revealTime = m_time;
+	GET_SINGLE(Core)->DestroyFakeWindow();
+	GET_SINGLE(Core)->SetBusyCursor(false);
+
+	Vec2 center = { (m_fakeRect.left + m_fakeRect.right) * 0.5f, (m_fakeRect.top + m_fakeRect.bottom) * 0.5f };
+	m_hand->SetPos(center);
+	m_hand->SetAnim(HandAnim::Idle);
+	m_hand->SetActive(true);
+	m_hand->ShowHealthBar();
+	MoveHand({ center.x, WINDOW_HEIGHT * 0.2f }, RISE_TIME);
+}
+
 void MasterHandAppearManager::Render(HDC hdc)
 {
 	HWND fake = GET_SINGLE(Core)->GetFakeHwnd();
-	if (!m_playing || m_time < 7.10f || fake == nullptr)
+	if (!m_playing || m_time < FREEZE_TIME || fake == nullptr)
 		return;
 
 	HBRUSH brush = GET_SINGLE(ResourceManager)->GetBrush(BrushType::CloseBtn);

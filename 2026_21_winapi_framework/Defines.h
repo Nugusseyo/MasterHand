@@ -19,7 +19,7 @@ public:												\
 #define GET_KEYDOWN(key) Input::GetKeyDown(key)
 #define GET_KEYUP(key) Input::GetKeyUp(key)
 
-inline const wchar_t* TITLE_NAME = L"2-1 framework";
+inline const wchar_t* TITLE_NAME = L"Draw-Draw!";
 constexpr int SUB_WIDTH = 300;
 constexpr int SUB_GAP = 100;
 constexpr int MAIN_OFFSET = SUB_WIDTH + SUB_GAP;

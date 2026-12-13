@@ -4,24 +4,28 @@ class MasterHandAsset
 {
 public:
 	MasterHandAsset() = default;
-	MasterHandAsset(bool isRight, Texture* idleTex, int idleCount, float idleFrameTime, Texture* fistTex, Texture* grabTex, Vec2 grabRatio)
+	MasterHandAsset(bool isRight, Texture* idleTex, int idleCount, float idleFrameTime, Texture* fistTex, Texture* grabTex, Texture* swipeTex, Texture* handTex, Vec2 grabRatio)
 		: m_isRight(isRight)
 		, m_idleTex(idleTex)
 		, m_idleCount(idleCount)
 		, m_idleFrameTime(idleFrameTime)
 		, m_fistTex(fistTex)
 		, m_grabTex(grabTex)
+		, m_swipeTex(swipeTex)
+		, m_handTex(handTex)
 		, m_grabRatio(grabRatio)
 	{
 	}
 public:
-	bool IsRight() const { return m_isRight; }
-	Texture* GetIdleTex() const { return m_idleTex; }
-	int GetIdleCount() const { return m_idleCount; }
-	float GetIdleFrameTime() const { return m_idleFrameTime; }
-	Texture* GetFistTex() const { return m_fistTex; }
-	Texture* GetGrabTex() const { return m_grabTex; }
-	Vec2 GetGrabRatio() const { return m_grabRatio; }
+	bool IsRight() { return m_isRight; }
+	Texture* GetIdleTex() { return m_idleTex; }
+	int GetIdleCount() { return m_idleCount; }
+	float GetIdleFrameTime() { return m_idleFrameTime; }
+	Texture* GetFistTex() { return m_fistTex; }
+	Texture* GetGrabTex() { return m_grabTex; }
+	Texture* GetSwipeTex() { return m_swipeTex; }
+	Texture* GetHandTex() { return m_handTex; }
+	Vec2 GetGrabRatio() { return m_grabRatio; }
 private:
 	bool m_isRight = true;
 	Texture* m_idleTex = nullptr;
@@ -29,5 +33,7 @@ private:
 	float m_idleFrameTime = 0.2f;
 	Texture* m_fistTex = nullptr;
 	Texture* m_grabTex = nullptr;
+	Texture* m_swipeTex = nullptr;
+	Texture* m_handTex = nullptr;
 	Vec2 m_grabRatio = {};
 };

@@ -130,6 +130,12 @@
     <ClInclude Include="MasterHandController.h">
       <Filter>Engine\02. Manager</Filter>
     </ClInclude>
+    <ClInclude Include="ConfettiManager.h">
+      <Filter>Engine\02. Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="ClapManager.h">
+      <Filter>Engine\02. Manager</Filter>
+    </ClInclude>
     <ClInclude Include="Enemy.h">
       <Filter>Engine\03. Object</Filter>
     </ClInclude>
@@ -176,9 +182,6 @@
       <Filter>Engine\07. UI</Filter>
     </ClInclude>
     <ClInclude Include="HealthBar.h">
-      <Filter>Engine\07. UI</Filter>
-    </ClInclude>
-    <ClInclude Include="TextPopup.h">
       <Filter>Engine\07. UI</Filter>
     </ClInclude>
     <ClInclude Include="Splash.h">
@@ -259,6 +262,12 @@
     <ClCompile Include="MasterHandController.cpp">
       <Filter>Engine\02. Manager</Filter>
     </ClCompile>
+    <ClCompile Include="ConfettiManager.cpp">
+      <Filter>Engine\02. Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="ClapManager.cpp">
+      <Filter>Engine\02. Manager</Filter>
+    </ClCompile>
     <ClCompile Include="Enemy.cpp">
       <Filter>Engine\03. Object</Filter>
     </ClCompile>
@@ -302,9 +311,6 @@
       <Filter>Engine\06. Component\Animation</Filter>
     </ClCompile>
     <ClCompile Include="HealthBar.cpp">
-      <Filter>Engine\07. UI</Filter>
-    </ClCompile>
-    <ClCompile Include="TextPopup.cpp">
       <Filter>Engine\07. UI</Filter>
     </ClCompile>
     <ClCompile Include="Splash.cpp">

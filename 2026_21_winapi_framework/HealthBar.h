@@ -1,6 +1,16 @@
 ﻿#pragma once
 #include "UI.h"
 
+constexpr int   SKEW = 14;
+constexpr float SHADOW_OFFSET = 6.f;
+constexpr float TAG_HEIGHT = 30.f;
+constexpr float TAG_PADDING = 18.f;
+constexpr int   TAG_SKEW = 12;
+constexpr float TAG_GAP = 9.f;
+constexpr float TAG_OFFSET_X = 4.f;
+constexpr float ACCENT_OFFSET_X = 8.f;
+constexpr float ACCENT_OFFSET_Y = 5.f;
+
 class HealthBar : public UI
 {
 public:
