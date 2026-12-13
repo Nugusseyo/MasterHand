@@ -11,6 +11,8 @@ public:
 	void Play(const wstring& name);
 	Animation* AddAnimation(const wstring& name, const wstring& texKey, Vec2 lt, Vec2 size, Vec2 step,
 		int count, float frameTime, bool loop = true);
+	Animation* AddAnimation(const wstring& name, Texture* tex, Vec2 lt, Vec2 size, Vec2 step,
+		int count, float frameTime, bool loop = true);
 	Animation* FindAnimation(const wstring& name) const;
 public:
 	bool IsFinished() const

@@ -23,7 +23,18 @@ void ResourceManager::RegisterBrushes()
 	m_brushes[(int)BrushType::Pink] = ::CreateSolidBrush(RGB(255, 0, 255));
 	m_brushes[(int)BrushType::Hollow] = (HBRUSH)::GetStockObject(HOLLOW_BRUSH);
 	m_brushes[(int)BrushType::CloseActive] = ::CreateSolidBrush(RGB(196, 43, 28));
-	m_brushes[(int)BrushType::CloseInactive] = ::CreateSolidBrush(RGB(224, 163, 157));
+	m_brushes[(int)BrushType::CloseBtn] = ::CreateSolidBrush(RGB(224, 163, 157));
+	m_brushes[(int)BrushType::HpShadow] = ::CreateSolidBrush(RGB(22, 6, 12));
+	m_brushes[(int)BrushType::HpBack] = ::CreateSolidBrush(RGB(64, 14, 26));
+	m_brushes[(int)BrushType::HpFill] = ::CreateSolidBrush(RGB(232, 28, 52));
+	m_brushes[(int)BrushType::HpTag] = ::CreateSolidBrush(RGB(16, 8, 12));
+	m_brushes[(int)BrushType::HpAccent] = ::CreateSolidBrush(RGB(255, 255, 255));
+	m_brushes[(int)BrushType::ConfettiRed] = ::CreateSolidBrush(RGB(255, 70, 70));
+	m_brushes[(int)BrushType::ConfettiYellow] = ::CreateSolidBrush(RGB(255, 214, 0));
+	m_brushes[(int)BrushType::ConfettiGreen] = ::CreateSolidBrush(RGB(60, 200, 90));
+	m_brushes[(int)BrushType::ConfettiBlue] = ::CreateSolidBrush(RGB(50, 140, 255));
+	m_brushes[(int)BrushType::ConfettiOrange] = ::CreateSolidBrush(RGB(255, 140, 0));
+	m_brushes[(int)BrushType::ConfettiCyan] = ::CreateSolidBrush(RGB(0, 220, 220));
 }
 
 void ResourceManager::RegisterPens()
@@ -34,53 +45,55 @@ void ResourceManager::RegisterPens()
 	m_pens[(int)PenType::Blue] = ::CreatePen(PS_SOLID, 2, RGB(0, 0, 255));
 	m_pens[(int)PenType::Guide] = ::CreatePen(PS_SOLID, 4, RGB(150, 150, 150));
 	m_pens[(int)PenType::Paint] = ::CreatePen(PS_SOLID, 8, RGB(0, 0, 0));
+	m_pens[(int)PenType::HpOutline] = ::CreatePen(PS_SOLID, 2, RGB(255, 255, 255));
 }
 
 void ResourceManager::RegisterFonts()
 {
 	UINT dpi = ::GetDpiForSystem();
-	m_fonts[(int)FontType::CaptionIcon] = ::CreateFontW(-::MulDiv(10, dpi, DESKTOP_DPI), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+	m_fonts[(int)FontType::CaptionName] = ::CreateFontW(-::MulDiv(10, dpi, DESKTOP_DPI), 0, 0, 0, FW_NORMAL, false, false, false,
 		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Segoe Fluent Icons");
+	m_fonts[(int)FontType::BossName] = ::CreateFontW(-24, 0, 0, 0, FW_BOLD, true, false, false,
+		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Bahnschrift SemiBold Condensed");
+	m_fonts[(int)FontType::Congrats] = ::CreateFontW(-::MulDiv(72, dpi, DESKTOP_DPI), 0, 0, 0, FW_HEAVY, false, false, false,
+		HANGUL_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, NONANTIALIASED_QUALITY, DEFAULT_PITCH, L"Malgun Gothic");
 }
 
 void ResourceManager::RegisterIconTextures()
 {
 	HDC mainDC = GET_SINGLE(Core)->GetMainDC();
+	HDC bitmapDC = ::CreateCompatibleDC(mainDC);
 	vector<IconData>& icons = GET_SINGLE(COMManager)->GetIconData();
 	for (size_t i = 0; i < icons.size(); ++i)
 	{
-		if (icons[i].bitmap == nullptr)
-			continue;
+		BITMAP bitmap = {};
 
-		DIBSECTION ds = {};
-		::GetObject(icons[i].bitmap, sizeof(DIBSECTION), &ds);
-		if (ds.dsBm.bmBits == nullptr || ds.dsBm.bmBitsPixel != 32)
-			continue;
+		::GetObject(icons[i].bitmap, sizeof(BITMAP), &bitmap);
 
-		BITMAPINFO bi = {};
-		bi.bmiHeader = ds.dsBmih;
-		bi.bmiHeader.biCompression = BI_RGB;
-		void* bits = nullptr;
-		HBITMAP canvas = ::CreateDIBSection(mainDC, &bi, DIB_RGB_COLORS, &bits, nullptr, 0);
-		if (canvas == nullptr)
-			continue;
+		int wid = bitmap.bmWidth;
+		int hei = bitmap.bmHeight;
 
-		const BYTE* srcPx = (const BYTE*)ds.dsBm.bmBits;
-		BYTE* dstPx = (BYTE*)bits;
-		int count = ds.dsBm.bmWidth * ds.dsBm.bmHeight;
-		for (int p = 0; p < count * 4; p += 4)
-		{
-			int a = srcPx[p + 3];
-			dstPx[p + 0] = (BYTE)((srcPx[p + 0] * a + 255 * (255 - a)) / 255);
-			dstPx[p + 1] = (BYTE)((srcPx[p + 1] * a) / 255);
-			dstPx[p + 2] = (BYTE)((srcPx[p + 2] * a + 255 * (255 - a)) / 255);
-			dstPx[p + 3] = 0;
-		}
+		ICONINFO iconInfo = {};
+		iconInfo.fIcon = true;	//true면 Icon임을 나타내는것임.
+		iconInfo.hbmMask = ::CreateBitmap(wid, hei, 1, 1, nullptr); //세번째 인자값은 무조건 1, 마지막은 nullptr
+		iconInfo.hbmColor = icons[i].bitmap;
+		HICON icon = ::CreateIconIndirect(&iconInfo);
+
+		HBITMAP compBitmap = ::CreateCompatibleBitmap(mainDC, wid, hei);
+		HBITMAP old = (HBITMAP)::SelectObject(bitmapDC, compBitmap);
+		RECT rt = { 0, 0, wid, hei };
+		::FillRect(bitmapDC, &rt, m_brushes[(int)BrushType::Pink]);
+		::DrawIconEx(bitmapDC, 0, 0, icon, wid, hei, 0, nullptr, DI_NORMAL);
+		::SelectObject(bitmapDC, old);
+
+		::DestroyIcon(icon);
+		::DeleteObject(iconInfo.hbmMask);
 
 		auto tex = std::make_unique<Texture>();
-		tex->LoadFromBitmap(canvas);
+		tex->LoadFromBitmap(compBitmap);
 		m_textures[L"Icon_" + std::to_wstring(i)] = std::move(tex);
 	}
+	::DeleteDC(bitmapDC);
 }
 
 void ResourceManager::Release()
@@ -118,10 +131,20 @@ void ResourceManager::RegisterTextures()
 	LoadTexture(L"Player_splash", L"Texture\\water_splash_sheet.bmp");
 
 	UINT dpi = ::GetDpiForSystem();
-	int handW = ::MulDiv(50, dpi, DESKTOP_DPI);
-	int handH = ::MulDiv(70, dpi, DESKTOP_DPI);
-	LoadTexture(L"MasterHand_Hand", L"Texture\\MasterHand\\masterhand_hand.bmp", handW, handH);
-	LoadTexture(L"MasterHand_Fist", L"Texture\\MasterHand\\masterhand_fist.bmp", handW, handH);
+	int idleSize = ::MulDiv(120, dpi, DESKTOP_DPI);
+	LoadTexture(L"MasterHand_IdleL", L"Texture\\MasterHand\\masterhand_idle_l.bmp", idleSize * 3, idleSize);
+	LoadTexture(L"MasterHand_IdleR", L"Texture\\MasterHand\\masterhand_idle_r.bmp", idleSize * 3, idleSize);
+	LoadTexture(L"MasterHand_FistL", L"Texture\\MasterHand\\masterhand_fist_l.bmp", idleSize, idleSize);
+	LoadTexture(L"MasterHand_FistR", L"Texture\\MasterHand\\masterhand_fist_r.bmp", idleSize, idleSize);
+	LoadTexture(L"MasterHand_GrabL", L"Texture\\MasterHand\\masterhand_grab_l.bmp", idleSize, idleSize);
+	LoadTexture(L"MasterHand_GrabR", L"Texture\\MasterHand\\masterhand_grab_r.bmp", idleSize, idleSize);
+	LoadTexture(L"MasterHand_SwipeL", L"Texture\\MasterHand\\masterhand_swipe_l.bmp", idleSize, idleSize);
+	LoadTexture(L"MasterHand_SwipeR", L"Texture\\MasterHand\\masterhand_swipe_r.bmp", idleSize, idleSize);
+	LoadTexture(L"MasterHand_Hand", L"Texture\\MasterHand\\masterhand_hand.bmp", idleSize, idleSize);
+	LoadTexture(L"MasterHand_ClapL", L"Texture\\MasterHand\\masterhand_clap_l.bmp", idleSize / 2, idleSize);
+	LoadTexture(L"MasterHand_ClapR", L"Texture\\MasterHand\\masterhand_clap_r.bmp", idleSize / 2, idleSize);
+	for (int i = 1; i <= 4; ++i)
+		LoadTexture(L"ScreenCrack_" + std::to_wstring(i), L"Texture\\Crack\\screen_crack_" + std::to_wstring(i) + L".bmp", WINDOW_WIDTH, WINDOW_HEIGHT);
 }
 
 void ResourceManager::LoadTexture(const wstring& key, const wstring& path, int width, int height)

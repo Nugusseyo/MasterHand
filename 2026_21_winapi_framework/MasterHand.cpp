@@ -1,20 +1,116 @@
 #include "pch.h"
 #include "MasterHand.h"
 #include "ResourceManager.h"
+#include "SceneManager.h"
+#include "HealthBar.h"
+#include "Animator.h"
+#include "MasterHandAsset.h"
 
 MasterHand::MasterHand()
 {
-	m_handTex = GET_SINGLE(ResourceManager)->GetTexture(L"MasterHand_Hand");
-	m_fistTex = GET_SINGLE(ResourceManager)->GetTexture(L"MasterHand_Fist");
-	if (m_handTex)
-		SetSize({ m_handTex->GetWidth(), m_handTex->GetHeight() });
+	m_animator = AddComponent<Animator>();
+}
+
+void MasterHand::SetAsset(MasterHandAsset* asset)
+{
+	if (asset == nullptr || m_asset != nullptr)
+		return;
+	m_asset = asset;
+
+	Texture* idle = m_asset->GetIdleTex();
+	if (idle)
+	{
+		int count = m_asset->GetIdleCount();
+		Vec2 frame = { (float)idle->GetWidth() / count, (float)idle->GetHeight() };
+		m_animator->AddAnimation(ANIM_NAMES[(int)HandAnim::Idle], idle, { 0, 0 }, frame, { frame.x, 0 }, count, m_asset->GetIdleFrameTime());
+	}
+	AddFrameAnim(HandAnim::Fist, m_asset->GetFistTex());
+	AddFrameAnim(HandAnim::Grab, m_asset->GetGrabTex());
+	AddFrameAnim(HandAnim::Swipe, m_asset->GetSwipeTex());
+	AddFrameAnim(HandAnim::Hand, m_asset->GetHandTex());
+
+	Animation* grab = m_animator->FindAnimation(ANIM_NAMES[(int)HandAnim::Grab]);
+	if (grab)
+		m_grabSize = grab->GetFrameSize();
+	SetAnim(HandAnim::Idle);
+
+	if (m_asset->IsRight())
+		CreateHealthBar();
+}
+
+void MasterHand::AddFrameAnim(HandAnim anim, Texture* tex)
+{
+	if (tex == nullptr)
+		return;
+	Vec2 size = { (float)tex->GetWidth(), (float)tex->GetHeight() };
+	m_animator->AddAnimation(ANIM_NAMES[(int)anim], tex, { 0, 0 }, size, { 0, 0 }, 1, 1.f);
+}
+
+void MasterHand::CreateHealthBar()
+{
+	Scene* scene = GET_SINGLE(SceneManager)->GetCurScene();
+	if (scene == nullptr)
+		return;
+	m_healthBar = scene->AddObject<HealthBar>(Layer::UI);
+	Vec2 barSize = { 560.f, 20.f };
+	m_healthBar->SetSize(barSize);
+	m_healthBar->SetPos({ WINDOW_WIDTH * 0.5f, barSize.y * 0.5f + 51.f });
+	m_healthBar->SetName(L"MASTER HAND");
+	m_healthBar->SetHp(m_hp, m_maxHp);
+	m_healthBar->SetActive(false);
+}
+
+void MasterHand::Update()
+{
+	if (m_healthBar && GET_KEYDOWN(Key::L))
+		m_healthBar->SetActive(!m_healthBar->IsActive());
+
+	if (GET_KEYDOWN(Key::J))
+		SetHp(m_hp - 10);
+	if (GET_KEYDOWN(Key::H))
+		SetHp(m_hp + 10);
+}
+
+void MasterHand::ShowHealthBar()
+{
+	if (m_healthBar)
+		m_healthBar->SetActive(true);
+}
+
+void MasterHand::SetHp(int hp)
+{
+	m_hp = std::clamp(hp, 0, m_maxHp);
+	if (m_healthBar)
+		m_healthBar->SetHp(m_hp, m_maxHp);
 }
 
 void MasterHand::Render(HDC hdc)
 {
-	Utils::DrawTexture(hdc, 
-		m_fist 
-		? m_fistTex 
-		: m_handTex
-		, GetPos(), GetSize());
+	if (m_grabIcon)
+	{
+		Vec2 iconSize = { (float)m_grabIcon->GetWidth(), (float)m_grabIcon->GetHeight() };
+		Utils::DrawTexture(hdc, m_grabIcon, GetPos() + GetGrabOffset(), iconSize);
+	}
+}
+
+bool MasterHand::IsRight()
+{
+	return m_asset != nullptr && m_asset->IsRight();
+}
+
+Vec2 MasterHand::GetGrabOffset()
+{
+	if (m_asset == nullptr)
+		return {};
+	Vec2 ratio = m_asset->GetGrabRatio();
+	return { m_grabSize.x * ratio.x, m_grabSize.y * ratio.y };
+}
+
+void MasterHand::SetAnim(HandAnim anim)
+{
+	if (m_animator == nullptr || anim == HandAnim::END)
+		return;
+	m_anim = anim;
+	m_animator->Play(ANIM_NAMES[(int)anim]);
+	SetSize(m_animator->GetFrameSize());
 }

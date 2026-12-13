@@ -9,6 +9,7 @@ enum class Layer
 	PlayerAttack,
 	EnemyBullet,
 	Effect,
+	UI,
 	END
 };
 
@@ -17,7 +18,18 @@ enum class BrushType
 	Hollow,
 	Pink,
 	CloseActive,
-	CloseInactive,
+	CloseBtn,
+	HpShadow,
+	HpBack,
+	HpFill,
+	HpTag,
+	HpAccent,
+	ConfettiRed,
+	ConfettiYellow,
+	ConfettiGreen,
+	ConfettiBlue,
+	ConfettiOrange,
+	ConfettiCyan,
 	END
 };
 enum class PenType
@@ -28,10 +40,22 @@ enum class PenType
 	Paint,
 	Blue,
 	Hollow,
+	HpOutline,
 	END
 };
 enum class FontType
 {
-	CaptionIcon,
+	CaptionName,
+	BossName,
+	Congrats,
+	END
+};
+enum class HandAnim
+{
+	Idle,
+	Fist,
+	Grab,
+	Swipe,
+	Hand,
 	END
 };
