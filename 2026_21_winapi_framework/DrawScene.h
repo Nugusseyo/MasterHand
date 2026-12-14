@@ -1,6 +1,8 @@
 ﻿#pragma once
 #include "Scene.h"
 class TraceGuide;
+class Canvas;
+class PhotoReveal;
 // 그림 한 장 데이터
 struct DrawingStage
 {
@@ -22,6 +24,10 @@ private:
 	vector<DrawingStage> m_stages;
 	size_t m_stageIndex = 0;
 	TraceGuide* m_guide = nullptr;
+	Canvas* m_canvas = nullptr;
+	PhotoReveal* m_reveal = nullptr;
+
 	Vec2 m_origin;
 	bool m_complete = false;
+	float m_completeTimer = 0.f; // 완성 후 다음 그림까지 남은 시간
 };

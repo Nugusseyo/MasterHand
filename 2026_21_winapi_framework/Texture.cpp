@@ -1,4 +1,4 @@
-#include "pch.h"
+ï»¿#include "pch.h"
 #include "Texture.h"
 #include "Core.h"
 #include<assert.h>
@@ -16,7 +16,7 @@ void Texture::Load(const wstring& filePath, int width, int height)
 	m_hBit = (HBITMAP)::LoadImage(nullptr, filePath.c_str(), IMAGE_BITMAP
 		, width, height, LR_LOADFROMFILE | LR_CREATEDIBSECTION);
 
-	// ¾öÃ» Áß¿äÇÑ°Å Áö¿ì¸é ÁØ¿ë½ÜÀÌ È­³¿
+	// ì—„ì²­ ì¤‘ìš”í•œê±° ì§€ìš°ë©´ ì¤€ìš©ìŒ¤ì´ í™”ëƒ„
 	assert(m_hBit);
 
 	m_hDC = ::CreateCompatibleDC(GET_SINGLE(Core)->GetMainDC());

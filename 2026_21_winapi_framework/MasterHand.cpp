@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "MasterHand.h"
 #include "ResourceManager.h"
 #include "SceneManager.h"
@@ -62,6 +62,8 @@ void MasterHand::CreateHealthBar()
 
 void MasterHand::Update()
 {
+	UpdateMove();
+
 	if (m_healthBar && GET_KEYDOWN(Key::L))
 		m_healthBar->SetActive(!m_healthBar->IsActive());
 
@@ -69,6 +71,26 @@ void MasterHand::Update()
 		SetHp(m_hp - 10);
 	if (GET_KEYDOWN(Key::H))
 		SetHp(m_hp + 10);
+}
+
+void MasterHand::MoveTo(Vec2 target, float duration)
+{
+	m_from = GetPos();
+	m_to = target;
+	m_moveTime = 0.f;
+	m_moveDuration = duration;
+	m_moving = true;
+}
+
+void MasterHand::UpdateMove()
+{
+	if (!m_moving)
+		return;
+	m_moveTime += fDT;
+	float t = std::min(m_moveTime / m_moveDuration, 1.f);
+	SetPos(m_from + (m_to - m_from) * t);
+	if (t >= 1.f)
+		m_moving = false;
 }
 
 void MasterHand::ShowHealthBar()

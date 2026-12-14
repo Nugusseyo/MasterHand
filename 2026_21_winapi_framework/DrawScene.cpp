@@ -9,6 +9,8 @@
 #include "MasterHandAppearManager.h"
 #include "MasterHandController.h"
 #include "ClapManager.h"
+#include "PhotoReveal.h"
+#include "ResourceManager.h"
 
 void DrawScene::Init()
 {
@@ -50,17 +52,24 @@ void DrawScene::Init()
 
 	DrawingStage hand;
 	hand.path = {
-		{ 335, 500 }, { 318, 420 },                                 // 손목 → 손바닥 왼쪽
-		{ 270, 370 }, { 240, 330 }, { 245, 305 }, { 268, 305 },     // 엄지
-		{ 318, 350 },
-		{ 318, 190 }, { 326, 170 }, { 345, 170 }, { 353, 190 },     // 검지
-		{ 357, 285 },
-		{ 361, 165 }, { 369, 145 }, { 388, 145 }, { 396, 165 },     // 중지
-		{ 400, 285 },
-		{ 404, 180 }, { 412, 160 }, { 431, 160 }, { 439, 180 },     // 약지
-		{ 443, 290 },
-		{ 447, 235 }, { 455, 218 }, { 472, 218 }, { 480, 235 },     // 새끼
-		{ 485, 330 }, { 470, 430 }, { 455, 500 }, { 335, 500 }      // 손바닥 오른쪽 → 손목
+		{ 295, 492 }, { 305, 462 }, { 315, 438 }, { 308, 421 }, { 301, 369 },   // 손목 → 손바닥 왼쪽
+		{ 296, 318 }, { 290, 301 }, { 278, 262 }, { 270, 228 }, { 271, 189 },   // 새끼
+		{ 276, 180 }, { 285, 180 }, { 291, 198 }, { 294, 225 }, { 301, 246 },
+		{ 307, 269 }, { 315, 292 }, { 328, 295 },
+		{ 339, 269 }, { 341, 256 }, { 339, 223 }, { 340, 189 }, { 342, 155 },   // 약지
+		{ 342, 116 }, { 348, 103 }, { 362, 101 }, { 362, 116 }, { 362, 155 },
+		{ 365, 189 }, { 367, 223 }, { 367, 258 }, { 378, 280 },
+		{ 389, 253 }, { 389, 194 }, { 391, 167 }, { 395, 142 }, { 394, 86 },    // 중지
+		{ 398, 72 }, { 415, 72 }, { 420, 86 }, { 420, 146 }, { 418, 190 },
+		{ 418, 232 }, { 416, 258 }, { 428, 280 },
+		{ 441, 256 }, { 445, 223 }, { 453, 185 }, { 458, 142 }, { 458, 113 },   // 검지
+		{ 462, 102 }, { 475, 102 }, { 480, 113 }, { 482, 146 }, { 480, 180 },
+		{ 475, 206 }, { 476, 249 }, { 476, 318 }, { 475, 350 }, { 486, 370 },
+		{ 502, 368 }, { 513, 349 }, { 512, 318 }, { 515, 297 }, { 524, 278 },   // 엄지
+		{ 534, 271 }, { 544, 271 }, { 549, 282 }, { 549, 296 }, { 543, 318 },
+		{ 533, 349 }, { 528, 363 }, { 527, 380 }, { 522, 402 },
+		{ 508, 421 }, { 490, 440 }, { 478, 448 }, { 463, 453 }, { 438, 463 },   // 손바닥 아래 → 손목
+		{ 405, 470 }, { 379, 468 }, { 363, 475 }, { 343, 484 }, { 295, 492 }
 	};
 
 	hand.isTwist = true; ////////////////////////////////////////////////////////////////////////////
@@ -69,12 +78,16 @@ void DrawScene::Init()
 
 	m_guide = AddObject<TraceGuide>(Layer::Default);
 
+	m_reveal = AddObject<PhotoReveal>(Layer::Default);
+	m_reveal->SetTexture(GET_SINGLE(ResourceManager)->GetTexture(L"Draw_Hand"));
+	m_reveal->SetPos(m_origin + Vec2{ 400, 280 });
+
 	Palette* palette = AddObject<Palette>(Layer::Default);
 	palette->SetPos({ rt.left + 40, rt.bottom - 40 });
 
-	Canvas* canvas = AddObject<Canvas>(Layer::Default);
-	canvas->SetGuide(m_guide);
-	canvas->SetPalette(palette);
+	m_canvas = AddObject<Canvas>(Layer::Default);
+	m_canvas->SetGuide(m_guide);
+	m_canvas->SetPalette(palette);
 
 	GET_SINGLE(MasterHandAppearManager)->Init(this, nullptr);
 	StartStage(0);
@@ -85,6 +98,8 @@ void DrawScene::StartStage(size_t index)
 	m_stageIndex = index;
 	m_complete = false;
 	m_guide->SetPath(m_stages[index].path, m_origin);
+
+	m_canvas->SetReveal(m_stages[index].isTwist ? m_reveal : nullptr);
 }
 
 void DrawScene::NextStage()
@@ -97,17 +112,33 @@ void DrawScene::OnUpdate()
 {
 	constexpr float COMPLETE_RATE = 1.f;
 
-	if (!m_complete && m_guide->GetProgress() >= COMPLETE_RATE)
+	constexpr float TWIST_RATE = 0.85f; // 손은 다 채우기 어려워서 85만 채우면 클리어
+
+	constexpr float NEXT_DELAY = 1.5f; // 연출 보여주는 시간
+
+	float completeRate = m_stages[m_stageIndex].isTwist ? TWIST_RATE : COMPLETE_RATE;
+
+	if (!m_complete && m_guide->GetProgress() >= completeRate)
 	{
 		m_complete = true;
 		if (m_stages[m_stageIndex].isTwist)
-			GET_SINGLE(MasterHandAppearManager)->Start();
+		{
+			m_reveal->RevealAll();
+			m_completeTimer = NEXT_DELAY;
+		}
 		else
 		{
 			GET_SINGLE(ConfettiManager)->Fire();
 			GET_SINGLE(ConfettiManager)->ShowCongrats();
 			GET_SINGLE(ClapManager)->Play();
 		}
+	}
+
+	if (m_completeTimer > 0.f)
+	{
+		m_completeTimer -= fDT;
+		if (m_completeTimer <= 0.f)
+			GET_SINGLE(MasterHandAppearManager)->Start();
 	}
 
 	if (m_complete && !m_stages[m_stageIndex].isTwist && !GET_SINGLE(ClapManager)->IsPlaying())

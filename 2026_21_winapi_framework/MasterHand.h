@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "Object.h"
 
 inline const wchar_t* ANIM_NAMES[(int)HandAnim::END] = { L"Idle", L"Fist", L"Grab", L"Swipe", L"Hand" };
@@ -22,9 +22,18 @@ public:
 	void ShowHealthBar();
 	void SetGrabIcon(Texture* icon) { m_grabIcon = icon; }
 	Vec2 GetGrabOffset();
+
+	// 박민성 추가
+	void MoveTo(Vec2 target, float duration);
+	bool IsMoving() const { return m_moving; }
+	void SetHome(Vec2 home) { m_home = home; }
+	void MoveHome(float duration) { MoveTo(m_home, duration); }
 private:
 	void AddFrameAnim(HandAnim anim, Texture* tex);
 	void CreateHealthBar();
+
+	//ㅂㅁㅅ 추가
+	void UpdateMove();
 private:
 	MasterHandAsset* m_asset = nullptr;
 	Animator* m_animator = nullptr;
@@ -34,4 +43,12 @@ private:
 	HealthBar* m_healthBar = nullptr;
 	int m_maxHp = 100;
 	int m_hp = 100;
+
+	// ㅂㅁㅅ 추가 
+	Vec2 m_from = {};
+	Vec2 m_to = {};
+	float m_moveTime = 0.f;
+	float m_moveDuration = 0.f;
+	bool m_moving = false;
+	Vec2 m_home = {};
 };
