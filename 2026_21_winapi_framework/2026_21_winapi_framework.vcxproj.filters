@@ -220,6 +220,13 @@
     <ClInclude Include="AlarmStorage.h">
       <Filter>Engine\02. Manager</Filter>
     </ClInclude>
+    <ClInclude Include="PhotoReveal.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
+    <ClInclude Include="BossManager.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
+    <ClInclude Include="BossPattern.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="2026_21_winapi_framework.rc">
@@ -364,5 +371,12 @@
     <ClCompile Include="AlarmManager.cpp">
       <Filter>Engine\02. Manager</Filter>
     </ClCompile>
+    <ClCompile Include="PhotoReveal.cpp">
+      <Filter>PMS</Filter>
+    </ClCompile>
+    <ClCompile Include="BossManager.cpp">
+      <Filter>PMS</Filter>
+    </ClCompile>
+    <ClCompile Include="BossPattern.cpp" />
   </ItemGroup>
 </Project>

@@ -1,13 +1,14 @@
-#pragma once
+ï»¿#pragma once
 #include "Scene.h"
 class GameScene : public Scene
 {
 public:
-	// SceneÀ»(¸¦) ÅëÇØ »ó¼ÓµÊ
+	// Sceneì„(ë¥¼) í†µí•´ ìƒì†ë¨
 	void Init() override;
 protected:
 	void OnUpdate() override;
 	void OnRender(HDC hdc) override;
+	void OnRelease() override;
 private:
 	float m_fade = 1.f;
 };

@@ -2,6 +2,7 @@
 #include "Canvas.h"
 #include "TraceGuide.h"
 #include "Palette.h"
+#include "PhotoReveal.h"
 
 constexpr float PAINT_RANGE = 18.f;
 
@@ -15,18 +16,17 @@ void Canvas::Update()
 		return;
 	}
 	Vec2 mousePos = Input::GetMousePos();
-	
+
 	if (!m_drawing)
 		m_prevPos = mousePos;
 
-	COLORREF color = m_palette->GetColor();
 	int count = (int)(Vec2::Distance(m_prevPos, mousePos) / STEP);
 	for (int k = 0; k < count; ++k)
 	{
 		float t = (float)k / count;
-		m_guide->Paint(m_prevPos + (mousePos - m_prevPos) * t, PAINT_RANGE, color);
+		PaintAt(m_prevPos + (mousePos - m_prevPos) * t);
 	}
-	m_guide->Paint(mousePos, PAINT_RANGE, color);
+	PaintAt(mousePos);
 
 	m_prevPos = mousePos;
 	m_drawing = true;
@@ -48,4 +48,12 @@ void Canvas::Render(HDC hdc)
 	::SelectObject(hdc, oldBrush);
 	::DeleteObject(pen);
 	::DeleteObject(brush);
+}
+
+void Canvas::PaintAt(Vec2 pos)
+{
+	constexpr float REVEAL_RANGE = 40.f; // 사진이 드러나는 반지름
+	m_guide->Paint(pos, PAINT_RANGE, m_palette->GetColor());
+	if (m_reveal)
+		m_reveal->Paint(pos, REVEAL_RANGE);
 }

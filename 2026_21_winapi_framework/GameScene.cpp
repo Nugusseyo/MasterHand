@@ -1,26 +1,29 @@
-#include "pch.h"
+ï»¿#include "pch.h"
 #include "GameScene.h"
 #include "Player.h"
 #include "SceneManager.h"
 #include "Enemy.h"
 #include "Formation.h"
 #include "CollisionManager.h"
-// ÅÛÇÃ¸´ ¸Þ¼­µå
+#include "BossManager.h"
+// í…œí”Œë¦¿ ë©”ì„œë“œ
 void GameScene::OnUpdate()
 {
 	m_fade = std::max(0.f, m_fade - fDT / 0.5f);
 	if (GET_KEYDOWN(Key::C))
 		Time::HitStop(0.1f);
 	Time::SetScale(GET_KEY(Key::V) ? 0.5f : 1.f);
-	// °ÔÀÓ¾À¸¸ÀÇ update
+	// ê²Œìž„ì”¬ë§Œì˜ update
 	if (GET_KEYDOWN(Key::ESC))
 		GET_SINGLE(SceneManager)->LoadScene(L"Title");
 	if (GET_KEYDOWN(Key::F))
 		GET_SINGLE(SceneManager)->LoadScene(L"MasterHandTest");
+
+	GET_SINGLE(BossManager)->Update();
 }
 void GameScene::OnRender(HDC hdc)
 {
-	// °ÔÀÓ¾À¸¸ÀÇ render
+	// ê²Œìž„ì”¬ë§Œì˜ render
 	if (m_fade > 0.f)
 		Utils::DrawAlpha(hdc, 
 			{ WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2 },
@@ -30,6 +33,7 @@ void GameScene::OnRender(HDC hdc)
 
 void GameScene::Init()
 {
+	GET_SINGLE(BossManager)->Init(this);
 	auto* cm = GET_SINGLE(CollisionManager);
 	cm->SetLayerCollision(Layer::PlayerBullet,Layer::Enemy,true);
 	cm->SetLayerCollision(Layer::Player,Layer::Enemy,true);
@@ -65,5 +69,9 @@ void GameScene::Init()
 
 }
 
+void GameScene::OnRelease()
+{
+	GET_SINGLE(BossManager)->Release();
+}
 
 

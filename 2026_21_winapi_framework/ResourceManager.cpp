@@ -141,6 +141,7 @@ void ResourceManager::RegisterTextures()
 	LoadTexture(L"MasterHand_SwipeL", L"Texture\\MasterHand\\masterhand_swipe_l.bmp", idleSize, idleSize);
 	LoadTexture(L"MasterHand_SwipeR", L"Texture\\MasterHand\\masterhand_swipe_r.bmp", idleSize, idleSize);
 	LoadTexture(L"MasterHand_Hand", L"Texture\\MasterHand\\masterhand_hand.bmp", idleSize, idleSize);
+	LoadTexture(L"Draw_Hand", L"Texture\\MasterHand\\masterhand_hand.bmp", 440, 440);
 	LoadTexture(L"MasterHand_ClapL", L"Texture\\MasterHand\\masterhand_clap_l.bmp", idleSize / 2, idleSize);
 	LoadTexture(L"MasterHand_ClapR", L"Texture\\MasterHand\\masterhand_clap_r.bmp", idleSize / 2, idleSize);
 	for (int i = 1; i <= 4; ++i)
