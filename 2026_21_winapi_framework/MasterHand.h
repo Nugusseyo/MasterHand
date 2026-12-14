@@ -1,7 +1,7 @@
 #pragma once
 #include "Object.h"
 
-constexpr const wchar_t* ANIM_NAMES[(int)HandAnim::END] = { L"Idle", L"Fist", L"Grab", L"Swipe", L"Hand" };
+inline const wchar_t* ANIM_NAMES[(int)HandAnim::END] = { L"Idle", L"Fist", L"Grab", L"Swipe", L"Hand" };
 
 class Texture;
 class HealthBar;

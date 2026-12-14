@@ -52,7 +52,7 @@ void MasterHandTestScene::OnUpdate()
 		GET_SINGLE(MasterHandController)->HandMoveIcon(L"discord");
 	GET_SINGLE(MasterHandController)->Update();
 
-	const Key animKeys[] = { Key::NUM1, Key::NUM2, Key::NUM3, Key::NUM4, Key::NUM5 };
+	static Key animKeys[] = { Key::NUM1, Key::NUM2, Key::NUM3, Key::NUM4, Key::NUM5 };
 	MasterHand* rightHand = GET_SINGLE(MasterHandAppearManager)->GetHand();
 	for (int i = 0; i < (int)HandAnim::END; ++i)
 	{

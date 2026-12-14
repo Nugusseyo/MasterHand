@@ -50,20 +50,18 @@ void ConfettiManager::Update()
 {
 	if (m_congratsTime > 0.f)
 		m_congratsTime -= fDT;
-	if (m_pieces.empty())
-		return;
 	float height = (float)(m_area.bottom - m_area.top);
-	for (Piece& piece : m_pieces)
-	{
-		piece.velocity.y += GRAVITY * height * fDT;
-		piece.velocity -= piece.velocity * (DRAG * fDT);
-		piece.pos += piece.velocity * fDT;
-	}
 	float bottom = (float)m_area.bottom;
-	std::erase_if(m_pieces, [bottom](const Piece& piece)
-		{
-			return piece.velocity.y > 0.f && piece.pos.y - piece.size.y > bottom;
-		});
+	for (auto iter = m_pieces.begin(); iter != m_pieces.end();)
+	{
+		iter->velocity.y += GRAVITY * height * fDT;
+		iter->velocity -= iter->velocity * (DRAG * fDT);
+		iter->pos += iter->velocity * fDT;
+		if (iter->velocity.y > 0.f && iter->pos.y - iter->size.y > bottom)
+			iter = m_pieces.erase(iter);
+		else
+			++iter;
+	}
 }
 
 void ConfettiManager::Render(HDC hdc)
@@ -72,7 +70,7 @@ void ConfettiManager::Render(HDC hdc)
 	{
 		::IntersectClipRect(hdc, m_area.left, m_area.top, m_area.right, m_area.bottom);
 		GDISelector pen(hdc, PenType::Hollow);
-		for (const Piece& piece : m_pieces)
+		for (Piece& piece : m_pieces)
 		{
 			GDISelector brush(hdc, piece.brush);
 			Utils::DrawRect(hdc, piece.pos, piece.size);

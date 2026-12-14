@@ -25,7 +25,7 @@ private:
 	static constexpr float STUTTER_MAX = 0.35f;
 	static constexpr float FINAL_OPEN_TIME = 2.f;
 	static constexpr float FINAL_CLOSE_TIME = 0.1f;
-	static constexpr float TEXT_GAP = 0.15f;
+	static constexpr float Y_RATIO = 0.7f;
 	static constexpr float CLOSE_GAP = 0.6f;
 	static constexpr float OPEN_GAP = 1.5f;
 private:
@@ -33,7 +33,7 @@ private:
 	Texture* m_rightTex = nullptr;
 	Vec2  m_center = {};
 	Vec2  m_size = {};
-	float m_time = 0.f;
+	float m_clapTime = 0.f;
 	float m_phase = 0.f;
 	float m_offset = 0.f;
 	float m_holdTime = 0.f;

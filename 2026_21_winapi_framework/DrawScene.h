@@ -14,6 +14,7 @@ public:
 protected:
 	void OnUpdate() override;
 	void OnRender(HDC hdc) override;
+	void OnRelease() override;
 private:
 	void StartStage(size_t index);
 	void NextStage();
@@ -23,5 +24,4 @@ private:
 	TraceGuide* m_guide = nullptr;
 	Vec2 m_origin;
 	bool m_complete = false;
-	float m_completeTimer = 0.f; // 완성 후 다음 그림까지 남은 시간
 };

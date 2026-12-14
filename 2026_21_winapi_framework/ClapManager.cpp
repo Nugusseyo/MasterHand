@@ -15,13 +15,9 @@ bool ClapManager::Begin()
 
 	RECT area = GET_SINGLE(Core)->GetFakeClientRect();
 	m_size = { (float)m_leftTex->GetWidth(), (float)m_leftTex->GetHeight() };
-	LOGFONTW font = {};
-	::GetObjectW(res->GetFont(FontType::Congrats), sizeof(font), &font);
-	float textHalf = std::abs(font.lfHeight) * 0.5f;
-	m_center = { (area.left + area.right) * 0.5f,
-		(area.top + area.bottom) * 0.5f + textHalf + m_size.y * (TEXT_GAP + 0.5f) };
+	m_center = { (area.left + area.right) * 0.5f, area.top + (area.bottom - area.top) * Y_RATIO };
 	m_offset = OPEN_GAP * m_size.x;
-	m_time = 0.f;
+	m_clapTime = CLAP_TIME;
 	m_phase = 0.f;
 	m_holdTime = 0.f;
 	m_frenzy = false;
@@ -64,11 +60,9 @@ void ClapManager::Update()
 	if (m_frozen)
 		return;
 
-	m_time += fDT;
-	float clapTime = CLAP_TIME;
 	if (m_frenzy)
-		clapTime = std::max(MIN_CLAP_TIME, CLAP_TIME * std::exp(-SPEED_UP * m_time));
-	m_phase += fDT / clapTime;
+		m_clapTime = std::max(MIN_CLAP_TIME, m_clapTime - m_clapTime * (SPEED_UP * fDT));
+	m_phase += fDT / m_clapTime;
 	if (!m_frenzy && m_phase >= CLAP_COUNT)
 	{
 		m_playing = false;

@@ -5,6 +5,10 @@
 #include "TraceGuide.h"
 #include "Canvas.h"
 #include "Palette.h"
+#include "ConfettiManager.h"
+#include "MasterHandAppearManager.h"
+#include "MasterHandController.h"
+#include "ClapManager.h"
 
 void DrawScene::Init()
 {
@@ -72,6 +76,7 @@ void DrawScene::Init()
 	canvas->SetGuide(m_guide);
 	canvas->SetPalette(palette);
 
+	GET_SINGLE(MasterHandAppearManager)->Init(this, nullptr);
 	StartStage(0);
 }
 
@@ -84,11 +89,6 @@ void DrawScene::StartStage(size_t index)
 
 void DrawScene::NextStage()
 {
-	if (m_stages[m_stageIndex].isTwist)
-	{
-		return;
-	}
-
 	if (m_stageIndex + 1 < m_stages.size())
 		StartStage(m_stageIndex + 1);
 }
@@ -96,21 +96,27 @@ void DrawScene::NextStage()
 void DrawScene::OnUpdate()
 {
 	constexpr float COMPLETE_RATE = 1.f;
-	constexpr float NEXT_DELAY = 1.5f; // 연출 보여주는 시간
 
 	if (!m_complete && m_guide->GetProgress() >= COMPLETE_RATE)
 	{
 		m_complete = true;
-		m_completeTimer = NEXT_DELAY;
+		if (m_stages[m_stageIndex].isTwist)
+			GET_SINGLE(MasterHandAppearManager)->Start();
+		else
+		{
+			GET_SINGLE(ConfettiManager)->Fire();
+			GET_SINGLE(ConfettiManager)->ShowCongrats();
+			GET_SINGLE(ClapManager)->Play();
+		}
 	}
 
-	// 완성 후 잠깐 기다렸다가 다음 그림으로
-	if (m_complete && m_completeTimer > 0.f)
-	{
-		m_completeTimer -= fDT;
-		if (m_completeTimer <= 0.f)
-			NextStage();
-	}
+	if (m_complete && !m_stages[m_stageIndex].isTwist && !GET_SINGLE(ClapManager)->IsPlaying())
+		NextStage();
+
+	GET_SINGLE(MasterHandAppearManager)->Update();
+	GET_SINGLE(MasterHandController)->Update();
+	GET_SINGLE(ConfettiManager)->Update();
+	GET_SINGLE(ClapManager)->Update();
 
 	if (GET_KEYDOWN(Key::ESC))
 		GET_SINGLE(SceneManager)->LoadScene(L"Title");
@@ -125,4 +131,15 @@ void DrawScene::OnRender(HDC hdc)
 	wstring text = m_complete ? L"완성!" : std::format(L"{}%", percent);
 	Utils::DrawTextColor(hdc, { rt.left + 10, rt.top + 10 }, text);
 
+	GET_SINGLE(MasterHandAppearManager)->Render(hdc);
+	GET_SINGLE(ClapManager)->Render(hdc);
+	GET_SINGLE(ConfettiManager)->Render(hdc);
+}
+
+void DrawScene::OnRelease()
+{
+	GET_SINGLE(MasterHandAppearManager)->Release();
+	GET_SINGLE(MasterHandController)->Release();
+	GET_SINGLE(ConfettiManager)->Release();
+	GET_SINGLE(ClapManager)->Release();
 }
