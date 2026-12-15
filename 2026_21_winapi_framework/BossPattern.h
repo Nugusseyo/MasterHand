@@ -1,5 +1,6 @@
 ﻿#pragma once
 class MasterHand;
+class Object;
 class BossPattern
 {
 public:
@@ -10,6 +11,7 @@ public:
 		m_left = left;
 		m_right = right;
 	}
+	void SetPlayer(Object* player) { m_player = player; }
 	void Start()
 	{
 		m_finished = false;
@@ -24,6 +26,7 @@ protected:
 protected:
 	MasterHand* m_left = nullptr;
 	MasterHand* m_right = nullptr;
+	Object* m_player = nullptr;
 private:
 	bool m_finished = false;
 };

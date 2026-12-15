@@ -226,7 +226,12 @@
     <ClInclude Include="BossManager.h">
       <Filter>PMS</Filter>
     </ClInclude>
-    <ClInclude Include="BossPattern.h" />
+    <ClInclude Include="BossPattern.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
+    <ClInclude Include="SlamPattern.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="2026_21_winapi_framework.rc">
@@ -377,6 +382,8 @@
     <ClCompile Include="BossManager.cpp">
       <Filter>PMS</Filter>
     </ClCompile>
-    <ClCompile Include="BossPattern.cpp" />
+    <ClCompile Include="SlamPattern.cpp">
+      <Filter>PMS</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

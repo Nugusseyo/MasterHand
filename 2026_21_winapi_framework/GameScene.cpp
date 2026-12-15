@@ -33,7 +33,6 @@ void GameScene::OnRender(HDC hdc)
 
 void GameScene::Init()
 {
-	GET_SINGLE(BossManager)->Init(this);
 	auto* cm = GET_SINGLE(CollisionManager);
 	cm->SetLayerCollision(Layer::PlayerBullet,Layer::Enemy,true);
 	cm->SetLayerCollision(Layer::Player,Layer::Enemy,true);
@@ -58,6 +57,7 @@ void GameScene::Init()
 	//Object* player = new Player;
 	Player* player = AddObject<Player>(Layer::Player);
 	player->SetPos({ WINDOW_WIDTH / 2, WINDOW_HEIGHT / 3 * 2});
+	GET_SINGLE(BossManager)->Init(this, player);
 	//player->SetSize({ 50,50 });
 	//player->SetScene(this);
 
