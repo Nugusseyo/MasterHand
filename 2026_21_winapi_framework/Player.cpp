@@ -136,7 +136,7 @@ bool Player::StandOnScreenBottom()
 	pos.x = std::clamp(pos.x, half.x, WINDOW_WIDTH - half.x);
 
 	float floorY = WINDOW_HEIGHT - half.y - 
-		(GET_SINGLE(COMManager)->GetABMRect().bottom - GET_SINGLE(COMManager)->GetABMRect().top);
+		GET_SINGLE(COMManager)->GetABMHeight();
 	bool onGround = pos.y >= floorY;
 	if (onGround)
 	{
