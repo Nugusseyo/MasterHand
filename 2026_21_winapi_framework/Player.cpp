@@ -8,6 +8,7 @@
 #include "BoxCollider.h"
 #include "Animator.h"
 #include "Rigidbody.h"
+#include "COMManager.h"
 
 // 콤보 펀치 수치 (잽 → 스트레이트 → 어퍼컷)
 struct PunchInfo
@@ -134,7 +135,8 @@ bool Player::StandOnScreenBottom()
 	Vec2 half = GetSize() / 2.f;
 	pos.x = std::clamp(pos.x, half.x, WINDOW_WIDTH - half.x);
 
-	float floorY = WINDOW_HEIGHT - half.y;
+	float floorY = WINDOW_HEIGHT - half.y - 
+		(GET_SINGLE(COMManager)->GetABMRect().bottom - GET_SINGLE(COMManager)->GetABMRect().top);
 	bool onGround = pos.y >= floorY;
 	if (onGround)
 	{

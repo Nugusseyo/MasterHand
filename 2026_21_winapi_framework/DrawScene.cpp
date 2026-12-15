@@ -112,7 +112,7 @@ void DrawScene::OnUpdate()
 {
 	constexpr float COMPLETE_RATE = 1.f;
 
-	constexpr float TWIST_RATE = 0.85f; // 손은 다 채우기 어려워서 85만 채우면 클리어
+	constexpr float TWIST_RATE = 0.70f; // 손은 다 채우기 어려워서 85 -> 70 만 채우면 클리어
 
 	constexpr float NEXT_DELAY = 1.5f; // 연출 보여주는 시간
 

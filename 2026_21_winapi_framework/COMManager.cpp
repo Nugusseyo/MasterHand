@@ -3,6 +3,10 @@
 
 void COMManager::Init()
 {
+	APPBARDATA abd = { sizeof(abd) };
+	if (::SHAppBarMessage(ABM_GETTASKBARPOS, &abd))
+		m_abmRect = abd.rc;
+
 	HRESULT res = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 	//res는 S_OK or S_FALSE를 뱉는다. RPC_E_CHANGED_MODE라고 뭐가 또 있는데 얘는 뭔지 잘 모르겠다.
 	//아마도 스레드 충돌 이슈라고 봄. 
