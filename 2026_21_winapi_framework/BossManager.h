@@ -4,7 +4,9 @@
 class Scene;
 class MasterHand;
 class Object;
-// 손 두 개를 묶어서 보스 하나로 다루는 매니저
+
+template<typename T>
+concept PatternType = std::is_convertible_v<T*, BossPattern*>;
 class BossManager
 {
 	DECLARE_SINGLE(BossManager);
@@ -15,12 +17,14 @@ public:
 private:
 	MasterHand* CreateHand(Scene* scene, MasterHandAsset* asset, Vec2 home);
 	void RegisterPatterns();
-	void StartRandomPattern();
-	template<typename T>
+	void UpdatePatterns();
+	bool StartRandomPattern();
+	bool IsHandFree(MasterHand* hand) const;
+	MasterHand* PickFreeHand() const;
+	template<PatternType T>
 	void AddPattern(int phase)
 	{
 		auto pattern = std::make_unique<T>();
-		pattern->SetHands(m_leftHand, m_rightHand);
 		pattern->SetPlayer(m_player);
 		m_patterns[phase].push_back(std::move(pattern));
 	}
@@ -35,7 +39,7 @@ private:
 	Object* m_player = nullptr;
 
 	vector<std::unique_ptr<BossPattern>> m_patterns[PHASE_COUNT]; // 페이즈마다 쓸 패턴들
-	BossPattern* m_curPattern = nullptr; // 지금 하고 있는 패턴
+	vector<BossPattern*> m_running; // 지금 하고 있는 패턴들
 	int m_phase = 0;
 	float m_delayTimer = 0.f;
 };

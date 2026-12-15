@@ -1,32 +1,29 @@
 ﻿#pragma once
 class MasterHand;
 class Object;
+
 class BossPattern
 {
 public:
 	virtual ~BossPattern() = default;
 public:
-	void SetHands(MasterHand* left, MasterHand* right)
-	{
-		m_left = left;
-		m_right = right;
-	}
 	void SetPlayer(Object* player) { m_player = player; }
-	void Start()
+	void Start(MasterHand* hand)
 	{
-		m_finished = false;
+		m_hand = hand;
+		m_running = true;
 		OnStart();
 	}
 	void Update() { OnUpdate(); }
-	bool IsFinished() const { return m_finished; }
+	bool IsRunning() const { return m_running; }
+	MasterHand* GetHand() const { return m_hand; }
 protected:
 	virtual void OnStart() = 0;
 	virtual void OnUpdate() = 0;
-	void Finish() { m_finished = true; }
+	void Finish() { m_running = false; }
 protected:
-	MasterHand* m_left = nullptr;
-	MasterHand* m_right = nullptr;
+	MasterHand* m_hand = nullptr; // 이번에 이 패턴을 하는 손
 	Object* m_player = nullptr;
 private:
-	bool m_finished = false;
+	bool m_running = false;
 };

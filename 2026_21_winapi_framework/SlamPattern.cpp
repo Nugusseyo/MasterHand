@@ -1,10 +1,12 @@
 ﻿#include "pch.h"
 #include "SlamPattern.h"
 #include "MasterHand.h"
+#include "COMManager.h"
+
+constexpr int SLAM_COUNT = 3;
 
 void SlamPattern::OnStart()
 {
-	m_hand = (std::rand() % 2 == 0) ? m_left : m_right;
 	m_hand->SetAnim(HandAnim::Fist);
 	m_slamCount = 0;
 	StartFollow();
@@ -12,9 +14,6 @@ void SlamPattern::OnStart()
 
 void SlamPattern::OnUpdate()
 {
-	constexpr int SLAM_COUNT = 3;
-
-	// 아직 움직이는 중이면 다음 동작으로 안 넘어간다
 	if (m_hand->IsMoving())
 		return;
 
@@ -23,17 +22,20 @@ void SlamPattern::OnUpdate()
 	case Step::Follow:
 		Follow();
 		break;
-	case Step::Raise: // 다 들어올렸다
+	case Step::Raise:
 		Down();
 		break;
-	case Step::Down: // 바닥에 닿았다
+	case Step::Down:
 		++m_slamCount;
 		if (m_slamCount < SLAM_COUNT)
 			StartFollow();
 		else
-			Return();
+			StartStuck();
 		break;
-	case Step::Return: // 제자리에 돌아왔다
+	case Step::Stuck:
+		Stuck();
+		break;
+	case Step::Return:
 		m_hand->SetAnim(HandAnim::Idle);
 		Finish();
 		break;
@@ -47,23 +49,21 @@ void SlamPattern::StartFollow()
 	m_step = Step::Follow;
 }
 
-// 플레이어 머리 위로 부드럽게 따라간다
 void SlamPattern::Follow()
 {
-	constexpr float HOVER_HEIGHT = 350.f; // 플레이어보다 얼마나 위에 있을지
+	constexpr float HOVER_HEIGHT = 350.f; // 플레이어 머리에서 어느 정도 위에 있을지
 	constexpr float FOLLOW_SPEED = 6.f;
 
 	Vec2 target = m_player->GetPos() - Vec2{ 0.f, HOVER_HEIGHT };
 	Vec2 pos = m_hand->GetPos();
 	float t = std::min(FOLLOW_SPEED * fDT, 1.f);
-	m_hand->SetPos(pos + (target - pos) * t);
-
+	m_hand->SetPos(pos + (target - pos) * t)
+;
 	m_followTimer -= fDT;
 	if (m_followTimer <= 0.f)
 		Raise();
 }
 
-// 때리기 전에 살짝 들어올려서 알려준다
 void SlamPattern::Raise()
 {
 	constexpr float RAISE_HEIGHT = 80.f;
@@ -75,9 +75,40 @@ void SlamPattern::Raise()
 void SlamPattern::Down()
 {
 	constexpr float DOWN_TIME = 0.15f;
-	float floorY = WINDOW_HEIGHT - m_hand->GetSize().y / 2.f;
+	constexpr float STUCK_DEPTH = 40.f; // 마지막 한 방에서 아래로 더 가는 정도
+
+	float floorY = WINDOW_HEIGHT - m_hand->GetSize().y / 2.f -
+		GET_SINGLE(COMManager)->GetABMHeight();
+	bool isLast = m_slamCount == SLAM_COUNT - 1;
+	if (isLast)
+		floorY += STUCK_DEPTH;
 	m_hand->MoveTo({ m_hand->GetPos().x, floorY }, DOWN_TIME);
 	m_step = Step::Down;
+}
+
+void SlamPattern::StartStuck()
+{
+	constexpr float STUCK_TIME = 2.5f;
+	m_stuckTimer = STUCK_TIME;
+	m_stuckPos = m_hand->GetPos();
+	m_step = Step::Stuck;
+}
+
+
+void SlamPattern::Stuck()
+{
+	constexpr float SHAKE_WIDTH = 6.f;  // 흔들리는 폭
+	constexpr float SHAKE_SPEED = 30.f; // 흔들리는 빠르기
+
+	m_stuckTimer -= fDT;
+	float offsetX = std::sin(m_stuckTimer * SHAKE_SPEED) * SHAKE_WIDTH;
+	m_hand->SetPos(m_stuckPos + Vec2{ offsetX, 0.f });
+
+	if (m_stuckTimer <= 0.f)
+	{
+		m_hand->SetPos(m_stuckPos);
+		Return();
+	}
 }
 
 void SlamPattern::Return()
