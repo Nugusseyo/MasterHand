@@ -3,11 +3,15 @@
 #include "Scene.h"
 #include "MasterHand.h"
 #include "ResourceManager.h"
+#include "SlamPattern.h"
 
-void BossManager::Init(Scene* scene)
+
+void BossManager::Init(Scene* scene, Object* player)
 {
-	if (scene == nullptr)
+	if (scene == nullptr || player == nullptr)
 		return;
+	m_player = player;
+
 	ResourceManager* res = GET_SINGLE(ResourceManager);
 	m_leftAsset = MasterHandAsset(false, res->GetTexture(L"MasterHand_IdleL"), 3, 0.2f,
 		res->GetTexture(L"MasterHand_FistL"), res->GetTexture(L"MasterHand_GrabL"),
@@ -16,11 +20,15 @@ void BossManager::Init(Scene* scene)
 		res->GetTexture(L"MasterHand_FistR"), res->GetTexture(L"MasterHand_GrabR"),
 		res->GetTexture(L"MasterHand_SwipeR"), res->GetTexture(L"MasterHand_Hand"), { 0.105f, 0.262f });
 
-	m_leftHome = { WINDOW_WIDTH * 0.35f, WINDOW_HEIGHT * 0.25f };
-	m_rightHome = { WINDOW_WIDTH * 0.65f, WINDOW_HEIGHT * 0.25f };
-	m_leftHand = CreateHand(scene, &m_leftAsset, m_leftHome);
-	m_rightHand = CreateHand(scene, &m_rightAsset, m_rightHome);
+	Vec2 leftHome = { WINDOW_WIDTH * 0.35f, WINDOW_HEIGHT * 0.25f };
+	Vec2 rightHome = { WINDOW_WIDTH * 0.65f, WINDOW_HEIGHT * 0.25f };
+	m_leftHand = CreateHand(scene, &m_leftAsset, leftHome);
+	m_rightHand = CreateHand(scene, &m_rightAsset, rightHome);
 	m_rightHand->ShowHealthBar(); // 체력바는 오른손이 갖고 있다
+
+	m_phase = 0;
+	m_delayTimer = PATTERN_DELAY;
+	RegisterPatterns();
 }
 
 MasterHand* BossManager::CreateHand(Scene* scene, MasterHandAsset* asset, Vec2 home)
@@ -28,27 +36,53 @@ MasterHand* BossManager::CreateHand(Scene* scene, MasterHandAsset* asset, Vec2 h
 	MasterHand* hand = scene->AddObject<MasterHand>(Layer::Enemy);
 	hand->SetAsset(asset);
 	hand->SetPos(home);
+	hand->SetHome(home);
 	return hand;
+}
+
+void BossManager::RegisterPatterns()
+{
+	// 패턴을 새로 만들면 여기에 한 줄씩 추가
+	AddPattern<SlamPattern>(0);
+}
+
+void BossManager::StartRandomPattern()
+{
+	auto& patterns = m_patterns[m_phase];
+	if (patterns.empty())
+		return;
+	m_curPattern = patterns[std::rand() % patterns.size()].get();
+	m_curPattern->Start();
 }
 
 void BossManager::Update()
 {
 	if (m_leftHand == nullptr || m_rightHand == nullptr)
 		return;
-	// 이동 확인용. 패턴을 만들면 지운다
-	if (GET_KEYDOWN(Key::NUM1))
-		m_leftHand->MoveTo({ m_leftHome.x, WINDOW_HEIGHT * 0.7f }, 0.5f);
-	if (GET_KEYDOWN(Key::NUM2))
-		m_rightHand->MoveTo({ m_rightHome.x, WINDOW_HEIGHT * 0.7f }, 0.5f);
-	if (GET_KEYDOWN(Key::NUM3))
-	{
-		m_leftHand->MoveTo(m_leftHome, 0.5f);
-		m_rightHand->MoveTo(m_rightHome, 0.5f);
-	}
-}
 
+	// 패턴을 하는 중
+	if (m_curPattern != nullptr)
+	{
+		m_curPattern->Update();
+		if (m_curPattern->IsFinished())
+		{
+			m_curPattern = nullptr;
+			m_delayTimer = PATTERN_DELAY;
+		}
+		return;
+	}
+
+	// 잠깐 쉬고 다음 패턴
+	m_delayTimer -= fDT;
+	if (m_delayTimer <= 0.f)
+		StartRandomPattern();
+}
 void BossManager::Release()
 {
+	m_curPattern = nullptr;
+	for (auto& patterns : m_patterns)
+		patterns.clear();
 	m_leftHand = nullptr;
 	m_rightHand = nullptr;
+	m_player = nullptr;
 }

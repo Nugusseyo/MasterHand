@@ -3,12 +3,13 @@
 #include "BossPattern.h"
 class Scene;
 class MasterHand;
+class Object;
 // 손 두 개를 묶어서 보스 하나로 다루는 매니저
 class BossManager
 {
 	DECLARE_SINGLE(BossManager);
 public:
-	void Init(Scene* scene);
+	void Init(Scene* scene, Object* player);
 	void Update();
 	void Release();
 private:
@@ -20,6 +21,7 @@ private:
 	{
 		auto pattern = std::make_unique<T>();
 		pattern->SetHands(m_leftHand, m_rightHand);
+		pattern->SetPlayer(m_player);
 		m_patterns[phase].push_back(std::move(pattern));
 	}
 private:
@@ -30,6 +32,7 @@ private:
 	MasterHandAsset m_rightAsset;
 	MasterHand* m_leftHand = nullptr;
 	MasterHand* m_rightHand = nullptr;
+	Object* m_player = nullptr;
 
 	vector<std::unique_ptr<BossPattern>> m_patterns[PHASE_COUNT]; // 페이즈마다 쓸 패턴들
 	BossPattern* m_curPattern = nullptr; // 지금 하고 있는 패턴
