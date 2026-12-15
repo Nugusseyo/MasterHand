@@ -19,7 +19,8 @@ public:
 	void Init();
 	void Release();
 	vector<IconData>& GetIconData() { return m_iconData; }
-	RECT GetABMRect() const { return m_abmRect; }
+	RECT GetABMRect() { return m_abmRect; }
+	float ABMHeight() { return m_abmRect.bottom - m_abmRect.top; }
 private:
 	vector<IconData> m_iconData;
 	RECT m_abmRect = {};
