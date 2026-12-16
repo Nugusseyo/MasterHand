@@ -3,11 +3,11 @@ enum class Layer
 {
 	BackGround,
 	Default,
-	Enemy,
 	Player,
 	PlayerBullet,
 	PlayerAttack,
 	EnemyBullet,
+	Enemy,
 	Effect,
 	UI,
 	END
@@ -30,6 +30,8 @@ enum class BrushType
 	ConfettiBlue,
 	ConfettiOrange,
 	ConfettiCyan,
+	SearchWhite,
+	SearchTimer,
 	END
 };
 enum class PenType
@@ -48,6 +50,7 @@ enum class FontType
 	CaptionName,
 	BossName,
 	Congrats,
+	Search,
 	END
 };
 enum class HandAnim

@@ -1,6 +1,7 @@
 ﻿#include "pch.h"
 #include "ConfettiManager.h"
 #include "Core.h"
+#include "SoundManager.h"
 
 void ConfettiManager::Fire()
 {
@@ -9,6 +10,7 @@ void ConfettiManager::Fire()
 	m_area = GET_SINGLE(Core)->GetFakeClientRect();
 	Shoot({ (float)m_area.left, (float)m_area.bottom }, 1.f);
 	Shoot({ (float)m_area.right, (float)m_area.bottom }, -1.f);
+	GET_SINGLE(SoundManager)->Play("Yay");
 }
 
 void ConfettiManager::ShowCongrats()

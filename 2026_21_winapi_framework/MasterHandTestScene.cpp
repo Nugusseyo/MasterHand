@@ -78,7 +78,6 @@ void MasterHandTestScene::OnUpdate()
 	GET_SINGLE(ConfettiManager)->Update();
 	GET_SINGLE(ClapManager)->Update();
 
-	//Alarm Test Area. 검사 내용 포함 x 부분
 	if (GET_KEYDOWN(Key::M))
 		GET_SINGLE(AlarmManager)->ToastAlarm(L"Master Hand", L"사용자의 계정이 탈취되었습니다.");
 }

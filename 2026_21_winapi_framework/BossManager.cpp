@@ -4,6 +4,7 @@
 #include "MasterHand.h"
 #include "ResourceManager.h"
 #include "SlamPattern.h"
+#include "ClapManager.h"
 
 
 void BossManager::Init(Scene* scene, Object* player)
@@ -28,6 +29,17 @@ void BossManager::Init(Scene* scene, Object* player)
 
 	m_phase = 0;
 	m_delayTimer = PATTERN_DELAY;
+
+	Vec2 clapCenter = GET_SINGLE(ClapManager)->GetCenter();
+	float clapOffset = GET_SINGLE(ClapManager)->GetOffset();
+	if (clapCenter.x != 0.f || clapCenter.y != 0.f)
+	{
+		m_leftHand->SetPos({ clapCenter.x - clapOffset, clapCenter.y });
+		m_rightHand->SetPos({ clapCenter.x + clapOffset, clapCenter.y });
+		m_leftHand->MoveHome(INTRO_TIME);
+		m_rightHand->MoveHome(INTRO_TIME);
+		m_delayTimer += INTRO_TIME;
+	}
 	RegisterPatterns();
 }
 

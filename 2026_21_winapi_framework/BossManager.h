@@ -12,6 +12,8 @@ public:
 	void Init(Scene* scene, Object* player);
 	void Update();
 	void Release();
+	MasterHand* GetLeftHand() const { return m_leftHand; }
+	MasterHand* GetRightHand() const { return m_rightHand; }
 private:
 	MasterHand* CreateHand(Scene* scene, MasterHandAsset* asset, Vec2 home);
 	void RegisterPatterns();
@@ -27,6 +29,7 @@ private:
 private:
 	static constexpr int PHASE_COUNT = 4;
 	static constexpr float PATTERN_DELAY = 1.5f; // 패턴 사이 쉬는 시간
+	static constexpr float INTRO_TIME = 2.f;
 private:
 	MasterHandAsset m_leftAsset;
 	MasterHandAsset m_rightAsset;

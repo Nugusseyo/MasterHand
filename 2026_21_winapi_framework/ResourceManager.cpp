@@ -35,6 +35,8 @@ void ResourceManager::RegisterBrushes()
 	m_brushes[(int)BrushType::ConfettiBlue] = ::CreateSolidBrush(RGB(50, 140, 255));
 	m_brushes[(int)BrushType::ConfettiOrange] = ::CreateSolidBrush(RGB(255, 140, 0));
 	m_brushes[(int)BrushType::ConfettiCyan] = ::CreateSolidBrush(RGB(0, 220, 220));
+	m_brushes[(int)BrushType::SearchWhite] = ::CreateSolidBrush(RGB(255, 255, 255));
+	m_brushes[(int)BrushType::SearchTimer] = ::CreateSolidBrush(RGB(66, 133, 244));
 }
 
 void ResourceManager::RegisterPens()
@@ -57,6 +59,8 @@ void ResourceManager::RegisterFonts()
 		DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Bahnschrift SemiBold Condensed");
 	m_fonts[(int)FontType::Congrats] = ::CreateFontW(-::MulDiv(72, dpi, DESKTOP_DPI), 0, 0, 0, FW_HEAVY, false, false, false,
 		HANGUL_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, NONANTIALIASED_QUALITY, DEFAULT_PITCH, L"Malgun Gothic");
+	m_fonts[(int)FontType::Search] = ::CreateFontW(-20, 0, 0, 0, FW_NORMAL, false, false, false,
+		HANGUL_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Malgun Gothic");
 }
 
 void ResourceManager::RegisterIconTextures()
@@ -131,7 +135,7 @@ void ResourceManager::RegisterTextures()
 	LoadTexture(L"Player_splash", L"Texture\\water_splash_sheet.bmp");
 
 	UINT dpi = ::GetDpiForSystem();
-	int idleSize = ::MulDiv(120, dpi, DESKTOP_DPI);
+	int idleSize = ::MulDiv(180, dpi, DESKTOP_DPI);
 	LoadTexture(L"MasterHand_IdleL", L"Texture\\MasterHand\\masterhand_idle_l.bmp", idleSize * 3, idleSize);
 	LoadTexture(L"MasterHand_IdleR", L"Texture\\MasterHand\\masterhand_idle_r.bmp", idleSize * 3, idleSize);
 	LoadTexture(L"MasterHand_FistL", L"Texture\\MasterHand\\masterhand_fist_l.bmp", idleSize, idleSize);
@@ -146,6 +150,23 @@ void ResourceManager::RegisterTextures()
 	LoadTexture(L"MasterHand_ClapR", L"Texture\\MasterHand\\masterhand_clap_r.bmp", idleSize / 2, idleSize);
 	for (int i = 1; i <= 4; ++i)
 		LoadTexture(L"ScreenCrack_" + std::to_wstring(i), L"Texture\\Crack\\screen_crack_" + std::to_wstring(i) + L".bmp", WINDOW_WIDTH, WINDOW_HEIGHT);
+	LoadTexture(L"Among_Run", L"Texture\\AmongUs\\among_run.bmp");
+	LoadTexture(L"Among_Kill", L"Texture\\AmongUs\\among_kill.bmp");
+	LoadTexture(L"Geometry", L"Texture\\Geometry\\geometry.bmp");
+	LoadTexture(L"Bowser", L"Texture\\Bowser\\bowser.bmp");
+	LoadTexture(L"Bowser_Fire", L"Texture\\Bowser\\bowser_fire.bmp");
+	LoadTexture(L"Sans_Idle", L"Texture\\Sans\\sans_idle.bmp");
+	LoadTexture(L"Sans_Attack", L"Texture\\Sans\\sans_attack.bmp");
+	LoadTexture(L"Sans_Bone", L"Texture\\Sans\\sans_bone.bmp");
+	LoadTexture(L"Sans_BoneWarn", L"Texture\\Sans\\sans_bone_warn.bmp");
+	LoadTexture(L"FallbackIcon_RecycleBin", L"Texture\\Icon\\recyclebin.bmp");
+	LoadTexture(L"FallbackIcon_Discord", L"Texture\\Icon\\discord.bmp");
+	LoadTexture(L"FallbackIcon_Steam", L"Texture\\Icon\\steam.bmp");
+	LoadTexture(L"FallbackIcon_Chrome", L"Texture\\Icon\\chrome.bmp");
+	LoadTexture(L"Google_SearchBar", L"Texture\\Google\\search_bar.bmp");
+	LoadTexture(L"Dino_CactusSmall", L"Texture\\Dino\\dino_cactus_small.bmp");
+	LoadTexture(L"Dino_CactusLarge", L"Texture\\Dino\\dino_cactus_large.bmp");
+	LoadTexture(L"Dino_Ptera", L"Texture\\Dino\\dino_ptera.bmp");
 }
 
 void ResourceManager::LoadTexture(const wstring& key, const wstring& path, int width, int height)

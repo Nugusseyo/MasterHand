@@ -2,6 +2,7 @@
 #include "ClapManager.h"
 #include "Core.h"
 #include "ResourceManager.h"
+#include "SoundManager.h"
 
 bool ClapManager::Begin()
 {
@@ -30,7 +31,8 @@ bool ClapManager::Begin()
 
 void ClapManager::Play()
 {
-	Begin();
+	if (Begin())
+		GET_SINGLE(SoundManager)->Play("Clap");
 }
 
 void ClapManager::PlayFrenzy()

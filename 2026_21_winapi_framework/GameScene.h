@@ -9,7 +9,5 @@ protected:
 	void OnUpdate() override;
 	void OnRender(HDC hdc) override;
 	void OnRelease() override;
-private:
-	float m_fade = 1.f;
 };
 

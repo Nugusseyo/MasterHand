@@ -28,6 +28,8 @@ void SoundManager::RegisterSound()
     //Load("bgm", L"Sound\\Farm_BGM.mp3", false, 3);
     //// 동시에 3개까지
     //Load("shoot", L"Sound\\PlayerShoot.mp3", false, 3);
+    Load("Yay", L"Sound\\SFX\\Yay.wav", false, 1);
+    Load("Clap", L"Sound\\SFX\\Clap.wav", false, 1);
 
 }
 

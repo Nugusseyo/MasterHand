@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "COMManager.h"
+#include <cwctype>
 
 void COMManager::Init()
 {
@@ -98,4 +99,27 @@ void COMManager::Release()
 	m_iconData.clear();
 
 	CoUninitialize();
+}
+
+int COMManager::FindIcon(const wstring& name) const
+{
+	for (size_t i = 0; i < m_iconData.size(); ++i)
+	{
+		if (_wcsicmp(m_iconData[i].name.c_str(), name.c_str()) == 0)
+			return (int)i;
+	}
+	return -1;
+}
+
+const wchar_t* COMManager::GetFallbackIcon(const wstring& name) const
+{
+	wstring lower = name;
+	for (wchar_t& c : lower)
+		c = (wchar_t)std::towlower(c);
+	for (int i = 0; i < FALLBACK_ICON_COUNT; ++i)
+	{
+		if (lower.find(FALLBACK_KEYWORDS[i]) != wstring::npos)
+			return FALLBACK_ICONS[i];
+	}
+	return FALLBACK_ICONS[0];
 }

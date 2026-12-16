@@ -6,10 +6,12 @@
 #include "Formation.h"
 #include "CollisionManager.h"
 #include "BossManager.h"
+#include "AlarmManager.h"
+#include "AlarmStorage.h"
+#include "SteamPatternManager.h"
 // 템플릿 메서드
 void GameScene::OnUpdate()
 {
-	m_fade = std::max(0.f, m_fade - fDT / 0.5f);
 	if (GET_KEYDOWN(Key::C))
 		Time::HitStop(0.1f);
 	Time::SetScale(GET_KEY(Key::V) ? 0.5f : 1.f);
@@ -18,17 +20,28 @@ void GameScene::OnUpdate()
 		GET_SINGLE(SceneManager)->LoadScene(L"Title");
 	if (GET_KEYDOWN(Key::F))
 		GET_SINGLE(SceneManager)->LoadScene(L"MasterHandTest");
+	if (GET_KEYDOWN(Key::NUM0))
+		GET_SINGLE(SteamPatternManager)->ToggleTest();
+	if (GET_KEYDOWN(Key::NUM3))
+		GET_SINGLE(SteamPatternManager)->Execute(SteamPatternType::Search);
+	if (GET_KEYDOWN(Key::NUM4))
+		GET_SINGLE(SteamPatternManager)->Execute(SteamPatternType::Spiral);
+	if (GET_KEYDOWN(Key::NUM6))
+		GET_SINGLE(SteamPatternManager)->Execute(SteamPatternType::Geometry);
+	if (GET_KEYDOWN(Key::NUM7))
+		GET_SINGLE(SteamPatternManager)->Execute(SteamPatternType::Bowser);
+	if (GET_KEYDOWN(Key::NUM8))
+		GET_SINGLE(SteamPatternManager)->Execute(SteamPatternType::AmongUs);
+	if (GET_KEYDOWN(Key::NUM9))
+		GET_SINGLE(SteamPatternManager)->Execute(SteamPatternType::Sans);
 
 	GET_SINGLE(BossManager)->Update();
+	GET_SINGLE(SteamPatternManager)->Update();
 }
 void GameScene::OnRender(HDC hdc)
 {
 	// 게임씬만의 render
-	if (m_fade > 0.f)
-		Utils::DrawAlpha(hdc, 
-			{ WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2 },
-			{ WINDOW_WIDTH, WINDOW_HEIGHT },
-			RGB(0, 0, 0), (BYTE)(m_fade * 255.f)); // 0 ~ 255
+	GET_SINGLE(SteamPatternManager)->Render(hdc);
 }
 
 void GameScene::Init()
@@ -36,28 +49,32 @@ void GameScene::Init()
 	auto* cm = GET_SINGLE(CollisionManager);
 	cm->SetLayerCollision(Layer::PlayerBullet,Layer::Enemy,true);
 	cm->SetLayerCollision(Layer::Player,Layer::Enemy,true);
+	cm->SetLayerCollision(Layer::Player,Layer::EnemyBullet,true);
+	cm->SetLayerCollision(Layer::Player,Layer::BackGround,true);
 
-	Object* formation = AddObject<Formation>(Layer::Default);
-	formation->SetPos({ WINDOW_WIDTH / 2, 75.f });
+	//Object* formation = AddObject<Formation>(Layer::Default);
+	//formation->SetPos({ WINDOW_WIDTH / 2, 75.f });
 
-	for (int i = 0; i < 5; ++i)
-	{
-		//Object* enemy = new Object;
-		Enemy* enemy = AddObject<Enemy>(Layer::Enemy);
-		//enemy->SetPos({200 + i *200, 200});
-		enemy->SetSize({25,25});
-		if (i == 2)
-		{
-			enemy->Scale(1.5f);
-			enemy->SetZOrder(1);
-		}
-		enemy->SetFormation(formation, {(i - 2) *20, 0});
-		//AddObject(enemy, Layer::Enemy);
-	}
+	//for (int i = 0; i < 5; ++i)
+	//{
+	//	//Object* enemy = new Object;
+	//	Enemy* enemy = AddObject<Enemy>(Layer::Enemy);
+	//	//enemy->SetPos({200 + i *200, 200});
+	//	enemy->SetSize({25,25});
+	//	if (i == 2)
+	//	{
+	//		enemy->Scale(1.5f);
+	//		enemy->SetZOrder(1);
+	//	}
+	//	enemy->SetFormation(formation, {(i - 2) *20, 0});
+	//	//AddObject(enemy, Layer::Enemy);
+	//}
 	//Object* player = new Player;
 	Player* player = AddObject<Player>(Layer::Player);
 	player->SetPos({ WINDOW_WIDTH / 2, WINDOW_HEIGHT / 3 * 2});
+	player->Scale(2.f);
 	GET_SINGLE(BossManager)->Init(this, player);
+	GET_SINGLE(SteamPatternManager)->Init(this, player);
 	//player->SetSize({ 50,50 });
 	//player->SetScene(this);
 
@@ -66,12 +83,13 @@ void GameScene::Init()
 	//AddObject(player, Layer::Player);
 
 	//AddObject<int>(Layer::Default);
-
+	GET_SINGLE(AlarmManager)->ToastAlarm(Tutorial.title, Tutorial.message);
 }
 
 void GameScene::OnRelease()
 {
 	GET_SINGLE(BossManager)->Release();
+	GET_SINGLE(SteamPatternManager)->Release();
 }
 
 

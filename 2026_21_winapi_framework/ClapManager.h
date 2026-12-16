@@ -10,6 +10,8 @@ public:
 	void Freeze() { m_frozen = true; }
 	void FinalClap();
 	bool IsPlaying() const { return m_playing; }
+	Vec2 GetCenter() const { return m_center; }
+	float GetOffset() const { return m_offset; }
 	void Update();
 	void Render(HDC hdc);
 	void Release();

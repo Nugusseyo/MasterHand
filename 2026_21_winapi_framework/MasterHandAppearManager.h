@@ -12,6 +12,7 @@ public:
 	void Update();
 	void Render(HDC hdc);
 	MasterHand* GetHand() { return m_hand; }
+	bool GetIsPlaying() { return m_playing; }
 private:
 	bool IsMyTime(float t) { return m_prevTime < t && m_time >= t; }
 	void MoveHand(Vec2 target, float duration);

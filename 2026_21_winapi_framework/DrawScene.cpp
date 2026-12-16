@@ -11,6 +11,7 @@
 #include "ClapManager.h"
 #include "PhotoReveal.h"
 #include "ResourceManager.h"
+#include "SoundManager.h"
 
 void DrawScene::Init()
 {
@@ -100,6 +101,8 @@ void DrawScene::StartStage(size_t index)
 	m_guide->SetPath(m_stages[index].path, m_origin);
 
 	m_canvas->SetReveal(m_stages[index].isTwist ? m_reveal : nullptr);
+	if (m_stages[index].isTwist)
+		GET_SINGLE(SoundManager)->StopBGM();
 }
 
 void DrawScene::NextStage()
@@ -139,6 +142,12 @@ void DrawScene::OnUpdate()
 		m_completeTimer -= fDT;
 		if (m_completeTimer <= 0.f)
 			GET_SINGLE(MasterHandAppearManager)->Start();
+	}
+
+	if (m_complete && m_stages[m_stageIndex].isTwist && GET_SINGLE(MasterHandAppearManager)->GetIsPlaying()
+		&& !GET_SINGLE(ClapManager)->IsPlaying())
+	{
+		GET_SINGLE(SceneManager)->LoadScene(L"Game");
 	}
 
 	if (m_complete && !m_stages[m_stageIndex].isTwist && !GET_SINGLE(ClapManager)->IsPlaying())

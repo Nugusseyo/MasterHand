@@ -5,6 +5,7 @@
 #include "DrawScene.h"
 #include "CollisionManager.h"
 #include "MasterHandTestScene.h"
+#include "SoundManager.h"
 
 void SceneManager::Init()
 {
@@ -90,6 +91,10 @@ void SceneManager::Flush()
 	m_nextScene = nullptr;
 	Time::Reset();
 
+	if (m_curScene == m_scenes[L"Game"].get())
+		GET_SINGLE(SoundManager)->PlayBGM(L"Sound\\BGM\\BGM_2.wav");
+	else
+		GET_SINGLE(SoundManager)->PlayBGM(L"Sound\\BGM\\BGM_1.wav");
 
 	m_curScene->Init();
 	m_curScene->Flush();

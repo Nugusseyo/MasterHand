@@ -63,6 +63,7 @@ namespace Utils
 	// todo
 	void DrawTexture(HDC hdc, const Texture* tex, Vec2 pos, Vec2 size);
 	void DrawTextureRotated(HDC hdc, const Texture* tex, Vec2 pos, Vec2 size, float deg);
+	void DrawTextureRotated(HDC hdc, const Texture* tex, Vec2 pos, Vec2 size, float deg, Vec2 srcPos, Vec2 srcSize);
 	void DrawAlpha(HDC hdc, Vec2 pos, Vec2 size, COLORREF color, BYTE alpha);
 	void DrawTextureAlpha(HDC hdc, const Texture* tex, Vec2 pos, Vec2 size, BYTE alpha);
 }

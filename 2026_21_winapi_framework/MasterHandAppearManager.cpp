@@ -5,6 +5,7 @@
 #include "MasterHandController.h"
 #include "ConfettiManager.h"
 #include "ClapManager.h"
+#include "SoundManager.h"
 #include "Core.h"
 #include "ResourceManager.h"
 #include "AlarmManager.h"
@@ -63,12 +64,13 @@ void MasterHandAppearManager::Update()
 	if (IsMyTime(CONFETTI_GAP) || IsMyTime(CONFETTI_GAP * 2.f))
 		GET_SINGLE(ConfettiManager)->Fire();
 
-	if (IsMyTime(HANG_TIME))\
+	if (IsMyTime(HANG_TIME))
 	{
 		wstring title = wstring(TITLE_NAME) + L" (응답 없음)";
 		::SetWindowTextW(GET_SINGLE(Core)->GetFakeHwnd(), title.c_str());
 		GET_SINGLE(Core)->SetBusyCursor(true);
 		GET_SINGLE(ClapManager)->SetStutter(true);
+		GET_SINGLE(SoundManager)->Stop("Yay");
 	}
 	if (IsMyTime(FREEZE_TIME))
 		GET_SINGLE(ClapManager)->Freeze();

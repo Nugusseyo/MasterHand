@@ -46,6 +46,7 @@ bool Core::Init(HWND hWnd)
 	GET_SINGLE(AlarmManager)->Init(m_hWnd);
 	GET_SINGLE(COMManager)->Init();
 	GET_SINGLE(ResourceManager)->Init();
+	GET_SINGLE(SoundManager)->Init();
 	GET_SINGLE(SceneManager)->Init();
 	CreateBackBuffer();
 	return true;
@@ -54,6 +55,7 @@ void Core::CleanUp()
 {
 	//m_gameScene.Release();
 	GET_SINGLE(SceneManager)->Release();
+	GET_SINGLE(SoundManager)->Release();
 	GET_SINGLE(ResourceManager)->Release();
 	ReleaseBackBuffer();
 	::ReleaseDC(m_hSubWnd, m_hSubDC);

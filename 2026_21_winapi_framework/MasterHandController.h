@@ -11,6 +11,7 @@ public:
 	void HandMoveIcon(const wstring& iconName);
 private:
 	void StartMove(Vec2 target, float duration, float delay = 0.f);
+	void Grab();
 private:
 	static constexpr float REACH_TIME = 2.f;
 	static constexpr float CARRY_TIME = 1.8f;

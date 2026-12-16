@@ -50,6 +50,29 @@ namespace Utils
 		//::DeleteObject(magenta);
 
 	}
+	void DrawTextureRotated(HDC hdc, const Texture* tex, Vec2 pos, Vec2 size, float deg, Vec2 srcPos, Vec2 srcSize)
+	{
+		if (tex == nullptr)
+			return;
+		int sx = (int)srcPos.x;
+		int sy = (int)srcPos.y;
+		int sw = (int)srcSize.x;
+		int sh = (int)srcSize.y;
+		if (deg == 0.f)
+		{
+			RECT rt = MakeRect(pos, size);
+			::TransparentBlt(hdc, rt.left, rt.top, rt.right - rt.left, rt.bottom - rt.top,
+				tex->GetTextureDC(), sx, sy, sw, sh, RGB(255, 0, 255));
+			return;
+		}
+		float rad = DegToRad(deg);
+		Vec2 halfSize = size / 2.f;
+		Vec2 lt = pos + Vec2{ -halfSize.x, -halfSize.y }.Rotated(rad);
+		Vec2 rt = pos + Vec2{ halfSize.x, -halfSize.y }.Rotated(rad);
+		Vec2 lb = pos + Vec2{ -halfSize.x, halfSize.y }.Rotated(rad);
+		POINT points[3] = { {(LONG)lt.x, (LONG)lt.y}, {(LONG)rt.x, (LONG)rt.y},{(LONG)lb.x, (LONG)lb.y} };
+		::PlgBlt(hdc, points, tex->GetTextureDC(), sx, sy, sw, sh, tex->GetMask(), sx, sy);
+	}
 	void DrawAlpha(HDC hdc, Vec2 pos, Vec2 size, COLORREF color, BYTE alpha)
 	{
 		// alphablend: 원래 있던 색을 읽어서 섞는 방식

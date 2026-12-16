@@ -24,19 +24,21 @@ void MasterHandController::HandMoveIcon(const wstring& iconName)
 {
 	if (m_hand == nullptr)
 		return;
-	vector<IconData>& icons = GET_SINGLE(COMManager)->GetIconData();
-	for (size_t i = 0; i < icons.size(); ++i)
+	COMManager* com = GET_SINGLE(COMManager);
+	m_carrying = false;
+	m_hand->SetAnim(HandAnim::Idle);
+	m_hand->SetGrabIcon(nullptr);
+	int index = com->FindIcon(iconName);
+	if (index < 0)
 	{
-		if (_wcsicmp(icons[i].name.c_str(), iconName.c_str()) != 0)
-			continue;
-		m_iconTex = GET_SINGLE(ResourceManager)->GetTexture(L"Icon_" + std::to_wstring(i));
-		Vec2 iconCenter = { icons[i].point.x + m_iconTex->GetWidth() * 0.5f, icons[i].point.y + m_iconTex->GetHeight() * 0.5f };
-		m_carrying = false;
-		m_hand->SetAnim(HandAnim::Idle);
-		m_hand->SetGrabIcon(nullptr);
-		StartMove(iconCenter - m_hand->GetGrabOffset(), REACH_TIME);
+		m_iconTex = GET_SINGLE(ResourceManager)->GetTexture(com->GetFallbackIcon(iconName));
+		Grab();
 		return;
 	}
+	IconData& icon = com->GetIconData()[index];
+	m_iconTex = GET_SINGLE(ResourceManager)->GetTexture(L"Icon_" + std::to_wstring(index));
+	Vec2 iconCenter = { icon.point.x + m_iconTex->GetWidth() * 0.5f, icon.point.y + m_iconTex->GetHeight() * 0.5f };
+	StartMove(iconCenter - m_hand->GetGrabOffset(), REACH_TIME);
 }
 
 void MasterHandController::Update()
@@ -56,6 +58,11 @@ void MasterHandController::Update()
 		m_playing = false;
 		return;
 	}
+	Grab();
+}
+
+void MasterHandController::Grab()
+{
 	m_carrying = true;
 	m_hand->SetAnim(HandAnim::Grab);
 	m_hand->SetGrabIcon(m_iconTex);
