@@ -22,17 +22,15 @@ void PhotoReveal::SetTexture(Texture* tex)
 	m_maskDC = ::CreateCompatibleDC(GET_SINGLE(Core)->GetMainDC());
 	m_maskBit = ::CreateBitmap(w, h, 1, 1, nullptr);
 	::SelectObject(m_maskDC, m_maskBit);
-	// 테두리 없는 흰 원을 찍을 준비
+
 	::SelectObject(m_maskDC, ::GetStockObject(WHITE_BRUSH));
 	::SelectObject(m_maskDC, ::GetStockObject(NULL_PEN));
 
-	// 처음엔 전부 검정 = 아무것도 안 보임
 	::PatBlt(m_maskDC, 0, 0, w, h, BLACKNESS);
 }
-
+	
 void PhotoReveal::Paint(Vec2 pos, float range)
 {
-	// 화면 좌표 -> 마스크 좌표
 	Vec2 local = pos - (GetPos() - GetSize() / 2.f);
 	Utils::DrawEllipse(m_maskDC, local, { range * 2.f, range * 2.f });
 }

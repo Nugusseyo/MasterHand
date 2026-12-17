@@ -1,13 +1,13 @@
-#pragma once
+ï»¿#pragma once
 class Object;
 
-// ¿ÀºêÁ§Æ®¿¡ ºÙÀÌ´Â ÄÄÆ÷³ÍÆ®
+// ì˜¤ë¸Œì íŠ¸ì— ë¶™ì´ëŠ” ì»´í¬ë„ŒíŠ¸
 class Component
 {
 public:
 	Component() = default;
 	virtual ~Component() = default;
-	// º¹»ç ±İÁö
+	// ë³µì‚¬ ê¸ˆì§€
 	Component(const Component&) = delete;
 	Component& operator=(const Component&) = delete;
 public:

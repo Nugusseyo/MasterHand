@@ -9,11 +9,11 @@
 #include "AlarmManager.h"
 #include "AlarmStorage.h"
 #include "SteamPatternManager.h"
+#include "ResourceManager.h"
+
 // 템플릿 메서드
 void GameScene::OnUpdate()
 {
-	if (GET_KEYDOWN(Key::C))
-		Time::HitStop(0.1f);
 	Time::SetScale(GET_KEY(Key::V) ? 0.5f : 1.f);
 	// 게임씬만의 update
 	if (GET_KEYDOWN(Key::ESC))
@@ -42,6 +42,7 @@ void GameScene::OnRender(HDC hdc)
 {
 	// 게임씬만의 render
 	GET_SINGLE(SteamPatternManager)->Render(hdc);
+	RenderCrack(hdc);
 }
 
 void GameScene::Init()
@@ -51,6 +52,7 @@ void GameScene::Init()
 	cm->SetLayerCollision(Layer::Player,Layer::Enemy,true);
 	cm->SetLayerCollision(Layer::Player,Layer::EnemyBullet,true);
 	cm->SetLayerCollision(Layer::Player,Layer::BackGround,true);
+	cm->SetLayerCollision(Layer::PlayerAttack, Layer::Enemy, true);
 
 	//Object* formation = AddObject<Formation>(Layer::Default);
 	//formation->SetPos({ WINDOW_WIDTH / 2, 75.f });
@@ -75,6 +77,7 @@ void GameScene::Init()
 	player->Scale(2.f);
 	GET_SINGLE(BossManager)->Init(this, player);
 	GET_SINGLE(SteamPatternManager)->Init(this, player);
+	m_player = player;
 	//player->SetSize({ 50,50 });
 	//player->SetScene(this);
 
@@ -90,6 +93,19 @@ void GameScene::OnRelease()
 {
 	GET_SINGLE(BossManager)->Release();
 	GET_SINGLE(SteamPatternManager)->Release();
+	m_player = nullptr;
 }
 
+void GameScene::RenderCrack(HDC hdc)
+{
+	constexpr int CRACK_COUNT = 4;
 
+	if (m_player == nullptr)
+		return;
+	int level = std::min(m_player->GetLostHp(), CRACK_COUNT);
+	if (level <= 0)
+		return;
+	Texture* crack = GET_SINGLE(ResourceManager)->GetTexture(L"ScreenCrack_" + std::to_wstring(level));
+	if (crack)
+		Utils::DrawTexture(hdc, crack, { WINDOW_WIDTH * 0.5f, WINDOW_HEIGHT * 0.5f }, { (float)WINDOW_WIDTH, (float)WINDOW_HEIGHT });
+}

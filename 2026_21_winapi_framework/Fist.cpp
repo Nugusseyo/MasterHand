@@ -1,6 +1,7 @@
 ﻿#include "pch.h"
 #include "Fist.h"
 #include "CircleCollider.h"
+#include "MasterHand.h"
 Fist::Fist()
 {
 	// 밀어내지 않기 Trigger
@@ -18,6 +19,16 @@ void Fist::SetPunch(float range, float time)
 {
 	m_range = range;
 	m_time = time;
+}
+
+void Fist::OnCollisionEnter(Collider* other)
+{
+	constexpr int DAMAGE = 5;
+	constexpr float HIT_STOP_TIME = .1f;
+
+	MasterHand* hand = dynamic_cast<MasterHand*>(other->GetOwner());
+	if (hand && hand->TakeDamage(DAMAGE))
+		Time::HitStop(HIT_STOP_TIME);
 }
 
 void Fist::Update()

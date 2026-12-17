@@ -1,77 +1,77 @@
-#include "pch.h"
+ï»¿#include "pch.h"
 #include "CollisionManager.h"
 #include "Collider.h"
 #include "BoxCollider.h"
 #include "CircleCollider.h"
 #include "Object.h"
 #include "Rigidbody.h"
-// AABB: °¡·Îµµ °ãÄ¡°í ¼¼·Îµµ °ãÄ¡¸é
+// AABB: ê°€ë¡œë„ ê²¹ì¹˜ê³  ì„¸ë¡œë„ ê²¹ì¹˜ë©´
 static bool AABB(Vec2 centerA, Vec2 halfA, Vec2 centerB, Vec2 halfB)
 {
 	return std::fabs(centerA.x - centerB.x) < halfA.x + halfB.x
 		&& std::fabs(centerA.y - centerB.y) < halfA.y + halfB.y;
 }
 
-// ¿ø³¢¸®: Áß½É °Å¸® < ¹İÁö¸§ ÇÕ
+// ì›ë¼ë¦¬: ì¤‘ì‹¬ ê±°ë¦¬ < ë°˜ì§€ë¦„ í•©
 static bool CircleCircle(Vec2 centerA, float radiusA, Vec2 centerB, float radiusB)
 {
 	float r = radiusA + radiusB;
 	return (centerA - centerB).LengthSquared() < r * r;
 }
-// »ç°¢Çü-¿ø: ¿ø Áß½ÉÀ» »ç°¢Çü ±âÁØ ÁÂÇ¥·Î (µ¹¸° »ç°¢ÇüÀÌ¸é ¹İ´ë·Î µ¹·Á¼­)
-//    »ç°¢Çü ¾È¿¡¼­ ¿ø Áß½É°ú °¡Àå °¡±î¿î Á¡-> ±× Á¡±îÁö °Å¸® < ¹İÁö¸§
+// ì‚¬ê°í˜•-ì›: ì› ì¤‘ì‹¬ì„ ì‚¬ê°í˜• ê¸°ì¤€ ì¢Œí‘œë¡œ (ëŒë¦° ì‚¬ê°í˜•ì´ë©´ ë°˜ëŒ€ë¡œ ëŒë ¤ì„œ)
+//    ì‚¬ê°í˜• ì•ˆì—ì„œ ì› ì¤‘ì‹¬ê³¼ ê°€ì¥ ê°€ê¹Œìš´ ì -> ê·¸ ì ê¹Œì§€ ê±°ë¦¬ < ë°˜ì§€ë¦„
 static bool BoxCircle(Vec2 centerBox, Vec2 halfBox, float rad, Vec2 circleCenter, float radius)
 {
 	Vec2 local = (circleCenter - centerBox).Rotated(-rad);
 	Vec2 closest{ std::clamp(local.x, -halfBox.x, halfBox.x), std::clamp(local.y, -halfBox.y, halfBox.y) };
 	return (local - closest).LengthSquared() < radius * radius;
 }
-// type¸ÕÁö È®ÀÎÇßÀ½. const ºÙÀÎ°Ç const·Î µé¾î¿Í¼­
+// typeë¨¼ì§€ í™•ì¸í–ˆìŒ. const ë¶™ì¸ê±´ constë¡œ ë“¤ì–´ì™€ì„œ
 static Vec2 GetBoxHalfSize(const Collider* c) { return static_cast<const BoxCollider*>(c)->GetSize() / 2.f; }
 static float GetRadius(const Collider* c) { return static_cast<const CircleCollider*>(c)->GetRadius(); }
 
-// ¾ó¸¶³ª Àß ¹Ğ¸®³Ä?
+// ì–¼ë§ˆë‚˜ ì˜ ë°€ë¦¬ëƒ?
 static float GetMoveRatio(const Rigidbody* rb)
 {
-	// Rigidbody °¡ ¾ø°Å³ª Å°³×¸¶Æ½ÀÌ¸é ¾È ¹Ğ¸°´Ù
+	// Rigidbody ê°€ ì—†ê±°ë‚˜ í‚¤ë„¤ë§ˆí‹±ì´ë©´ ì•ˆ ë°€ë¦°ë‹¤
 	if (rb == nullptr || rb->IsKinematic())
 		return 0.f;
-	// 1 / Áú·®. ¹«°Å¿ï¼ö·Ï ÀÛÀº ¼ö.
-	// ex. ¹«°Ô 1 -> 1(Àß¹Ğ¸²), 2-> 1/2(¹İ¸¸ ¹Ğ¸²)
+	// 1 / ì§ˆëŸ‰. ë¬´ê±°ìš¸ìˆ˜ë¡ ì‘ì€ ìˆ˜.
+	// ex. ë¬´ê²Œ 1 -> 1(ì˜ë°€ë¦¼), 2-> 1/2(ë°˜ë§Œ ë°€ë¦¼)
 	return 1.f / rb->GetMass();
 }
 
-// ¾ó¸¶³ª ¾î´ÀÂÊÀ¸·Î Ä§ÅõÇØ ÀÖ³Ä?
+// ì–¼ë§ˆë‚˜ ì–´ëŠìª½ìœ¼ë¡œ ì¹¨íˆ¬í•´ ìˆëƒ?
 static bool Penetration(const Collider* a, const Collider* b, Vec2& normal, float& depth)
 {
-	// normal: a->b º¤ÅÍ
-	// depth: Ä§ÅõÇÑ ÇÈ¼¿(ÀÌ¸¸Å­ °ãÄ§)
+	// normal: a->b ë²¡í„°
+	// depth: ì¹¨íˆ¬í•œ í”½ì…€(ì´ë§Œí¼ ê²¹ì¹¨)
 
-	// »ç°¢Çü-¿ø ÇÏ³ª·Î Ã¼Å©ÇÏ°í ¹æÇâ µÚÁı±â
+	// ì‚¬ê°í˜•-ì› í•˜ë‚˜ë¡œ ì²´í¬í•˜ê³  ë°©í–¥ ë’¤ì§‘ê¸°
 	if (a->GetType() == ColliderType::Circle && b->GetType() == ColliderType::Box)
 	{
 		bool isHit = Penetration(b, a, normal, depth);
 		normal = -normal;
 		return isHit;
 	}
-	// a Áß½É -> b Áß½É
+	// a ì¤‘ì‹¬ -> b ì¤‘ì‹¬
 	Vec2 aToB = b->GetCenter() - a->GetCenter();      
 
-	// 1. ¿ø-¿ø: Áß½ÉÀ» ÀÕ´Â ¹æÇâÀ¸·Î (¹İÁö¸§ ÇÕ - °Å¸®)
+	// 1. ì›-ì›: ì¤‘ì‹¬ì„ ì‡ëŠ” ë°©í–¥ìœ¼ë¡œ (ë°˜ì§€ë¦„ í•© - ê±°ë¦¬)
 	if (a->GetType() == ColliderType::Circle)
 	{
 		float radiusSum = GetRadius(a) + GetRadius(b);
 		float dist = aToB.Length();
 		if (dist >= radiusSum)
 			return false;
-		// ¿ÏÀüÈ÷ °°Àº ÀÚ¸®¸é À§·Î
+		// ì™„ì „íˆ ê°™ì€ ìë¦¬ë©´ ìœ„ë¡œ
 		normal = (dist > 0.0001f) ? aToB / dist : Vec2{ 0.f, -1.f };   
 		depth = radiusSum - dist;
 		return true;
 	}
 
 	Vec2 halfA = GetBoxHalfSize(a);
-	// 2. »ç°¢Çü-»ç°¢Çü: x ·Î ¾ó¸¶³ª, y ·Î ¾ó¸¶³ª °ãÃÆ³ª. ´ú °ãÄ£ ÂÊÀ¸·Î ¹Î´Ù
+	// 2. ì‚¬ê°í˜•-ì‚¬ê°í˜•: x ë¡œ ì–¼ë§ˆë‚˜, y ë¡œ ì–¼ë§ˆë‚˜ ê²¹ì³¤ë‚˜. ëœ ê²¹ì¹œ ìª½ìœ¼ë¡œ ë¯¼ë‹¤
 	if (b->GetType() == ColliderType::Box)
 	{
 		Vec2 halfB = GetBoxHalfSize(b);
@@ -81,20 +81,20 @@ static bool Penetration(const Collider* a, const Collider* b, Vec2& normal, floa
 			return false;
 		if (overlapX < overlapY)
 		{
-			// ¿·À¸·Î (b °¡ ¿À¸¥ÂÊÀÌ¸é +x)
+			// ì˜†ìœ¼ë¡œ (b ê°€ ì˜¤ë¥¸ìª½ì´ë©´ +x)
 			normal = { aToB.x >= 0.f ? 1.f : -1.f, 0.f };  
 			depth = overlapX;
 		}
 		else
 		{
-			// À§¾Æ·¡·Î (b °¡ ¾Æ·¡¸é +y)
+			// ìœ„ì•„ë˜ë¡œ (b ê°€ ì•„ë˜ë©´ +y)
 			normal = { 0.f, aToB.y >= 0.f ? 1.f : -1.f };   
 			depth = overlapY;
 		}
 		return true;
 	}
 
-	// 3. »ç°¢Çü-¿ø: »ç°¢Çü ¾È¿¡¼­ ¿ø Áß½É¿¡ °¡Àå °¡±î¿î Á¡
+	// 3. ì‚¬ê°í˜•-ì›: ì‚¬ê°í˜• ì•ˆì—ì„œ ì› ì¤‘ì‹¬ì— ê°€ì¥ ê°€ê¹Œìš´ ì 
 	float radius = GetRadius(b);
 	Vec2 closest{ std::clamp(aToB.x, -halfA.x, halfA.x), std::clamp(aToB.y, -halfA.y, halfA.y) };
 	Vec2 diff = aToB - closest;
@@ -109,7 +109,7 @@ static bool Penetration(const Collider* a, const Collider* b, Vec2& normal, floa
 	}
 	else
 	{
-		// ¿ø Áß½ÉÀÌ »ç°¢Çü ¾È: °¡±î¿î º¯ ÂÊÀ¸·Î »©³½´Ù
+		// ì› ì¤‘ì‹¬ì´ ì‚¬ê°í˜• ì•ˆ: ê°€ê¹Œìš´ ë³€ ìª½ìœ¼ë¡œ ë¹¼ë‚¸ë‹¤
 		float edgeX = halfA.x - std::fabs(aToB.x), edgeY = halfA.y - std::fabs(aToB.y);
 		if (edgeX < edgeY) { normal = { aToB.x >= 0.f ? 1.f : -1.f, 0.f }; depth = edgeX + radius; }
 		else { normal = { 0.f, aToB.y >= 0.f ? 1.f : -1.f }; depth = edgeY + radius; }
@@ -119,57 +119,57 @@ static bool Penetration(const Collider* a, const Collider* b, Vec2& normal, floa
 
 void CollisionManager::Resolve(Collider* a, Collider* b)
 {
-	// Æ®¸®°Å´Â ¾Ë¸²¸¸
+	// íŠ¸ë¦¬ê±°ëŠ” ì•Œë¦¼ë§Œ
 	if (a->IsTrigger() || b->IsTrigger())
 		return;
 	Rigidbody* rbA = a->GetOwner()->GetComponent<Rigidbody>();
 	Rigidbody* rbB = b->GetOwner()->GetComponent<Rigidbody>();
 	
-	// ¾ó¸¶³ª Àß ¹Ğ¸®³ª
+	// ì–¼ë§ˆë‚˜ ì˜ ë°€ë¦¬ë‚˜
 	float moveA = GetMoveRatio(rbA), moveB = GetMoveRatio(rbB);
 
-	// µÑ ´Ù ¾È ¿òÁ÷ÀÌ´Â °ÍÀº ¸®ÅÏ¤·
+	// ë‘˜ ë‹¤ ì•ˆ ì›€ì§ì´ëŠ” ê²ƒì€ ë¦¬í„´ã…‡
 	if (moveA + moveB <= 0.f)
 		return;
 
-	Vec2 normal; // aÄİ¶óÀÌ´õ¿¡¼­ b Äİ¶óÀÌ´õ
+	Vec2 normal; // aì½œë¼ì´ë”ì—ì„œ b ì½œë¼ì´ë”
 	float depth = 0.f;
 	if (!Penetration(a, b, normal, depth))
 		return;
 
-	// À§Ä¡ º¸Á¤: ( °ãÄ§ - Çã¿ëÄ¡) ¡¿ 80% ¸¦ °¡º­¿î ÂÊÀÌ ´õ ¸¹ÀÌ
+	// ìœ„ì¹˜ ë³´ì •: ( ê²¹ì¹¨ - í—ˆìš©ì¹˜) Ã— 80% ë¥¼ ê°€ë²¼ìš´ ìª½ì´ ë” ë§ì´
 	float push = std::max(depth - CONTACT_SLOP, 0.f) * CORRECTION / (moveA + moveB);
-	a->GetOwner()->Translate(normal * (-push * moveA)); // a´Â ¹İ´ëÂÊÀ¸·Î
-	b->GetOwner()->Translate(normal * (push * moveB)); // b´Â nÂÊÀ¸·Î
+	a->GetOwner()->Translate(normal * (-push * moveA)); // aëŠ” ë°˜ëŒ€ìª½ìœ¼ë¡œ
+	b->GetOwner()->Translate(normal * (push * moveB)); // bëŠ” nìª½ìœ¼ë¡œ
 
 
-	// ¼Óµµ º¸Á¤ - n¹æÇâÀ¸·Î b°¡ a¿¡¼­ ¸Ö¾îÁö´Â ¼Óµµ(À½¼ö¸é ´Ù°¡°¡´Â¤¤ÁßÀÎ°Å)
+	// ì†ë„ ë³´ì • - në°©í–¥ìœ¼ë¡œ bê°€ aì—ì„œ ë©€ì–´ì§€ëŠ” ì†ë„(ìŒìˆ˜ë©´ ë‹¤ê°€ê°€ëŠ”ã„´ì¤‘ì¸ê±°)
 	Vec2 velocityA = rbA ? rbA->GetVelocity() : Vec2{};
 	Vec2 velocityB = rbB ? rbB->GetVelocity() : Vec2{};
 	float approach = (velocityB - velocityA).Dot(normal);
 	if (approach < 0.f)
 	{
 		float bounce = std::max(rbA ? rbA->GetBounce() : 0.f, rbB ? rbB->GetBounce() : 0.f);
-		// ´À¸®°Ô ´êÀ¸¸é ¾È Æ¤´Ù (¹Ù´Ú¿¡ ¼­ ÀÖÀ» ¶§ Áß·Â¸¸Å­ ¶³¸®´Â °Í ¹æÁö)
+		// ëŠë¦¬ê²Œ ë‹¿ìœ¼ë©´ ì•ˆ íŠ„ë‹¤ (ë°”ë‹¥ì— ì„œ ìˆì„ ë•Œ ì¤‘ë ¥ë§Œí¼ ë–¨ë¦¬ëŠ” ê²ƒ ë°©ì§€)
 		if (-approach < BOUNCE_MIN_SPEED)
 			bounce = 0.f;
-		// ¾ó¸¶³ª ¼¼°Ô ¶¼[¾î ³õ³ÄÀÓ À§Ä¡º¸Á¤Ã³·³ ¾çÂÊ¿¡´Ù°¡ ÁÜ
-		float impulse = -(1.f + bounce) * approach / (moveA + moveB);       // Ãæ°İ·® Å©±â
+		// ì–¼ë§ˆë‚˜ ì„¸ê²Œ ë–¼[ì–´ ë†“ëƒì„ ìœ„ì¹˜ë³´ì •ì²˜ëŸ¼ ì–‘ìª½ì—ë‹¤ê°€ ì¤Œ
+		float impulse = -(1.f + bounce) * approach / (moveA + moveB);       // ì¶©ê²©ëŸ‰ í¬ê¸°
 		if (moveA > 0.f) rbA->SetVelocity(velocityA - normal * (impulse * moveA));
 		if (moveB > 0.f) rbB->SetVelocity(velocityB + normal * (impulse * moveB));
 	}
 
-	// ¹Ù´Ú ÆÇÁ¤ ¡écos45Á¤µµ°ªÀÓ, »ó´ë°¡ ³» ¹ß¹ØÀÌ¸é ¼­ÀÖ´Â°Å
+	// ë°”ë‹¥ íŒì • â†“cos45ì •ë„ê°’ì„, ìƒëŒ€ê°€ ë‚´ ë°œë°‘ì´ë©´ ì„œìˆëŠ”ê±°
 	if (normal.y > 0.7f && rbA) rbA->SetGrounded(true);
 	if (normal.y < -0.7f && rbB) rbB->SetGrounded(true);
 }
 void CollisionManager::Update()
 {
-	// Ãæµ¹ ¸ğ¾ç º¸±â ÄÑ±â/²ô±â
+	// ì¶©ëŒ ëª¨ì–‘ ë³´ê¸° ì¼œê¸°/ë„ê¸°
 	if (GET_KEYDOWN(Key::F1))
 		Collider::ToggleShow();
 
-	// 1. ÀÌ¹ø ÇÁ·¹ÀÓ °Ë»çÇÒ °Í¸¸ ·¹ÀÌ¾îº° Åë¿¡ (²¨Áø °Í »©°í)
+	// 1. ì´ë²ˆ í”„ë ˆì„ ê²€ì‚¬í•  ê²ƒë§Œ ë ˆì´ì–´ë³„ í†µì— (êº¼ì§„ ê²ƒ ë¹¼ê³ )
 	for (vector<Collider*>& list : m_byLayer)
 		list.clear();
 	for (Collider* collider : m_colliders)
@@ -182,7 +182,7 @@ void CollisionManager::Update()
 	for (auto iter = m_contacts.begin(); iter != m_contacts.end(); ++iter)
 		iter->second.isTouch = false;
 
-	// 2. ÄÑÁø ·¹ÀÌ¾î ½Ö¸¸ °Ë»ç (Ç¥°¡ ´ëÄªÀÌ¶ó col Àº row ºÎÅÍ)
+	// 2. ì¼œì§„ ë ˆì´ì–´ ìŒë§Œ ê²€ì‚¬ (í‘œê°€ ëŒ€ì¹­ì´ë¼ col ì€ row ë¶€í„°)
 	for (UINT row = 0; row < (UINT)Layer::END; ++row)
 	{
 		for (UINT col = row; col < (UINT)Layer::END; ++col)
@@ -192,16 +192,16 @@ void CollisionManager::Update()
 		}
 	}
 
-	// 3. ¾È´êÀº°Å -> Exit
+	// 3. ì•ˆë‹¿ì€ê±° -> Exit
 	ProcessExit();
 }
 
 
 void CollisionManager::Clear()
 {
-	// ¾ÀÀÌ ÅëÂ°·Î »ç¶óÁö´Ï Exit ¾øÀÌ ºñ¿î´Ù
+	// ì”¬ì´ í†µì§¸ë¡œ ì‚¬ë¼ì§€ë‹ˆ Exit ì—†ì´ ë¹„ìš´ë‹¤
 	m_contacts.clear();
-	// ·¹ÀÌ¾î Ç¥´Â ¾À¸¶´Ù Init ¿¡¼­ ´Ù½Ã
+	// ë ˆì´ì–´ í‘œëŠ” ì”¬ë§ˆë‹¤ Init ì—ì„œ ë‹¤ì‹œ
 	for (UINT& mask : m_layerMask)
 		mask = 0;
 }
@@ -212,7 +212,7 @@ void CollisionManager::SetLayerCollision(Layer a, Layer b, bool on)
 {
 	UINT row = (UINT)a, col = (UINT)b;
 	if (row > col)
-		std::swap(row, col);          // ÀÛÀº ÂÊÀ» ÇàÀ¸·Î
+		std::swap(row, col);          // ì‘ì€ ìª½ì„ í–‰ìœ¼ë¡œ
 	if (on)
 		m_layerMask[row] |= (1 << col);
 	else
@@ -223,7 +223,7 @@ bool CollisionManager::IsLayerCollision(Layer a, Layer b) const
 {
 	UINT row = (UINT)a, col = (UINT)b;
 	if (row > col)
-		std::swap(row, col);          // ÀĞÀ» ¶§µµ ¶È°°ÀÌ
+		std::swap(row, col);          // ì½ì„ ë•Œë„ ë˜‘ê°™ì´
 	return (m_layerMask[row] & (1 << col)) != 0;
 }
 
@@ -241,13 +241,13 @@ void CollisionManager::Unregister(Collider* collider)
 	//	else
 	//		++it;
 	//}*/
-	//// erase remove ÆĞÅÏ
+	//// erase remove íŒ¨í„´
 	//m_colliders.erase
 	//(std::remove(m_colliders.begin(), m_colliders.end(), collider));
 
-	// ÀÌ °ª°ú °°Àº °ÍÀ» vector ¿¡¼­ Áö¿î´Ù (C++20)
+	// ì´ ê°’ê³¼ ê°™ì€ ê²ƒì„ vector ì—ì„œ ì§€ìš´ë‹¤ (C++20)
 	std::erase(m_colliders, collider);
-	// ´ê¾Æ ÀÖ´ø »ó´ë¿¡°Ô Exit.
+	// ë‹¿ì•„ ìˆë˜ ìƒëŒ€ì—ê²Œ Exit.
 	for (auto it = m_contacts.begin(); it != m_contacts.end(); )
 	{
 		Contact ct = it->second;
@@ -256,10 +256,10 @@ void CollisionManager::Unregister(Collider* collider)
 			++it;
 			continue;
 		}
-		// ±â·Ïµµ Áö¿î´Ù
+		// ê¸°ë¡ë„ ì§€ìš´ë‹¤
 		it = m_contacts.erase(it);
 		Collider* other = (ct.a == collider) ? ct.b : ct.a;
-		// todo: °°ÀÌ Á×´Â ÁßÀÌ¸é ¾Ë¸®Áö¾ÊÀ½
+		// todo: ê°™ì´ ì£½ëŠ” ì¤‘ì´ë©´ ì•Œë¦¬ì§€ì•ŠìŒ
 		other->AddTouch(-1);
 		if(!other->GetOwner()->IsDead())
 			other->GetOwner()->OnCollisionExit(collider);
@@ -267,7 +267,7 @@ void CollisionManager::Unregister(Collider* collider)
 }
 bool CollisionManager::IsOverlap(const Collider* a, const Collider* b) const
 {
-	// »ç°¢Çü-¿ø ÇÑ °¡Áö ¼ø¼­·Î ¸ÂÃá´Ù
+	// ì‚¬ê°í˜•-ì› í•œ ê°€ì§€ ìˆœì„œë¡œ ë§ì¶˜ë‹¤
 	if (a->GetType() == ColliderType::Circle && b->GetType() == ColliderType::Box)
 		std::swap(a, b);
 
@@ -275,18 +275,18 @@ bool CollisionManager::IsOverlap(const Collider* a, const Collider* b) const
 	bool aBox = a->GetType() == ColliderType::Box;
 	bool bBox = b->GetType() == ColliderType::Box;
 
-	// »ç°¢Çü-»ç°¢Çü
+	// ì‚¬ê°í˜•-ì‚¬ê°í˜•
 	if (aBox && bBox)
 	{
 		float ra = DegToRad(a->GetAngle()), rb = DegToRad(b->GetAngle());
 		if (ra == 0.f && rb == 0.f)
 			return AABB(ca, GetBoxHalfSize(a), cb, GetBoxHalfSize(b));
-		return false; // OBBÃæµ¹ÀÚ¸®
+		return false; // OBBì¶©ëŒìë¦¬
 	}
-	if (!aBox && !bBox)                        // ¿ø-¿ø
+	if (!aBox && !bBox)                        // ì›-ì›
 		return CircleCircle(ca, GetRadius(a), cb, GetRadius(b));
 
-	return BoxCircle(ca, GetBoxHalfSize(a), DegToRad(a->GetAngle()), cb, GetRadius(b));   // ³²Àº °Ç a=»ç°¢Çü, b=¿ø
+	return BoxCircle(ca, GetBoxHalfSize(a), DegToRad(a->GetAngle()), cb, GetRadius(b));   // ë‚¨ì€ ê±´ a=ì‚¬ê°í˜•, b=ì›
 }
 void CollisionManager::CollisionLayerUpdate(Layer left, Layer right)
 {
@@ -294,24 +294,24 @@ void CollisionManager::CollisionLayerUpdate(Layer left, Layer right)
 	const vector<Collider*>& rights = m_byLayer[(UINT)right];
 	for (size_t i = 0; i < lefts.size(); ++i)
 	{
-		// °°Àº ·¹ÀÌ¾î³¢¸®¸é (i, j) ¿Í (j, i) ¸¦ µÎ ¹ø º¸Áö ¾Ê°Ô i + 1 ºÎÅÍ
+		// ê°™ì€ ë ˆì´ì–´ë¼ë¦¬ë©´ (i, j) ì™€ (j, i) ë¥¼ ë‘ ë²ˆ ë³´ì§€ ì•Šê²Œ i + 1 ë¶€í„°
 		for (size_t j = (left == right ? i + 1 : 0); j < rights.size(); ++j)
 			CollisionColliderUpdate(lefts[i], rights[j]);
 	}
 }
 void CollisionManager::CollisionColliderUpdate(Collider* a, Collider* b)
 {
-	// ÇÑ ¿ÀºêÁ§Æ®ÀÇ Äİ¶óÀÌ´õ³¢¸®´Â ¾È º»´Ù
+	// í•œ ì˜¤ë¸Œì íŠ¸ì˜ ì½œë¼ì´ë”ë¼ë¦¬ëŠ” ì•ˆ ë³¸ë‹¤
 	if (a->GetOwner() == b->GetOwner())
 		return;
-	// ¾È ´êÀ¸¸é ¾ó¸® ¸®ÅÏ Exit ´Â exit¿¡¼­
+	// ì•ˆ ë‹¿ìœ¼ë©´ ì–¼ë¦¬ ë¦¬í„´ Exit ëŠ” exitì—ì„œ
 	if (!IsOverlap(a, b))
 		return;
 	Resolve(a, b);
 
 	ULONGLONG key = MakeKey(a, b);
 	auto iter = m_contacts.find(key);
-	// ÀÌÁ¦ ´ê¾ÒÀ¸´Ï ENTER
+	// ì´ì œ ë‹¿ì•˜ìœ¼ë‹ˆ ENTER
 	if (iter == m_contacts.end())
 	{
 		m_contacts[key] = Contact{ a, b, true };
@@ -320,7 +320,7 @@ void CollisionManager::CollisionColliderUpdate(Collider* a, Collider* b)
 		a->GetOwner()->OnCollisionEnter(b);
 		b->GetOwner()->OnCollisionEnter(a);
 	}
-	// Àü¿¡ ´ê¾ÒÀ¸¸é STAY
+	// ì „ì— ë‹¿ì•˜ìœ¼ë©´ STAY
 	else
 	{
 		iter->second.isTouch = true;
@@ -339,7 +339,7 @@ void CollisionManager::ProcessExit()
 			continue;
 		}
 		Contact ct = iter->second;
-		// contacts¿¡¼­ ½×ÀÌÁö ¾Ê°Ô Áö¿ò.
+		// contactsì—ì„œ ìŒ“ì´ì§€ ì•Šê²Œ ì§€ì›€.
 		iter = m_contacts.erase(iter);
 		ct.a->AddTouch(-1);
 		ct.b->AddTouch(-1);
@@ -350,7 +350,7 @@ void CollisionManager::ProcessExit()
 }
 ULONGLONG CollisionManager::MakeKey(const Collider* a, const Collider* b)
 {
-	// ºñÆ®¿¬»êÀ¸·Î Å° ¸¸µé±â
+	// ë¹„íŠ¸ì—°ì‚°ìœ¼ë¡œ í‚¤ ë§Œë“¤ê¸°
 	ULONGLONG lo = a->GetId(), hi = b->GetId();
 	if (lo > hi)
 		std::swap(lo, hi);

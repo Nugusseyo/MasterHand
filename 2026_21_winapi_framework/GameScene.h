@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Scene.h"
+class Player;
 class GameScene : public Scene
 {
 public:
@@ -9,5 +10,9 @@ protected:
 	void OnUpdate() override;
 	void OnRender(HDC hdc) override;
 	void OnRelease() override;
+private:
+	void RenderCrack(HDC hdc);
+private:
+	Player* m_player = nullptr;
 };
 

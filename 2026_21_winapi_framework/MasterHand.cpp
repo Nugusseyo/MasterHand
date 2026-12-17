@@ -5,10 +5,15 @@
 #include "HealthBar.h"
 #include "Animator.h"
 #include "MasterHandAsset.h"
+#include "CircleCollider.h"
+
+#include "Player.h"
+#include "BossManager.h"
 
 MasterHand::MasterHand()
 {
 	m_animator = AddComponent<Animator>();
+	AddComponent<CircleCollider>()->SetTrigger(true);
 }
 
 void MasterHand::SetAsset(MasterHandAsset* asset)
@@ -135,4 +140,35 @@ void MasterHand::SetAnim(HandAnim anim)
 	m_anim = anim;
 	m_animator->Play(ANIM_NAMES[(int)anim]);
 	SetSize(m_animator->GetFrameSize());
+}
+
+void MasterHand::OnCollisionEnter(Collider* other)
+{
+	HitPlayer(other);
+}
+
+void MasterHand::OnCollisionStay(Collider* other)
+{
+	HitPlayer(other);
+}
+
+// 공격 중일 때 플레이어에 닿으면 때린다
+void MasterHand::HitPlayer(Collider* other)
+{
+	constexpr int DAMAGE = 1;
+
+	if (!m_dangerous)
+		return;
+	Player* player = dynamic_cast<Player*>(other->GetOwner());
+	if (player)
+		player->TakeDamage(DAMAGE);
+}
+
+// 때린 쪽(플레이어 주먹)이 부른다
+bool MasterHand::TakeDamage(int damage)
+{
+	if (!m_hittable)
+		return false; // 딜 타이밍이 아니면 안 닳는다 (닳는 척 연출은 나중에)
+	GET_SINGLE(BossManager)->DamageBoss(damage);
+	return true;
 }

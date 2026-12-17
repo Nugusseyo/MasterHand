@@ -58,13 +58,11 @@ void BossManager::RegisterPatterns()
 	AddPattern<SlamPattern>(0);
 }
 
-void BossManager::StartRandomPattern()
+// 체력이 줄어든 만큼 페이즈가 올라간다 //////////////////////////////////////////////////////////////////////////
+void BossManager::UpdatePhase()
 {
-	auto& patterns = m_patterns[m_phase];
-	if (patterns.empty())
-		return;
-	m_curPattern = patterns[std::rand() % patterns.size()].get();
-	m_curPattern->Start();
+	float lost = 1.f - (float)m_rightHand->GetHp() / m_rightHand->GetMaxHp();
+	m_phase = std::min((int)(lost * PHASE_COUNT), PHASE_COUNT - 1);
 }
 
 void BossManager::Update()
@@ -72,29 +70,92 @@ void BossManager::Update()
 	if (m_leftHand == nullptr || m_rightHand == nullptr)
 		return;
 
-	// 패턴을 하는 중
-	if (m_curPattern != nullptr)
-	{
-		m_curPattern->Update();
-		if (m_curPattern->IsFinished())
-		{
-			m_curPattern = nullptr;
-			m_delayTimer = PATTERN_DELAY;
-		}
-		return;
-	}
+	UpdatePatterns();
 
-	// 잠깐 쉬고 다음 패턴
+	// 이 페이즈에서 두 손이 동시에 공격할 수 있나 (체력이 내려갈수록 true)
+	constexpr bool DUAL_HAND[PHASE_COUNT] = { false, false, true, true };
+	if (!m_running.empty() && !DUAL_HAND[m_phase])
+		return;
+
+	// 잠깐 쉬고, 쉬는 손이 있으면 다음 패턴
 	m_delayTimer -= fDT;
-	if (m_delayTimer <= 0.f)
-		StartRandomPattern();
+	if (m_delayTimer <= 0.f && StartRandomPattern())
+		m_delayTimer = PATTERN_DELAY;
 }
+
+void BossManager::UpdatePatterns()
+{
+	for (BossPattern* pattern : m_running)
+		pattern->Update();
+
+	size_t removed = std::erase_if(m_running, [](BossPattern* pattern)
+		{
+			return !pattern->IsRunning();
+		});
+	if (removed > 0)
+		m_delayTimer = PATTERN_DELAY;
+}
+
+bool BossManager::StartRandomPattern()
+{
+	MasterHand* hand = PickFreeHand();
+	if (hand == nullptr)
+		return false;
+
+	vector<BossPattern*> candidates;
+	for (int phase = 0; phase <= m_phase; ++phase) 
+	{
+		for (auto& pattern : m_patterns[phase])
+		{
+			if (!pattern->IsRunning())
+				candidates.push_back(pattern.get());
+		}
+	}
+	if (candidates.empty())
+		return false;
+
+	BossPattern* pattern = candidates[std::rand() % candidates.size()];
+	pattern->Start(hand);
+	m_running.push_back(pattern);
+	return true;
+}
+
+bool BossManager::IsHandFree(MasterHand* hand) const
+{
+	for (BossPattern* pattern : m_running)
+	{
+		if (pattern->GetHand() == hand)
+			return false;
+	}
+	return true;
+}
+
+MasterHand* BossManager::PickFreeHand() const
+{
+	bool leftFree = IsHandFree(m_leftHand);
+	bool rightFree = IsHandFree(m_rightHand);
+	if (leftFree && rightFree)
+		return (std::rand() % 2 == 0) ? m_leftHand : m_rightHand;
+	if (leftFree)
+		return m_leftHand;
+	if (rightFree)
+		return m_rightHand;
+	return nullptr;
+}
+
 void BossManager::Release()
 {
-	m_curPattern = nullptr;
+	m_running.clear();
 	for (auto& patterns : m_patterns)
 		patterns.clear();
 	m_leftHand = nullptr;
 	m_rightHand = nullptr;
 	m_player = nullptr;
+}
+
+void BossManager::DamageBoss(int damage)
+{
+	if (m_rightHand == nullptr)
+		return;
+	m_rightHand->SetHp(m_rightHand->GetHp() - damage);
 }

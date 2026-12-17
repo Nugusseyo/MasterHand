@@ -11,6 +11,10 @@ public:
     bool StandOnScreenBottom();
     //void Render(HDC hdc) override;
     //void SetScene(Scene* scene) { m_scene = scene; }
+
+    void TakeDamage(int damage);
+
+    int  GetLostHp() const { return MAX_HP - m_hp; }
 private:
     float Move();
     void  Jump(bool onGround);
@@ -18,9 +22,17 @@ private:
     void  UpdateDash();
     void  UpdateAnimation(float dirX);
     void  Punch();
+
+    void  UpdateHealth();
 private:
     Rigidbody* m_rb;
     Animator* m_animator;
+
+    // 체력 관련 변수들
+    static constexpr int MAX_HP = 5; ////////// 미정
+    int   m_hp = MAX_HP;
+    float m_invincibleTimer = 0.f; // 맞은 뒤 무적 남은 시간
+    float m_regenTimer = 0.f;
 
     // 키 바인딩을 위한 변수로 빼두기
     Key m_keyLeft = Key::LEFT;

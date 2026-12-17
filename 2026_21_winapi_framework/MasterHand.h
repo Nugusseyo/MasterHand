@@ -24,6 +24,16 @@ public:
 	Vec2 GetGrabOffset();
 
 	// 박민성 추가
+	void SetDangerous(bool dangerous) { m_dangerous = dangerous; }
+	bool IsDangerous() const { return m_dangerous; }
+
+	void SetHittable(bool hittable) { m_hittable = hittable; }
+	bool IsHittable() const { return m_hittable; }
+	int GetMaxHp() const { return m_maxHp; }
+	void OnCollisionEnter(Collider* other) override;
+	void OnCollisionStay(Collider* other) override;
+	bool TakeDamage(int damage);
+
 	void MoveTo(Vec2 target, float duration);
 	bool IsMoving() const { return m_moving; }
 	void SetHome(Vec2 home) { m_home = home; }
@@ -34,6 +44,7 @@ private:
 
 	//ㅂㅁㅅ 추가
 	void UpdateMove();
+	void HitPlayer(Collider* other);
 private:
 	MasterHandAsset* m_asset = nullptr;
 	Animator* m_animator = nullptr;
@@ -41,14 +52,18 @@ private:
 	Vec2 m_grabSize = {};
 	Texture* m_grabIcon = nullptr;
 	HealthBar* m_healthBar = nullptr;
-	int m_maxHp = 100;
-	int m_hp = 100;
+	int m_maxHp = 500;
+	int m_hp = 500;
 
 	// ㅂㅁㅅ 추가 
+	bool m_dangerous = false; // 플레이어를 때리는 순간.
+	bool m_hittable = false; // 플레이어한테 맞는 순간.
+
 	Vec2 m_from = {};
 	Vec2 m_to = {};
 	float m_moveTime = 0.f;
 	float m_moveDuration = 0.f;
 	bool m_moving = false;
 	Vec2 m_home = {};
+
 };

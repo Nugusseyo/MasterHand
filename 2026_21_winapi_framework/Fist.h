@@ -9,6 +9,7 @@ public:
     void Render(HDC hdc) override;
     void SetOwner(Object* owner, Vec2 dir);
     void SetPunch(float range, float time);
+    void OnCollisionEnter(Collider* other) override;
 private:
     Object* m_owner = nullptr;
     Vec2  m_dir;
