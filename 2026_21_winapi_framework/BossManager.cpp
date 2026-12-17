@@ -5,6 +5,7 @@
 #include "ResourceManager.h"
 #include "SlamPattern.h"
 #include "ClapManager.h"
+#include "SweepPattern.h"
 
 
 void BossManager::Init(Scene* scene, Object* player)
@@ -55,7 +56,8 @@ MasterHand* BossManager::CreateHand(Scene* scene, MasterHandAsset* asset, Vec2 h
 void BossManager::RegisterPatterns()
 {
 	// 패턴을 새로 만들면 여기에 한 줄씩 추가
-	AddPattern<SlamPattern>(0);
+	//AddPattern<SlamPattern>(0);
+	AddPattern<SweepPattern>(0);
 }
 
 // 체력이 줄어든 만큼 페이즈가 올라간다 //////////////////////////////////////////////////////////////////////////
