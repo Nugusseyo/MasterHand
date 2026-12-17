@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Scene.h"
+class Player;
 class GameScene : public Scene
 {
 public:
@@ -10,6 +11,9 @@ protected:
 	void OnRender(HDC hdc) override;
 	void OnRelease() override;
 private:
+	void RenderCrack(HDC hdc);
+private:
 	float m_fade = 1.f;
+	Player* m_player = nullptr;
 };
 

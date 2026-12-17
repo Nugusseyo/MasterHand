@@ -14,6 +14,9 @@ void SlamPattern::OnStart()
 
 void SlamPattern::OnUpdate()
 {
+	m_hand->SetDangerous(m_step == Step::Down);
+	m_hand->SetHittable(m_step == Step::Stuck);
+
 	if (m_hand->IsMoving())
 		return;
 

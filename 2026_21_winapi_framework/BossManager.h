@@ -14,9 +14,14 @@ public:
 	void Init(Scene* scene, Object* player);
 	void Update();
 	void Release();
+
+	void DamageBoss(int damage);
 private:
 	MasterHand* CreateHand(Scene* scene, MasterHandAsset* asset, Vec2 home);
 	void RegisterPatterns();
+
+	void UpdatePhase();
+
 	void UpdatePatterns();
 	bool StartRandomPattern();
 	bool IsHandFree(MasterHand* hand) const;

@@ -6,12 +6,12 @@
 #include "Formation.h"
 #include "CollisionManager.h"
 #include "BossManager.h"
+#include "ResourceManager.h"
+
 // 템플릿 메서드
 void GameScene::OnUpdate()
 {
 	m_fade = std::max(0.f, m_fade - fDT / 0.5f);
-	if (GET_KEYDOWN(Key::C))
-		Time::HitStop(0.1f);
 	Time::SetScale(GET_KEY(Key::V) ? 0.5f : 1.f);
 	// 게임씬만의 update
 	if (GET_KEYDOWN(Key::ESC))
@@ -29,6 +29,8 @@ void GameScene::OnRender(HDC hdc)
 			{ WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2 },
 			{ WINDOW_WIDTH, WINDOW_HEIGHT },
 			RGB(0, 0, 0), (BYTE)(m_fade * 255.f)); // 0 ~ 255
+
+	RenderCrack(hdc);
 }
 
 void GameScene::Init()
@@ -36,6 +38,7 @@ void GameScene::Init()
 	auto* cm = GET_SINGLE(CollisionManager);
 	cm->SetLayerCollision(Layer::PlayerBullet,Layer::Enemy,true);
 	cm->SetLayerCollision(Layer::Player,Layer::Enemy,true);
+	cm->SetLayerCollision(Layer::PlayerAttack, Layer::Enemy, true);
 
 	Object* formation = AddObject<Formation>(Layer::Default);
 	formation->SetPos({ WINDOW_WIDTH / 2, 75.f });
@@ -58,6 +61,7 @@ void GameScene::Init()
 	Player* player = AddObject<Player>(Layer::Player);
 	player->SetPos({ WINDOW_WIDTH / 2, WINDOW_HEIGHT / 3 * 2});
 	GET_SINGLE(BossManager)->Init(this, player);
+	m_player = player;
 	//player->SetSize({ 50,50 });
 	//player->SetScene(this);
 
@@ -72,6 +76,19 @@ void GameScene::Init()
 void GameScene::OnRelease()
 {
 	GET_SINGLE(BossManager)->Release();
+	m_player = nullptr;
 }
 
+void GameScene::RenderCrack(HDC hdc)
+{
+	constexpr int CRACK_COUNT = 4;
 
+	if (m_player == nullptr)
+		return;
+	int level = std::min(m_player->GetLostHp(), CRACK_COUNT);
+	if (level <= 0)
+		return;
+	Texture* crack = GET_SINGLE(ResourceManager)->GetTexture(L"ScreenCrack_" + std::to_wstring(level));
+	if (crack)
+		Utils::DrawTexture(hdc, crack, { WINDOW_WIDTH * 0.5f, WINDOW_HEIGHT * 0.5f }, { (float)WINDOW_WIDTH, (float)WINDOW_HEIGHT });
+}

@@ -5,12 +5,12 @@
 #include "Fist.h"
 #include "ResourceManager.h"
 #include "Texture.h"
-#include "BoxCollider.h"
+#include "CircleCollider.h"
 #include "Animator.h"
 #include "Rigidbody.h"
 #include "COMManager.h"
 
-// 콤보 펀치 수치 (잽 → 스트레이트 → 어퍼컷)
+
 struct PunchInfo
 {
 	Vec2  dir;
@@ -32,7 +32,7 @@ Player::Player()
 	m_tex = GET_SINGLE(ResourceManager)->GetTexture(L"Player_walk");
 	//if (m_tex != nullptr)
 	//	SetSize({ m_tex->GetWidth(), m_tex->GetHeight() });
-	AddComponent<BoxCollider>();
+	AddComponent<CircleCollider>();
 	m_animator = AddComponent<Animator>();
 	m_animator->AddAnimation(L"Walk", L"Player_walk", { 0,0 }, { 32,32 }, { 32,0 }, 6, 0.2f);
 	m_animator->AddAnimation(L"Idle", L"Player_walk", { 0,0 }, { 32,32 }, { 32,0 }, 1, 0.2f);
@@ -58,6 +58,7 @@ void Player::Update()
 	StartDash(dirX);
 	Punch();
 	UpdateAnimation(dirX);
+
 }
 
 float Player::Move()
@@ -188,4 +189,37 @@ void Player::Punch()
 		m_comboTimer = COMBO_WINDOW;
 		m_punchCooldown = PUNCH_COOLDOWN;
 	}
+
+}
+// 맞은 뒤 잠깐 무적, 한동안 안 맞으면 조금씩 회복
+void Player::UpdateHealth()
+{
+	constexpr float REGEN_INTERVAL = 1.5f; // 회복이 시작된 뒤 1칸씩 차는 간격 (미정)
+
+	if (m_invincibleTimer > 0.f)
+		m_invincibleTimer -= fDT;
+
+	if (m_hp <= 0 || m_hp >= MAX_HP)
+		return;
+	m_regenTimer -= fDT;
+	if (m_regenTimer <= 0.f)
+	{
+		++m_hp;
+		m_regenTimer = REGEN_INTERVAL;
+	}
+}
+
+void Player::TakeDamage(int damage)
+{
+	constexpr float INVINCIBLE_TIME = 1.f;
+	constexpr float REGEN_DELAY = 8.f; // 맞은 뒤 회복이 시작될 때까지
+
+	if (m_invincibleTimer > 0.f || m_hp <= 0)
+		return;
+
+	m_hp = std::max(m_hp - damage, 0);
+	m_invincibleTimer = INVINCIBLE_TIME;
+	m_regenTimer = REGEN_DELAY;
+	if (m_hp <= 0)
+		GET_SINGLE(SceneManager)->LoadScene(L"Title"); // 임시
 }

@@ -46,6 +46,13 @@ void BossManager::RegisterPatterns()
 	AddPattern<SlamPattern>(0);
 }
 
+// 체력이 줄어든 만큼 페이즈가 올라간다 //////////////////////////////////////////////////////////////////////////
+void BossManager::UpdatePhase()
+{
+	float lost = 1.f - (float)m_rightHand->GetHp() / m_rightHand->GetMaxHp();
+	m_phase = std::min((int)(lost * PHASE_COUNT), PHASE_COUNT - 1);
+}
+
 void BossManager::Update()
 {
 	if (m_leftHand == nullptr || m_rightHand == nullptr)
@@ -84,10 +91,13 @@ bool BossManager::StartRandomPattern()
 		return false;
 
 	vector<BossPattern*> candidates;
-	for (auto& pattern : m_patterns[m_phase])
+	for (int phase = 0; phase <= m_phase; ++phase) 
 	{
-		if (!pattern->IsRunning())
-			candidates.push_back(pattern.get());
+		for (auto& pattern : m_patterns[phase])
+		{
+			if (!pattern->IsRunning())
+				candidates.push_back(pattern.get());
+		}
 	}
 	if (candidates.empty())
 		return false;
@@ -129,4 +139,11 @@ void BossManager::Release()
 	m_leftHand = nullptr;
 	m_rightHand = nullptr;
 	m_player = nullptr;
+}
+
+void BossManager::DamageBoss(int damage)
+{
+	if (m_rightHand == nullptr)
+		return;
+	m_rightHand->SetHp(m_rightHand->GetHp() - damage);
 }
