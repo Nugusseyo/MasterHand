@@ -21,6 +21,7 @@ private:
     MasterHand* PickIdleHand() const;
     bool IsIdle(MasterHand* hand) const;
     Vec2 GetIconPos() const;
+    bool IsMouseOnDesktopIcon() const;
 private:
     enum class Step { Typing, Choose, Throw };
 private:
@@ -43,6 +44,7 @@ private:
     Step m_step = Step::Typing;
     float m_stepTime = 0.f;
     wstring m_name;
+    int m_iconIndex = -1;
     Texture* m_iconTex = nullptr;
     Texture* m_barTex = nullptr;
     int m_typedCount = 0;

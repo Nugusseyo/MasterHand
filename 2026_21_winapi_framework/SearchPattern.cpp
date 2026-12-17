@@ -31,11 +31,12 @@ void SearchPattern::PickIcon()
 		int index = std::rand() % COMManager::FALLBACK_ICON_COUNT;
 		m_name = COMManager::FALLBACK_KEYWORDS[index];
 		m_iconTex = GET_SINGLE(ResourceManager)->GetTexture(COMManager::FALLBACK_ICONS[index]);
+		m_iconIndex = -1;
 		return;
 	}
-	int index = std::rand() % (int)icons.size();
-	m_name = icons[index].name;
-	m_iconTex = GET_SINGLE(ResourceManager)->GetTexture(L"Icon_" + std::to_wstring(index));
+	m_iconIndex = std::rand() % (int)icons.size();
+	m_name = icons[m_iconIndex].name;
+	m_iconTex = GET_SINGLE(ResourceManager)->GetTexture(L"Icon_" + std::to_wstring(m_iconIndex));
 }
 
 void SearchPattern::OnUpdate()
@@ -67,19 +68,28 @@ void SearchPattern::UpdateTyping()
 
 void SearchPattern::UpdateChoose()
 {
-	if (GET_KEYDOWN(Key::LBUTTON))
+	if (m_iconIndex < 0)
 	{
-		Vec2 mouse = Input::GetMousePos();
-		Vec2 iconPos = GetIconPos();
-		float half = ICON_SIZE / 2.f;
-		if (std::fabs(mouse.x - iconPos.x) <= half && std::fabs(mouse.y - iconPos.y) <= half)
-		{
-			Throw(true);
-			return;
-		}
+		Throw(false);
+		return;
+	}
+	if (GET_KEYDOWN(Key::LBUTTON) && IsMouseOnDesktopIcon())
+	{
+		Throw(true);
+		return;
 	}
 	if (m_stepTime >= CLICK_TIME)
 		Throw(false);
+}
+
+bool SearchPattern::IsMouseOnDesktopIcon() const
+{
+	IconData& icon = GET_SINGLE(COMManager)->GetIconData()[m_iconIndex];
+	Vec2 mouse = Input::GetMousePos();
+	float left = (float)icon.point.x;
+	float top = (float)icon.point.y;
+	return mouse.x >= left && mouse.x < left + m_iconTex->GetWidth()
+		&& mouse.y >= top && mouse.y < top + m_iconTex->GetHeight();
 }
 
 void SearchPattern::Throw(bool success)
