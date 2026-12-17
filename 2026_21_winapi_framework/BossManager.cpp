@@ -6,6 +6,8 @@
 #include "SlamPattern.h"
 #include "ClapManager.h"
 #include "SweepPattern.h"
+#include "SteamIconPattern.h"
+#include "MasterHandController.h"
 
 
 void BossManager::Init(Scene* scene, Object* player)
@@ -55,12 +57,13 @@ MasterHand* BossManager::CreateHand(Scene* scene, MasterHandAsset* asset, Vec2 h
 
 void BossManager::RegisterPatterns()
 {
-	// 패턴을 새로 만들면 여기에 한 줄씩 추가
-	//AddPattern<SlamPattern>(0);
-	AddPattern<SweepPattern>(0);
+	// 패턴을 새로 만들면 여기에 한 줄씩 추가 (페이즈, 몫) 몫이 클수록 자주 나온다
+	AddPattern<SlamPattern>(0, 1);
+	AddPattern<SweepPattern>(0, 3);
+	AddIconPattern<SteamIconPattern>(0, 1); // 몇 페이즈인지는 미정 (테스트로 0)
 }
 
-// 체력이 줄어든 만큼 페이즈가 올라간다 //////////////////////////////////////////////////////////////////////////
+// 체력이 줄어든 만큼 페이즈가 올라간다
 void BossManager::UpdatePhase()
 {
 	float lost = 1.f - (float)m_rightHand->GetHp() / m_rightHand->GetMaxHp();
@@ -72,6 +75,7 @@ void BossManager::Update()
 	if (m_leftHand == nullptr || m_rightHand == nullptr)
 		return;
 
+	UpdatePhase();
 	UpdatePatterns();
 
 	// 이 페이즈에서 두 손이 동시에 공격할 수 있나 (체력이 내려갈수록 true)
@@ -105,7 +109,7 @@ bool BossManager::StartRandomPattern()
 		return false;
 
 	vector<BossPattern*> candidates;
-	for (int phase = 0; phase <= m_phase; ++phase) 
+	for (int phase = 0; phase <= m_phase; ++phase) // 지난 페이즈 패턴도 계속 쓴다
 	{
 		for (auto& pattern : m_patterns[phase])
 		{
@@ -113,10 +117,14 @@ bool BossManager::StartRandomPattern()
 				candidates.push_back(pattern.get());
 		}
 	}
+
+	BossPattern* icon = m_iconPatterns[m_phase].get();
+	if (icon != nullptr && !IsIconPatternRunning())
+		candidates.push_back(icon);
 	if (candidates.empty())
 		return false;
 
-	BossPattern* pattern = candidates[std::rand() % candidates.size()];
+	BossPattern* pattern = PickByWeight(candidates);
 	pattern->Start(hand);
 	m_running.push_back(pattern);
 	return true;
@@ -150,14 +158,45 @@ void BossManager::Release()
 	m_running.clear();
 	for (auto& patterns : m_patterns)
 		patterns.clear();
+	for (auto& pattern : m_iconPatterns)
+		pattern.reset();
+	GET_SINGLE(MasterHandController)->Release(); // 지워질 손을 들고 있지 않게
 	m_leftHand = nullptr;
 	m_rightHand = nullptr;
 	m_player = nullptr;
 }
 
+// 어느 손이 맞든 보스 체력은 하나 (체력바를 가진 오른손에 있다)
 void BossManager::DamageBoss(int damage)
 {
 	if (m_rightHand == nullptr)
 		return;
 	m_rightHand->SetHp(m_rightHand->GetHp() - damage);
+}
+
+// 몫이 클수록 잘 뽑힌다 (몫 1과 2면 33% : 67%)
+BossPattern* BossManager::PickByWeight(const vector<BossPattern*>& candidates) const
+{
+	int total = 0;
+	for (BossPattern* pattern : candidates)
+		total += pattern->GetWeight();
+
+	int pick = std::rand() % total;
+	for (BossPattern* pattern : candidates)
+	{
+		pick -= pattern->GetWeight();
+		if (pick < 0)
+			return pattern;
+	}
+	return candidates.back();
+}
+
+bool BossManager::IsIconPatternRunning() const
+{
+	for (auto& pattern : m_iconPatterns)
+	{
+		if (pattern != nullptr && pattern->IsRunning())
+			return true;
+	}
+	return false;
 }

@@ -27,12 +27,26 @@ private:
 	bool StartRandomPattern();
 	bool IsHandFree(MasterHand* hand) const;
 	MasterHand* PickFreeHand() const;
+
+	BossPattern* PickByWeight(const vector<BossPattern*>& candidates) const;
+	bool IsIconPatternRunning() const;
 	template<PatternType T>
-	void AddPattern(int phase)
+	std::unique_ptr<BossPattern> MakePattern(int weight)
 	{
 		auto pattern = std::make_unique<T>();
 		pattern->SetPlayer(m_player);
-		m_patterns[phase].push_back(std::move(pattern));
+		pattern->SetWeight(weight);
+		return pattern;
+	}
+	template<PatternType T>
+	void AddPattern(int phase, int weight = 1)
+	{
+		m_patterns[phase].push_back(MakePattern<T>(weight));
+	}
+	template<PatternType T>
+	void AddIconPattern(int phase, int weight = 1)
+	{
+		m_iconPatterns[phase] = MakePattern<T>(weight);
 	}
 private:
 	static constexpr int PHASE_COUNT = 4;
@@ -45,7 +59,8 @@ private:
 	MasterHand* m_rightHand = nullptr;
 	Object* m_player = nullptr;
 
-	vector<std::unique_ptr<BossPattern>> m_patterns[PHASE_COUNT]; // 페이즈마다 쓸 패턴들
+	vector<std::unique_ptr<BossPattern>> m_patterns[PHASE_COUNT]; // 이 페이즈부터 나오는 패턴들
+	std::unique_ptr<BossPattern> m_iconPatterns[PHASE_COUNT]; // 페이즈마다 아이콘 패턴 하나 (그 페이즈에서만 나온다)
 	vector<BossPattern*> m_running; // 지금 하고 있는 패턴들
 	int m_phase = 0;
 	float m_delayTimer = 0.f;

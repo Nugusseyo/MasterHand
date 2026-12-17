@@ -283,6 +283,12 @@
     <ClInclude Include="DinoObstacle.h">
       <Filter>Game\Module</Filter>
     </ClInclude>
+    <ClInclude Include="SweepPattern.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
+    <ClInclude Include="SteamIconPattern.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="2026_21_winapi_framework.rc">
@@ -480,6 +486,12 @@
     </ClCompile>
     <ClCompile Include="DinoObstacle.cpp">
       <Filter>Game\Module</Filter>
+    </ClCompile>
+    <ClCompile Include="SweepPattern.cpp">
+      <Filter>PMS</Filter>
+    </ClCompile>
+    <ClCompile Include="SteamIconPattern.cpp">
+      <Filter>PMS</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

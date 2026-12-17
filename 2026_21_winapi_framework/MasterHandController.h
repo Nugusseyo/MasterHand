@@ -9,6 +9,7 @@ public:
 	void Update();
 	void Release();
 	void HandMoveIcon(const wstring& iconName);
+	bool IsPlaying() const { return m_playing; }
 private:
 	void StartMove(Vec2 target, float duration, float delay = 0.f);
 	void Grab();

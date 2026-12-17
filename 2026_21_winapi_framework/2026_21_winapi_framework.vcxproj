@@ -191,6 +191,7 @@
     <ClInclude Include="Scene.h" />
     <ClInclude Include="SceneManager.h" />
     <ClInclude Include="SlamPattern.h" />
+    <ClInclude Include="SteamIconPattern.h" />
     <ClInclude Include="SteamPattern.h" />
     <ClInclude Include="SteamPatternManager.h" />
     <ClInclude Include="SansPattern.h" />
@@ -262,6 +263,7 @@
     <ClCompile Include="Scene.cpp" />
     <ClCompile Include="SceneManager.cpp" />
     <ClCompile Include="SlamPattern.cpp" />
+    <ClCompile Include="SteamIconPattern.cpp" />
     <ClCompile Include="SteamPatternManager.cpp" />
     <ClCompile Include="SansPattern.cpp" />
     <ClCompile Include="AmongUsPattern.cpp" />
