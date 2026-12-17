@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "COMManager.h"
 #include <cwctype>
+#include <shldisp.h>
 
 void COMManager::Init()
 {
@@ -87,6 +88,19 @@ void COMManager::Init()
 
 	VariantClear(&location);
 	VariantClear(&nullVar);
+}
+
+void COMManager::MinimizeAllWindows()
+{
+	HRESULT res = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+	IShellDispatch* shell = nullptr;
+	if (SUCCEEDED(CoCreateInstance(CLSID_Shell, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&shell))))
+	{
+		shell->MinimizeAll();
+		shell->Release();
+	}
+	if (SUCCEEDED(res))
+		CoUninitialize();
 }
 
 void COMManager::Release()

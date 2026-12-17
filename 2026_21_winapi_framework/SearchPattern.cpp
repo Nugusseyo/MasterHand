@@ -86,10 +86,14 @@ bool SearchPattern::IsMouseOnDesktopIcon() const
 {
 	IconData& icon = GET_SINGLE(COMManager)->GetIconData()[m_iconIndex];
 	Vec2 mouse = Input::GetMousePos();
-	float left = (float)icon.point.x;
-	float top = (float)icon.point.y;
-	return mouse.x >= left && mouse.x < left + m_iconTex->GetWidth()
-		&& mouse.y >= top && mouse.y < top + m_iconTex->GetHeight();
+	float w = (float)m_iconTex->GetWidth();
+	float h = (float)m_iconTex->GetHeight();
+	float left = icon.point.x - w * CLICK_MARGIN_RATIO;
+	float top = icon.point.y - h * CLICK_MARGIN_RATIO;
+	float right = icon.point.x + w * (1.f + CLICK_MARGIN_RATIO);
+	float bottom = icon.point.y + h * (1.f + CLICK_MARGIN_RATIO);
+	return mouse.x >= left && mouse.x < right
+		&& mouse.y >= top && mouse.y < bottom;
 }
 
 void SearchPattern::Throw(bool success)

@@ -1,5 +1,6 @@
 ﻿#include "pch.h"
 #include "Bone.h"
+#include "Player.h"
 #include "BoxCollider.h"
 #include "ResourceManager.h"
 
@@ -38,4 +39,11 @@ void Bone::Render(HDC hdc)
 {
 	if (GetSize().y > 0.f)
 		Utils::DrawTexture(hdc, m_tex, GetPos(), GetSize());
+}
+
+void Bone::OnCollisionEnter(Collider* other)
+{
+	Player* player = dynamic_cast<Player*>(other->GetOwner());
+	if (player)
+		player->TakeDamage(DAMAGE);
 }

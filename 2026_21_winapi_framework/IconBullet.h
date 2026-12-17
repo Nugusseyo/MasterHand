@@ -11,7 +11,8 @@ public:
     void OnCollisionEnter(Collider* other) override;
     void Setup(Texture* tex, Vec2 pos, Vec2 velocity);
 private:
+    static constexpr int DAMAGE = 1;
+private:
     Texture* m_tex = nullptr;
     Vec2 m_velocity = {};
-    bool m_hitPlayer = false;
 };

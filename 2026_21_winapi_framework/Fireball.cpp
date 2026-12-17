@@ -1,5 +1,6 @@
 ﻿#include "pch.h"
 #include "Fireball.h"
+#include "Player.h"
 #include "BoxCollider.h"
 #include "ResourceManager.h"
 
@@ -28,7 +29,7 @@ void Fireball::Render(HDC hdc)
 
 void Fireball::OnCollisionEnter(Collider* other)
 {
-	if (other->GetOwner()->GetLayer() != Layer::Player || m_hitPlayer)
-		return;
-	m_hitPlayer = true;
+	Player* player = dynamic_cast<Player*>(other->GetOwner());
+	if (player)
+		player->TakeDamage(DAMAGE);
 }

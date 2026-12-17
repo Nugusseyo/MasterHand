@@ -33,6 +33,7 @@ private:
     static constexpr float TYPE_INTERVAL = 0.12f;
     static constexpr float RESULT_DELAY = 0.4f;
     static constexpr float CLICK_TIME = 3.f;
+    static constexpr float CLICK_MARGIN_RATIO = 0.25f;
     static constexpr float ICON_SIZE = 96.f;
     static constexpr float ICON_GAP = 30.f;
     static constexpr float TIMER_W = 200.f;

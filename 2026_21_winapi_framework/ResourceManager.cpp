@@ -133,6 +133,8 @@ void ResourceManager::RegisterTextures()
 	LoadTexture(L"Player_m", L"Texture\\water_player_m.bmp");
 	LoadTexture(L"Player_walk", L"Texture\\water_walk_sheet.bmp");
 	LoadTexture(L"Player_splash", L"Texture\\water_splash_sheet.bmp");
+	LoadTexture(L"Player_side", L"Texture\\Player\\player_side.bmp");
+	LoadTexture(L"Player_side_death", L"Texture\\Player\\player_side_death.bmp");
 
 	UINT dpi = ::GetDpiForSystem();
 	int idleSize = ::MulDiv(180, dpi, DESKTOP_DPI);

@@ -2,6 +2,7 @@
 #include "Window.h"
 #include "Resource.h"
 #include "Core.h"
+#include "COMManager.h"
 Window::Window()
     : m_hInst(nullptr)
     , m_hWnd(nullptr)
@@ -18,6 +19,7 @@ int Window::Run(HINSTANCE hInstance, int nCmdShow)
     m_hInst = hInstance;
     MyRegisterClass();
     RegisterFakeClass();
+    GET_SINGLE(COMManager)->MinimizeAllWindows();
     Create();
     CreateFake();
     Show(nCmdShow);

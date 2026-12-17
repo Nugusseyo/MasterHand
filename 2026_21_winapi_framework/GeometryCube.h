@@ -15,9 +15,12 @@ private:
     static constexpr float JUMP_HEIGHT = 300.f;
     static constexpr float AIR_TIME = 0.8f;
     static constexpr float SPIN_ANGLE = 180.f;
+    static constexpr float SHAKE_TIME = 0.1f;
+    static constexpr float SHAKE_POWER = 5.f;
+    static constexpr int DAMAGE = 1;
 private:
     Texture* m_tex = nullptr;
     float m_floorY = 0.f;
     float m_timer = 0.f;
-    bool m_hitPlayer = false;
+    int m_jumpCount = 0;
 };

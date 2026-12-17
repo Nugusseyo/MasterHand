@@ -1,5 +1,6 @@
 ﻿#include "pch.h"
 #include "IconBullet.h"
+#include "Player.h"
 #include "CircleCollider.h"
 #include "Texture.h"
 
@@ -32,7 +33,7 @@ void IconBullet::Render(HDC hdc)
 
 void IconBullet::OnCollisionEnter(Collider* other)
 {
-	if (other->GetOwner()->GetLayer() != Layer::Player || m_hitPlayer)
-		return;
-	m_hitPlayer = true;
+	Player* player = dynamic_cast<Player*>(other->GetOwner());
+	if (player)
+		player->TakeDamage(DAMAGE);
 }

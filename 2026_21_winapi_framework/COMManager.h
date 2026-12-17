@@ -23,6 +23,7 @@ public:
 	float GetABMHeight() { return m_abmRect.bottom - m_abmRect.top; }
 	int FindIcon(const wstring& name) const;
 	const wchar_t* GetFallbackIcon(const wstring& name) const;
+	void MinimizeAllWindows();
 public:
 	static constexpr int FALLBACK_ICON_COUNT = 4;
 	static constexpr const wchar_t* FALLBACK_KEYWORDS[FALLBACK_ICON_COUNT] = { L"\uD734\uC9C0\uD1B5", L"discord", L"steam", L"chrome" };

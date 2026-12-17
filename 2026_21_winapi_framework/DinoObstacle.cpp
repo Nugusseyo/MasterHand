@@ -1,5 +1,6 @@
 ﻿#include "pch.h"
 #include "DinoObstacle.h"
+#include "Player.h"
 #include "BoxCollider.h"
 #include "ResourceManager.h"
 
@@ -47,7 +48,7 @@ void DinoObstacle::Render(HDC hdc)
 
 void DinoObstacle::OnCollisionEnter(Collider* other)
 {
-	if (other->GetOwner()->GetLayer() != Layer::Player || m_hitPlayer)
-		return;
-	m_hitPlayer = true;
+	Player* player = dynamic_cast<Player*>(other->GetOwner());
+	if (player)
+		player->TakeDamage(DAMAGE);
 }

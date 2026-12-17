@@ -1,5 +1,6 @@
 ﻿#include "pch.h"
 #include "AmongUs.h"
+#include "Player.h"
 #include "Animator.h"
 #include "BoxCollider.h"
 
@@ -31,8 +32,10 @@ void AmongUs::Update()
 
 void AmongUs::OnCollisionEnter(Collider* other)
 {
-	if (other->GetOwner()->GetLayer() != Layer::Player)
+	Player* player = dynamic_cast<Player*>(other->GetOwner());
+	if (player == nullptr)
 		return;
+	player->TakeDamage(DAMAGE);
 	m_killing = true;
 	m_animator->Play(L"Kill");
 }

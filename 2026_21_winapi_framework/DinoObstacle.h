@@ -27,11 +27,11 @@ private:
     static constexpr float PTERA_H = 80.f;
     static constexpr float PTERA_GAP = 16.f;
     static constexpr float COLLIDER_RATIO = 0.8f;
+    static constexpr int DAMAGE = 1;
 private:
     Texture* m_tex = nullptr;
     Vec2 m_srcPos = {};
     Vec2 m_srcSize = {};
     bool m_ptera = false;
     float m_timer = 0.f;
-    bool m_hitPlayer = false;
 };

@@ -1,5 +1,6 @@
 ﻿#include "pch.h"
 #include "BouncyBall.h"
+#include "Player.h"
 #include "CircleCollider.h"
 #include "ResourceManager.h"
 #include "Core.h"
@@ -78,7 +79,7 @@ void BouncyBall::Render(HDC hdc)
 
 void BouncyBall::OnCollisionEnter(Collider* other)
 {
-	if (other->GetOwner()->GetLayer() != Layer::Player || m_hitPlayer)
-		return;
-	m_hitPlayer = true;
+	Player* player = dynamic_cast<Player*>(other->GetOwner());
+	if (player)
+		player->TakeDamage(DAMAGE);
 }

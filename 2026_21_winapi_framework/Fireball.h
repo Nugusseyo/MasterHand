@@ -18,8 +18,8 @@ private:
     static constexpr float FRAME_W = 384.f;
     static constexpr float FRAME_H = 128.f;
     static constexpr float ANGLE = -90.f;
+    static constexpr int DAMAGE = 1;
 private:
     Texture* m_tex = nullptr;
     float m_timer = 0.f;
-    bool m_hitPlayer = false;
 };

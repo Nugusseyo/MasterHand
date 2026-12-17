@@ -20,10 +20,10 @@ private:
     static constexpr int MAX_BOUNCE = 10;
     static constexpr float SHAKE_TIME = 0.15f;
     static constexpr float SHAKE_POWER = 8.f;
+    static constexpr int DAMAGE = 1;
 private:
     Texture* m_tex = nullptr;
     Vec2 m_velocity = {};
     float m_floorY = 0.f;
     int m_bounceCount = 0;
-    bool m_hitPlayer = false;
 };

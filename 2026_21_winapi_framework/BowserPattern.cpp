@@ -4,6 +4,7 @@
 #include "Bowser.h"
 #include "Fireball.h"
 #include "COMManager.h"
+#include "Core.h"
 
 void BowserPattern::OnStart()
 {
@@ -23,6 +24,7 @@ void BowserPattern::OnStart()
 	m_bowser->Setup(size, m_side < 0.f);
 	m_bowser->SetPos(m_peekPos);
 	m_fireTimer = 0.f;
+	m_landed = false;
 }
 
 void BowserPattern::OnUpdate()
@@ -45,7 +47,14 @@ void BowserPattern::UpdateBowserPos()
 	else if (m_time < FIRE_TIME)
 		m_bowser->SetPos(Jump(m_peekPos, m_landPos, (m_time - WAIT_TIME) / JUMP_TIME));
 	else if (m_time < LEAVE_TIME)
+	{
 		m_bowser->SetPos(m_landPos);
+		if (!m_landed)
+		{
+			m_landed = true;
+			GET_SINGLE(Core)->ShakeScreen(SHAKE_TIME, SHAKE_POWER);
+		}
+	}
 	else
 		m_bowser->SetPos(Jump(m_landPos, m_outPos, (m_time - LEAVE_TIME) / JUMP_TIME));
 }

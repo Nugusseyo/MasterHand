@@ -29,20 +29,24 @@ Player::Player()
 	m_rb = AddComponent<Rigidbody>();
 	m_rb->SetUseGravity(true);
 	m_rb->SetAirDrag(0.1f);
-	m_tex = GET_SINGLE(ResourceManager)->GetTexture(L"Player_walk");
+	m_tex = GET_SINGLE(ResourceManager)->GetTexture(L"Player_side");
 	//if (m_tex != nullptr)
 	//	SetSize({ m_tex->GetWidth(), m_tex->GetHeight() });
 	AddComponent<CircleCollider>();
 	m_animator = AddComponent<Animator>();
-	m_animator->AddAnimation(L"Walk", L"Player_walk", { 0,0 }, { 32,32 }, { 32,0 }, 6, 0.2f);
-	m_animator->AddAnimation(L"Idle", L"Player_walk", { 0,0 }, { 32,32 }, { 32,0 }, 1, 0.2f);
-	m_animator->Play(L"Walk");
+	m_animator->AddAnimation(L"Idle", L"Player_side", { 0,0 }, { 52,68 }, { 52,0 }, 2, 0.4f);
+	m_animator->AddAnimation(L"Walk", L"Player_side", { 0,68 }, { 52,68 }, { 52,0 }, 4, 0.12f);
+	m_animator->AddAnimation(L"Run", L"Player_side", { 0,136 }, { 52,68 }, { 52,0 }, 4, 0.06f);
+	m_animator->AddAnimation(L"Hit", L"Player_side", { 0,204 }, { 52,68 }, { 52,0 }, 4, 0.1f, false);
+	m_animator->Play(L"Idle");
 	SetSize(m_animator->GetFrameSize());
 	// size
 }
 
 void Player::Update()
 {
+	UpdateHealth();
+
 	bool onGround = StandOnScreenBottom() || m_rb->IsGrounded();
 	if (onGround)
 		m_canDash = true;
@@ -101,6 +105,8 @@ void Player::StartDash(float dirX)
 	m_dashTimer = DASH_TIME;
 	m_dashCooldown = DASH_COOLDOWN;
 	m_canDash = false;
+	m_animator->Play(L"Run");
+	m_animator->SetFlipX(m_dashDir < 0.f);
 
 	m_rb->SetUseGravity(false);
 	m_rb->SetVelocity({ 0.f, 0.f });
@@ -124,9 +130,11 @@ void Player::UpdateDash()
 
 void Player::UpdateAnimation(float dirX)
 {
-	m_animator->Play(dirX != 0.f ? L"Walk" : L"Idle");
 	if (dirX < 0.f) m_animator->SetFlipX(true);
 	if (dirX > 0.f) m_animator->SetFlipX(false);
+	if (m_animator->GetCurrent() == m_animator->FindAnimation(L"Hit") && !m_animator->IsFinished())
+		return;
+	m_animator->Play(dirX != 0.f ? L"Walk" : L"Idle");
 }
 
 // 화면 아래로 내려갔으면 올려놓고 떨어지던 속도를 지운다
@@ -220,6 +228,7 @@ void Player::TakeDamage(int damage)
 	m_hp = std::max(m_hp - damage, 0);
 	m_invincibleTimer = INVINCIBLE_TIME;
 	m_regenTimer = REGEN_DELAY;
+	m_animator->Play(L"Hit");
 	if (m_hp <= 0)
 		GET_SINGLE(SceneManager)->LoadScene(L"Title"); // 임시
 }

@@ -74,7 +74,6 @@ void GameScene::Init()
 	//Object* player = new Player;
 	Player* player = AddObject<Player>(Layer::Player);
 	player->SetPos({ WINDOW_WIDTH / 2, WINDOW_HEIGHT / 3 * 2});
-	player->Scale(2.f);
 	GET_SINGLE(BossManager)->Init(this, player);
 	GET_SINGLE(SteamPatternManager)->Init(this, player);
 	m_player = player;
