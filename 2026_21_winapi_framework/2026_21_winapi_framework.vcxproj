@@ -211,6 +211,9 @@
     <ClInclude Include="SoundManager.h" />
     <ClInclude Include="Splash.h" />
     <ClInclude Include="SweepPattern.h" />
+    <ClInclude Include="TrashIconPattern.h" />
+    <ClInclude Include="ChromeIconPattern.h" />
+    <ClInclude Include="TrashPaper.h" />
     <ClInclude Include="UI.h" />
     <ClInclude Include="HealthBar.h" />
     <ClInclude Include="targetver.h" />
@@ -283,6 +286,9 @@
     <ClCompile Include="Splash.cpp" />
     <ClCompile Include="HealthBar.cpp" />
     <ClCompile Include="SweepPattern.cpp" />
+    <ClCompile Include="TrashIconPattern.cpp" />
+    <ClCompile Include="ChromeIconPattern.cpp" />
+    <ClCompile Include="TrashPaper.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="Time.cpp" />
     <ClCompile Include="TitleScene.cpp" />

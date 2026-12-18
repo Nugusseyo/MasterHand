@@ -7,6 +7,8 @@
 #include "ClapManager.h"
 #include "SweepPattern.h"
 #include "SteamIconPattern.h"
+#include "TrashIconPattern.h"
+#include "ChromeIconPattern.h"
 #include "MasterHandController.h"
 
 
@@ -60,7 +62,9 @@ void BossManager::RegisterPatterns()
 	// 패턴을 새로 만들면 여기에 한 줄씩 추가 (페이즈, 몫) 몫이 클수록 자주 나온다
 	AddPattern<SlamPattern>(0, 1);
 	AddPattern<SweepPattern>(0, 3);
-	AddIconPattern<SteamIconPattern>(0, 1); // 몇 페이즈인지는 미정 (테스트로 0)
+	AddIconPattern<SteamIconPattern>(1, 1); // 몇 페이즈인지는 미정 (테스트로 0)
+	AddIconPattern<TrashIconPattern>(2, 3); // 몇 페이즈인지는 미정 (테스트로 1)
+	AddIconPattern<ChromeIconPattern>(0, 7); // 몇 페이즈인지는 미정
 }
 
 // 체력이 줄어든 만큼 페이즈가 올라간다

@@ -49,7 +49,11 @@ void SteamIconPattern::StartPlay()
 
 	m_remaining.clear();
 	for (int i = 0; i < (int)SteamPatternType::END; ++i)
+	{
+		if ((SteamPatternType)i == SteamPatternType::Search)
+			continue; // 검색(크롬) 패턴은 ChromeIconPattern에서만 나온다
 		m_remaining.push_back((SteamPatternType)i);
+	}
 
 	m_playTimer = PLAY_TIME;
 	m_interval = START_INTERVAL;

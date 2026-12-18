@@ -1,5 +1,6 @@
 ﻿#include "pch.h"
 #include "ResourceManager.h"
+#include "TrashPaper.h"
 #include "Core.h"
 #include "COMManager.h"
 
@@ -169,6 +170,9 @@ void ResourceManager::RegisterTextures()
 	LoadTexture(L"Dino_CactusSmall", L"Texture\\Dino\\dino_cactus_small.bmp");
 	LoadTexture(L"Dino_CactusLarge", L"Texture\\Dino\\dino_cactus_large.bmp");
 	LoadTexture(L"Dino_Ptera", L"Texture\\Dino\\dino_ptera.bmp");
+	int paperSize = ::MulDiv(128, dpi, DESKTOP_DPI);
+	for (int i = 0; i < TrashPaper::TEXTURE_COUNT; ++i)
+		LoadTexture(L"TrashPaper_" + std::to_wstring(i), L"Texture\\Trash\\paper_" + std::to_wstring(i) + L".bmp", paperSize, paperSize);
 }
 
 void ResourceManager::LoadTexture(const wstring& key, const wstring& path, int width, int height)

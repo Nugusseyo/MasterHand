@@ -286,6 +286,15 @@
     <ClInclude Include="SweepPattern.h">
       <Filter>PMS</Filter>
     </ClInclude>
+    <ClInclude Include="TrashIconPattern.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
+    <ClInclude Include="ChromeIconPattern.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
+    <ClInclude Include="TrashPaper.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
     <ClInclude Include="SteamIconPattern.h">
       <Filter>PMS</Filter>
     </ClInclude>
@@ -488,6 +497,15 @@
       <Filter>Game\Module</Filter>
     </ClCompile>
     <ClCompile Include="SweepPattern.cpp">
+      <Filter>PMS</Filter>
+    </ClCompile>
+    <ClCompile Include="TrashIconPattern.cpp">
+      <Filter>PMS</Filter>
+    </ClCompile>
+    <ClCompile Include="ChromeIconPattern.cpp">
+      <Filter>PMS</Filter>
+    </ClCompile>
+    <ClCompile Include="TrashPaper.cpp">
       <Filter>PMS</Filter>
     </ClCompile>
     <ClCompile Include="SteamIconPattern.cpp">
