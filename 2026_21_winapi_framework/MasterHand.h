@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "Object.h"
 
-inline const wchar_t* ANIM_NAMES[(int)HandAnim::END] = { L"Idle", L"Fist", L"Grab", L"Swipe", L"Hand" };
+inline const wchar_t* ANIM_NAMES[(int)HandAnim::END] = { L"Idle", L"Fist", L"Grab", L"Swipe", L"Hand", L"Gun" };
 
 class Texture;
 class HealthBar;
@@ -39,7 +39,7 @@ public:
 	void SetHome(Vec2 home) { m_home = home; }
 	void MoveHome(float duration) { MoveTo(m_home, duration); }
 private:
-	void AddFrameAnim(HandAnim anim, Texture* tex);
+	void AddFrameAnim(HandAnim anim, const wstring& texKey);
 	void CreateHealthBar();
 
 	//ㅂㅁㅅ 추가

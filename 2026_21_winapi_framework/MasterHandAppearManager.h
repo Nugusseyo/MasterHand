@@ -22,8 +22,8 @@ private:
 	static constexpr float CONFETTI_GAP = 0.6f;
 	static constexpr float HANG_TIME = 4.f;
 	static constexpr float FREEZE_TIME = 6.5f;
-	static constexpr float TOAST_TIME = 7.f;
-	static constexpr float FINAL_CLAP_TIME = 8.f;
+	static constexpr float TOAST_TIME = 9.5f;
+	static constexpr float FINAL_CLAP_TIME = 12.5f;
 	static constexpr float RISE_TIME = 0.8f;
 private:
 	MasterHand* m_hand = nullptr;

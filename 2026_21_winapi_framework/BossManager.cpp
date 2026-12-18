@@ -6,6 +6,7 @@
 #include "SlamPattern.h"
 #include "ClapManager.h"
 #include "SweepPattern.h"
+#include "SearchPattern.h"
 
 
 void BossManager::Init(Scene* scene, Object* player)
@@ -13,14 +14,14 @@ void BossManager::Init(Scene* scene, Object* player)
 	if (scene == nullptr || player == nullptr)
 		return;
 	m_player = player;
+	m_scene = scene;
 
-	ResourceManager* res = GET_SINGLE(ResourceManager);
-	m_leftAsset = MasterHandAsset(false, res->GetTexture(L"MasterHand_IdleL"), 3, 0.2f,
-		res->GetTexture(L"MasterHand_FistL"), res->GetTexture(L"MasterHand_GrabL"),
-		res->GetTexture(L"MasterHand_SwipeL"), res->GetTexture(L"MasterHand_Hand"), { 0.066f, 0.242f });
-	m_rightAsset = MasterHandAsset(true, res->GetTexture(L"MasterHand_IdleR"), 3, 0.2f,
-		res->GetTexture(L"MasterHand_FistR"), res->GetTexture(L"MasterHand_GrabR"),
-		res->GetTexture(L"MasterHand_SwipeR"), res->GetTexture(L"MasterHand_Hand"), { 0.105f, 0.262f });
+	m_leftAsset = MasterHandAsset(false, L"MasterHand_IdleL", 3, 0.2f,
+		L"MasterHand_FistL", L"MasterHand_GrabL",
+		L"MasterHand_SwipeL", L"MasterHand_Hand", L"MasterHand_GunL", { 0.066f, 0.242f });
+	m_rightAsset = MasterHandAsset(true, L"MasterHand_IdleR", 3, 0.2f,
+		L"MasterHand_FistR", L"MasterHand_GrabR",
+		L"MasterHand_SwipeR", L"MasterHand_Hand", L"MasterHand_GunR", { 0.105f, 0.262f });
 
 	Vec2 leftHome = { WINDOW_WIDTH * 0.35f, WINDOW_HEIGHT * 0.25f };
 	Vec2 rightHome = { WINDOW_WIDTH * 0.65f, WINDOW_HEIGHT * 0.25f };
@@ -56,8 +57,29 @@ MasterHand* BossManager::CreateHand(Scene* scene, MasterHandAsset* asset, Vec2 h
 void BossManager::RegisterPatterns()
 {
 	// 패턴을 새로 만들면 여기에 한 줄씩 추가
-	//AddPattern<SlamPattern>(0);
+	AddPattern<SlamPattern>(0);
 	AddPattern<SweepPattern>(0);
+
+	m_searchPattern = std::make_unique<SearchPattern>();
+	m_searchPattern->SetScene(m_scene);
+	m_searchPattern->SetPlayer(m_player);
+}
+
+void BossManager::StartSearchPattern()
+{
+	if (m_searchPattern == nullptr || m_searchPattern->IsRunning())
+		return;
+	MasterHand* hand = PickFreeHand();
+	if (hand == nullptr)
+		return;
+	m_searchPattern->Start(hand);
+	m_running.push_back(m_searchPattern.get());
+}
+
+void BossManager::Render(HDC hdc)
+{
+	for (BossPattern* pattern : m_running)
+		pattern->Render(hdc);
 }
 
 // 체력이 줄어든 만큼 페이즈가 올라간다 //////////////////////////////////////////////////////////////////////////
@@ -150,9 +172,11 @@ void BossManager::Release()
 	m_running.clear();
 	for (auto& patterns : m_patterns)
 		patterns.clear();
+	m_searchPattern.reset();
 	m_leftHand = nullptr;
 	m_rightHand = nullptr;
 	m_player = nullptr;
+	m_scene = nullptr;
 }
 
 void BossManager::DamageBoss(int damage)

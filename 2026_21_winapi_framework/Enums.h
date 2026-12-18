@@ -32,6 +32,10 @@ enum class BrushType
 	ConfettiCyan,
 	SearchWhite,
 	SearchTimer,
+	GlitchRed,
+	GlitchCyan,
+	GlitchBlack,
+	GlitchWhite,
 	END
 };
 enum class PenType
@@ -60,5 +64,6 @@ enum class HandAnim
 	Grab,
 	Swipe,
 	Hand,
+	Gun,
 	END
 };

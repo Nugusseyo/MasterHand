@@ -15,13 +15,12 @@ void MasterHandTestScene::Init()
 	m_iconIndex = -1;
 	m_crackLevel = 0;
 	m_highlight = false;
-	ResourceManager* res = GET_SINGLE(ResourceManager);
-	m_rightAsset = MasterHandAsset(true, res->GetTexture(L"MasterHand_IdleR"), 3, 0.2f,
-		res->GetTexture(L"MasterHand_FistR"), res->GetTexture(L"MasterHand_GrabR"),
-		res->GetTexture(L"MasterHand_SwipeR"), res->GetTexture(L"MasterHand_Hand"), { 0.105f, 0.262f });
-	m_leftAsset = MasterHandAsset(false, res->GetTexture(L"MasterHand_IdleL"), 3, 0.2f,
-		res->GetTexture(L"MasterHand_FistL"), res->GetTexture(L"MasterHand_GrabL"),
-		res->GetTexture(L"MasterHand_SwipeL"), res->GetTexture(L"MasterHand_Hand"), { 0.066f, 0.242f });
+	m_rightAsset = MasterHandAsset(true, L"MasterHand_IdleR", 3, 0.2f,
+		L"MasterHand_FistR", L"MasterHand_GrabR",
+		L"MasterHand_SwipeR", L"MasterHand_Hand", L"MasterHand_GunR", { 0.105f, 0.262f });
+	m_leftAsset = MasterHandAsset(false, L"MasterHand_IdleL", 3, 0.2f,
+		L"MasterHand_FistL", L"MasterHand_GrabL",
+		L"MasterHand_SwipeL", L"MasterHand_Hand", L"MasterHand_GunL", { 0.066f, 0.242f });
 
 	GET_SINGLE(MasterHandAppearManager)->Init(this, &m_rightAsset);
 	m_leftHand = AddObject<MasterHand>(Layer::Enemy);
@@ -52,7 +51,7 @@ void MasterHandTestScene::OnUpdate()
 		GET_SINGLE(MasterHandController)->HandMoveIcon(L"discord");
 	GET_SINGLE(MasterHandController)->Update();
 
-	static Key animKeys[] = { Key::NUM1, Key::NUM2, Key::NUM3, Key::NUM4, Key::NUM5 };
+	static Key animKeys[] = { Key::NUM1, Key::NUM2, Key::NUM3, Key::NUM4, Key::NUM5, Key::NUM6 };
 	MasterHand* rightHand = GET_SINGLE(MasterHandAppearManager)->GetHand();
 	for (int i = 0; i < (int)HandAnim::END; ++i)
 	{

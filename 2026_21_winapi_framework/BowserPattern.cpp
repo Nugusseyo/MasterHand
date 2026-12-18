@@ -75,7 +75,7 @@ Vec2 BowserPattern::Jump(Vec2 from, Vec2 to, float rate) const
 {
 	rate = std::clamp(rate, 0.f, 1.f);
 	Vec2 pos = from + (to - from) * rate;
-	pos.y -= JUMP_HEIGHT * 4.f * rate * (1.f - rate);
+	pos.y -= JUMP_HEIGHT * std::sin(rate * PI);
 	return pos;
 }
 

@@ -22,17 +22,19 @@ void MasterHand::SetAsset(MasterHandAsset* asset)
 		return;
 	m_asset = asset;
 
-	Texture* idle = m_asset->GetIdleTex();
+	const wstring& idleKey = m_asset->GetIdleKey();
+	Texture* idle = GET_SINGLE(ResourceManager)->GetTexture(idleKey);
 	if (idle)
 	{
 		int count = m_asset->GetIdleCount();
 		Vec2 frame = { (float)idle->GetWidth() / count, (float)idle->GetHeight() };
-		m_animator->AddAnimation(ANIM_NAMES[(int)HandAnim::Idle], idle, { 0, 0 }, frame, { frame.x, 0 }, count, m_asset->GetIdleFrameTime());
+		m_animator->AddAnimation(ANIM_NAMES[(int)HandAnim::Idle], idleKey, { 0, 0 }, frame, { frame.x, 0 }, count, m_asset->GetIdleFrameTime());
 	}
-	AddFrameAnim(HandAnim::Fist, m_asset->GetFistTex());
-	AddFrameAnim(HandAnim::Grab, m_asset->GetGrabTex());
-	AddFrameAnim(HandAnim::Swipe, m_asset->GetSwipeTex());
-	AddFrameAnim(HandAnim::Hand, m_asset->GetHandTex());
+	AddFrameAnim(HandAnim::Fist, m_asset->GetFistKey());
+	AddFrameAnim(HandAnim::Grab, m_asset->GetGrabKey());
+	AddFrameAnim(HandAnim::Swipe, m_asset->GetSwipeKey());
+	AddFrameAnim(HandAnim::Hand, m_asset->GetHandKey());
+	AddFrameAnim(HandAnim::Gun, m_asset->GetGunKey());
 
 	Animation* grab = m_animator->FindAnimation(ANIM_NAMES[(int)HandAnim::Grab]);
 	if (grab)
@@ -43,12 +45,13 @@ void MasterHand::SetAsset(MasterHandAsset* asset)
 		CreateHealthBar();
 }
 
-void MasterHand::AddFrameAnim(HandAnim anim, Texture* tex)
+void MasterHand::AddFrameAnim(HandAnim anim, const wstring& texKey)
 {
+	Texture* tex = GET_SINGLE(ResourceManager)->GetTexture(texKey);
 	if (tex == nullptr)
 		return;
 	Vec2 size = { (float)tex->GetWidth(), (float)tex->GetHeight() };
-	m_animator->AddAnimation(ANIM_NAMES[(int)anim], tex, { 0, 0 }, size, { 0, 0 }, 1, 1.f);
+	m_animator->AddAnimation(ANIM_NAMES[(int)anim], texKey, { 0, 0 }, size, { 0, 0 }, 1, 1.f);
 }
 
 void MasterHand::CreateHealthBar()

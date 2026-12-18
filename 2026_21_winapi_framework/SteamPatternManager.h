@@ -9,7 +9,6 @@ enum class SteamPatternType
 	Bowser,
 	Geometry,
 	Spiral,
-	Search,
 	END
 };
 class SteamPatternManager

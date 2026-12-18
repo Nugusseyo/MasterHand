@@ -121,7 +121,7 @@ void DrawScene::OnUpdate()
 
 	float completeRate = m_stages[m_stageIndex].isTwist ? TWIST_RATE : COMPLETE_RATE;
 
-	if (!m_complete && m_guide->GetProgress() >= completeRate)
+	if (!m_complete && (m_guide->GetProgress() >= completeRate || GET_KEYDOWN(Key::K)))
 	{
 		m_complete = true;
 		if (m_stages[m_stageIndex].isTwist)
@@ -182,4 +182,5 @@ void DrawScene::OnRelease()
 	GET_SINGLE(MasterHandController)->Release();
 	GET_SINGLE(ConfettiManager)->Release();
 	GET_SINGLE(ClapManager)->Release();
+	GET_SINGLE(SoundManager)->Stop("Pencil_Sound");
 }

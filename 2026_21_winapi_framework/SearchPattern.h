@@ -1,12 +1,12 @@
 ﻿#pragma once
-#include "SteamPattern.h"
+#include "BossPattern.h"
 class Texture;
 class BouncyBall;
-class MasterHand;
 class SearchPattern :
-    public SteamPattern
+    public BossPattern
 {
 public:
+    SearchPattern();
     void Render(HDC hdc) override;
 protected:
     void OnStart() override;
@@ -18,10 +18,9 @@ private:
     void UpdateThrow();
     void Throw(bool success);
     void SpawnObstacle();
-    MasterHand* PickIdleHand() const;
-    bool IsIdle(MasterHand* hand) const;
     Vec2 GetIconPos() const;
     bool IsMouseOnDesktopIcon() const;
+    bool IsIconCovered(int index) const;
 private:
     enum class Step { Typing, Choose, Throw };
 private:
@@ -53,4 +52,5 @@ private:
     bool m_success = false;
     float m_spawnTimer = 0.f;
     float m_floorY = 0.f;
+    vector<int> m_candidates;
 };

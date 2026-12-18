@@ -13,7 +13,9 @@ class BossManager
 public:
 	void Init(Scene* scene, Object* player);
 	void Update();
+	void Render(HDC hdc);
 	void Release();
+	void StartSearchPattern();
 	MasterHand* GetLeftHand() const { return m_leftHand; }
 	MasterHand* GetRightHand() const { return m_rightHand; }
 	void DamageBoss(int damage);
@@ -31,6 +33,7 @@ private:
 	void AddPattern(int phase)
 	{
 		auto pattern = std::make_unique<T>();
+		pattern->SetScene(m_scene);
 		pattern->SetPlayer(m_player);
 		m_patterns[phase].push_back(std::move(pattern));
 	}
@@ -44,7 +47,9 @@ private:
 	MasterHand* m_leftHand = nullptr;
 	MasterHand* m_rightHand = nullptr;
 	Object* m_player = nullptr;
+	Scene* m_scene = nullptr;
 
+	std::unique_ptr<BossPattern> m_searchPattern;
 	vector<std::unique_ptr<BossPattern>> m_patterns[PHASE_COUNT]; // 페이즈마다 쓸 패턴들
 	vector<BossPattern*> m_running; // 지금 하고 있는 패턴들
 	int m_phase = 0;

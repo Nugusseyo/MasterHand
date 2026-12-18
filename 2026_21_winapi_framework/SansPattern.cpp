@@ -6,6 +6,7 @@
 #include "ResourceManager.h"
 #include "COMManager.h"
 #include "Bone.h"
+#include "SoundManager.h"
 
 void SansPattern::OnStart()
 {
@@ -24,6 +25,7 @@ void SansPattern::OnStart()
 	m_outTime = BONE_TIME + Bone::LIFE_TIME + END_DELAY;
 	m_showWarn = false;
 	UpdateSansPos();
+	GET_SINGLE(SoundManager)->Play("Sans_Talk");
 }
 
 void SansPattern::OnUpdate()

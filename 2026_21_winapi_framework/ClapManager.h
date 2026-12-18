@@ -25,11 +25,12 @@ private:
 	static constexpr float SPEED_UP = 0.45f;
 	static constexpr float STUTTER_MIN = 0.08f;
 	static constexpr float STUTTER_MAX = 0.35f;
-	static constexpr float FINAL_OPEN_TIME = 2.f;
-	static constexpr float FINAL_CLOSE_TIME = 0.1f;
+	static constexpr float FINAL_OPEN_TIME = 0.8f;
+	static constexpr float FINAL_CLOSE_TIME = 0.2f;
+	static constexpr float FINAL_HOLD_TIME = 0.25f;
 	static constexpr float Y_RATIO = 0.7f;
-	static constexpr float CLOSE_GAP = 0.6f;
-	static constexpr float OPEN_GAP = 1.5f;
+	static constexpr float CLOSE_GAP = 0.2f;
+	static constexpr float OPEN_GAP = 1.8f;
 private:
 	Texture* m_leftTex = nullptr;
 	Texture* m_rightTex = nullptr;

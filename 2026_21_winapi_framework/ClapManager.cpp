@@ -84,6 +84,7 @@ void ClapManager::Update()
 
 void ClapManager::UpdateFinal()
 {
+	float prevTime = m_finalTime;
 	m_finalTime += fDT;
 	float openOffset = OPEN_GAP * m_size.x;
 	if (m_finalTime < FINAL_OPEN_TIME)
@@ -93,12 +94,17 @@ void ClapManager::UpdateFinal()
 		return;
 	}
 	float t = (m_finalTime - FINAL_OPEN_TIME) / FINAL_CLOSE_TIME;
-	if (t >= 1.f)
+	if (t < 1.f)
 	{
-		m_playing = false;
+		m_offset = openOffset + (CLOSE_GAP * m_size.x - openOffset) * t;
 		return;
 	}
-	m_offset = openOffset + (CLOSE_GAP * m_size.x - openOffset) * t;
+	m_offset = CLOSE_GAP * m_size.x;
+	float clapTime = FINAL_OPEN_TIME + FINAL_CLOSE_TIME;
+	if (prevTime < clapTime)
+		GET_SINGLE(SoundManager)->Play("LastClap");
+	if (m_finalTime >= clapTime + FINAL_HOLD_TIME)
+		m_playing = false;
 }
 
 void ClapManager::Render(HDC hdc)

@@ -6,6 +6,7 @@
 #include "Formation.h"
 #include "CollisionManager.h"
 #include "BossManager.h"
+#include "Core.h"
 #include "AlarmManager.h"
 #include "AlarmStorage.h"
 #include "SteamPatternManager.h"
@@ -20,10 +21,12 @@ void GameScene::OnUpdate()
 		GET_SINGLE(SceneManager)->LoadScene(L"Title");
 	if (GET_KEYDOWN(Key::F))
 		GET_SINGLE(SceneManager)->LoadScene(L"MasterHandTest");
+	if (GET_KEYDOWN(Key::G))
+		GET_SINGLE(Core)->GlitchScreen(GLITCH_TIME);
 	if (GET_KEYDOWN(Key::NUM0))
 		GET_SINGLE(SteamPatternManager)->ToggleTest();
 	if (GET_KEYDOWN(Key::NUM3))
-		GET_SINGLE(SteamPatternManager)->Execute(SteamPatternType::Search);
+		GET_SINGLE(BossManager)->StartSearchPattern();
 	if (GET_KEYDOWN(Key::NUM4))
 		GET_SINGLE(SteamPatternManager)->Execute(SteamPatternType::Spiral);
 	if (GET_KEYDOWN(Key::NUM6))
@@ -41,6 +44,7 @@ void GameScene::OnUpdate()
 void GameScene::OnRender(HDC hdc)
 {
 	// 게임씬만의 render
+	GET_SINGLE(BossManager)->Render(hdc);
 	GET_SINGLE(SteamPatternManager)->Render(hdc);
 	RenderCrack(hdc);
 }

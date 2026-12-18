@@ -3,6 +3,7 @@
 #include "Scene.h"
 #include "GeometryCube.h"
 #include "COMManager.h"
+#include "SoundManager.h"
 
 void GeometryPattern::OnStart()
 {
@@ -10,6 +11,7 @@ void GeometryPattern::OnStart()
 	float bowserSize = std::min(WINDOW_WIDTH / 2.f, floorY);
 	m_cube = m_scene->AddObject<GeometryCube>(Layer::EnemyBullet);
 	m_cube->Setup(bowserSize * SIZE_RATIO, floorY);
+	GET_SINGLE(SoundManager)->Play("GD_Intro");
 }
 
 void GeometryPattern::OnUpdate()

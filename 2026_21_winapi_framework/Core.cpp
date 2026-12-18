@@ -13,6 +13,7 @@ void Core::MainUpdate()
 	// 게임 로직
 	GET_SINGLE(SceneManager)->Update();
 	UpdateShake(); //셰이크
+	UpdateGlitch();
 	// 물리: 쌓인 시간만큼 1/60초씩(흔한 물리들이 기본값 60)
 	m_physicsAccum += fDT;                            
 	while (m_physicsAccum >= FIXED_DT)
@@ -109,6 +110,7 @@ void Core::MainRender()
 	::SetViewportOrgEx(m_hBackDC, m_shakeOffset.x, m_shakeOffset.y, nullptr);
 	GET_SINGLE(SceneManager)->Render(m_hBackDC);
 	::SetViewportOrgEx(m_hBackDC, 0, 0, nullptr);
+	RenderGlitch();
 	//::BitBlt(m_hDC, 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT, m_hBackDC, 0, 0, SRCCOPY);
 	::StretchBlt(m_hDC, 0, 0, WINDOW_WIDTH * SCALE, WINDOW_HEIGHT * SCALE,
 				m_hBackDC, 0, 0, WINDOW_WIDTH,WINDOW_HEIGHT, SRCCOPY);
@@ -190,6 +192,82 @@ void Core::UpdateShake()
 		::SetWindowPos(m_hFakeWnd, nullptr,
 			m_fakeOrigin.x + m_shakeOffset.x, m_fakeOrigin.y + m_shakeOffset.y, 0, 0,
 			SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
+void Core::GlitchScreen(float duration)
+{
+	m_glitchTime = duration;
+	m_glitchTimer = 0.f;
+	m_glitchOn = false;
+}
+
+void Core::UpdateGlitch()
+{
+	if (m_glitchTime <= 0.f)
+		return;
+
+	float dt = Time::GetUnscaledDT();
+	m_glitchTime -= dt;
+	m_glitchTimer -= dt;
+	if (m_glitchTimer > 0.f)
+		return;
+
+	m_glitchOn = !m_glitchOn;
+	if (m_glitchOn)
+	{
+		m_glitchTimer = GLITCH_BURST_TIME;
+		MakeGlitchBars();
+	}
+	else
+	{
+		float rate = std::rand() / (float)RAND_MAX;
+		m_glitchTimer = GLITCH_PAUSE_MIN + (GLITCH_PAUSE_MAX - GLITCH_PAUSE_MIN) * rate;
+	}
+}
+
+void Core::MakeGlitchBars()
+{
+	m_glitchBars.clear();
+	int clusterCount = 1 + std::rand() % GLITCH_MAX_CLUSTER;
+	for (int c = 0; c < clusterCount; ++c)
+	{
+		int centerX = std::rand() % WINDOW_WIDTH;
+		int centerY = std::rand() % WINDOW_HEIGHT;
+		int barCount = GLITCH_MIN_BAR + std::rand() % (GLITCH_MAX_BAR - GLITCH_MIN_BAR + 1);
+		for (int i = 0; i < barCount; ++i)
+		{
+			int x = centerX + std::rand() % (GLITCH_SPREAD_X * 2 + 1) - GLITCH_SPREAD_X;
+			int y = centerY + std::rand() % (GLITCH_SPREAD_Y * 2 + 1) - GLITCH_SPREAD_Y;
+			int w = GLITCH_MIN_W + std::rand() % (GLITCH_MAX_W - GLITCH_MIN_W + 1);
+			int h = GLITCH_MIN_H + std::rand() % (GLITCH_MAX_H - GLITCH_MIN_H + 1);
+			BrushType core = GLITCH_CORE_BRUSHES[std::rand() % std::size(GLITCH_CORE_BRUSHES)];
+			m_glitchBars.push_back({ { x, y, x + w, y + h }, core });
+		}
+	}
+}
+
+void Core::RenderGlitch()
+{
+	if (m_glitchTime <= 0.f || !m_glitchOn)
+		return;
+
+	for (const GlitchBar& bar : m_glitchBars)
+	{
+		int x = bar.rect.left;
+		int y = bar.rect.top;
+		int w = bar.rect.right - bar.rect.left;
+		int h = bar.rect.bottom - bar.rect.top;
+		{
+			GDISelector red(m_hBackDC, BrushType::GlitchRed);
+			::PatBlt(m_hBackDC, x - GLITCH_SPLIT, y, w, h, PATCOPY);
+		}
+		{
+			GDISelector cyan(m_hBackDC, BrushType::GlitchCyan);
+			::PatBlt(m_hBackDC, x + GLITCH_SPLIT, y, w, h, PATCOPY);
+		}
+		GDISelector core(m_hBackDC, bar.core);
+		::PatBlt(m_hBackDC, x, y, w, h, PATCOPY);
+	}
 }
 
 void Core::SetBusyCursor(bool busy)

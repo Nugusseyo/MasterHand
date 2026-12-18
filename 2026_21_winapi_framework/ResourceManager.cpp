@@ -37,6 +37,10 @@ void ResourceManager::RegisterBrushes()
 	m_brushes[(int)BrushType::ConfettiCyan] = ::CreateSolidBrush(RGB(0, 220, 220));
 	m_brushes[(int)BrushType::SearchWhite] = ::CreateSolidBrush(RGB(255, 255, 255));
 	m_brushes[(int)BrushType::SearchTimer] = ::CreateSolidBrush(RGB(66, 133, 244));
+	m_brushes[(int)BrushType::GlitchRed] = ::CreateSolidBrush(RGB(255, 0, 0));
+	m_brushes[(int)BrushType::GlitchCyan] = ::CreateSolidBrush(RGB(0, 255, 255));
+	m_brushes[(int)BrushType::GlitchBlack] = ::CreateSolidBrush(RGB(0, 0, 0));
+	m_brushes[(int)BrushType::GlitchWhite] = ::CreateSolidBrush(RGB(255, 255, 255));
 }
 
 void ResourceManager::RegisterPens()
@@ -147,6 +151,8 @@ void ResourceManager::RegisterTextures()
 	LoadTexture(L"MasterHand_SwipeL", L"Texture\\MasterHand\\masterhand_swipe_l.bmp", idleSize, idleSize);
 	LoadTexture(L"MasterHand_SwipeR", L"Texture\\MasterHand\\masterhand_swipe_r.bmp", idleSize, idleSize);
 	LoadTexture(L"MasterHand_Hand", L"Texture\\MasterHand\\masterhand_hand.bmp", idleSize, idleSize);
+	LoadTexture(L"MasterHand_GunL", L"Texture\\MasterHand\\masterhand_gun_l.bmp", idleSize, idleSize);
+	LoadTexture(L"MasterHand_GunR", L"Texture\\MasterHand\\masterhand_gun_r.bmp", idleSize, idleSize);
 	LoadTexture(L"Draw_Hand", L"Texture\\MasterHand\\masterhand_hand.bmp", 440, 440);
 	LoadTexture(L"MasterHand_ClapL", L"Texture\\MasterHand\\masterhand_clap_l.bmp", idleSize / 2, idleSize);
 	LoadTexture(L"MasterHand_ClapR", L"Texture\\MasterHand\\masterhand_clap_r.bmp", idleSize / 2, idleSize);

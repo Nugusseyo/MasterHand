@@ -13,7 +13,7 @@ private:
 	void StartMove(Vec2 target, float duration, float delay = 0.f);
 	void Grab();
 private:
-	static constexpr float REACH_TIME = 2.f;
+	static constexpr float REACH_TIME = 3.5f;
 	static constexpr float CARRY_TIME = 1.8f;
 	static constexpr float GRAB_WAIT = 2.f;
 private:

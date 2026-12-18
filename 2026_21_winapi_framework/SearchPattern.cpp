@@ -4,16 +4,25 @@
 #include "BouncyBall.h"
 #include "DinoObstacle.h"
 #include "MasterHand.h"
-#include "BossManager.h"
 #include "ResourceManager.h"
 #include "COMManager.h"
 #include "Texture.h"
 #include "GDISelector.h"
 
+SearchPattern::SearchPattern()
+{
+	m_barTex = GET_SINGLE(ResourceManager)->GetTexture(L"Google_SearchBar");
+	int count = (int)GET_SINGLE(COMManager)->GetIconData().size();
+	for (int i = 0; i < count; ++i)
+	{
+		if (!IsIconCovered(i))
+			m_candidates.push_back(i);
+	}
+}
+
 void SearchPattern::OnStart()
 {
 	m_floorY = WINDOW_HEIGHT - GET_SINGLE(COMManager)->GetABMHeight();
-	m_barTex = GET_SINGLE(ResourceManager)->GetTexture(L"Google_SearchBar");
 	m_step = Step::Typing;
 	m_stepTime = 0.f;
 	m_typedCount = 0;
@@ -25,8 +34,7 @@ void SearchPattern::OnStart()
 
 void SearchPattern::PickIcon()
 {
-	vector<IconData>& icons = GET_SINGLE(COMManager)->GetIconData();
-	if (icons.empty())
+	if (m_candidates.empty())
 	{
 		int index = std::rand() % COMManager::FALLBACK_ICON_COUNT;
 		m_name = COMManager::FALLBACK_KEYWORDS[index];
@@ -34,8 +42,8 @@ void SearchPattern::PickIcon()
 		m_iconIndex = -1;
 		return;
 	}
-	m_iconIndex = std::rand() % (int)icons.size();
-	m_name = icons[m_iconIndex].name;
+	m_iconIndex = m_candidates[std::rand() % (int)m_candidates.size()];
+	m_name = GET_SINGLE(COMManager)->GetIconData()[m_iconIndex].name;
 	m_iconTex = GET_SINGLE(ResourceManager)->GetTexture(L"Icon_" + std::to_wstring(m_iconIndex));
 }
 
@@ -96,6 +104,27 @@ bool SearchPattern::IsMouseOnDesktopIcon() const
 		&& mouse.y >= top && mouse.y < bottom;
 }
 
+bool SearchPattern::IsIconCovered(int index) const
+{
+	Texture* tex = GET_SINGLE(ResourceManager)->GetTexture(L"Icon_" + std::to_wstring(index));
+	if (tex == nullptr)
+		return true;
+	IconData& icon = GET_SINGLE(COMManager)->GetIconData()[index];
+	RECT iconRect = { icon.point.x, icon.point.y, icon.point.x + tex->GetWidth(), icon.point.y + tex->GetHeight() };
+
+	Vec2 barPos = { WINDOW_WIDTH / 2.f, WINDOW_HEIGHT * BAR_Y_RATIO };
+	Vec2 barHalf = { m_barTex->GetWidth() / 2.f, m_barTex->GetHeight() / 2.f };
+	RECT barRect = { (LONG)(barPos.x - barHalf.x), (LONG)(barPos.y - barHalf.y), (LONG)(barPos.x + barHalf.x), (LONG)(barPos.y + barHalf.y) };
+
+	Vec2 hintPos = GetIconPos();
+	float hintHalfW = std::max(ICON_SIZE, TIMER_W) / 2.f;
+	float hintBottom = hintPos.y + ICON_SIZE / 2.f + TIMER_GAP + TIMER_H;
+	RECT hintRect = { (LONG)(hintPos.x - hintHalfW), (LONG)(hintPos.y - ICON_SIZE / 2.f), (LONG)(hintPos.x + hintHalfW), (LONG)hintBottom };
+
+	RECT overlap;
+	return ::IntersectRect(&overlap, &iconRect, &barRect) || ::IntersectRect(&overlap, &iconRect, &hintRect);
+}
+
 void SearchPattern::Throw(bool success)
 {
 	m_success = success;
@@ -103,8 +132,7 @@ void SearchPattern::Throw(bool success)
 	m_stepTime = 0.f;
 	m_spawnTimer = 0.f;
 
-	MasterHand* hand = PickIdleHand();
-	Vec2 from = hand != nullptr ? hand->GetPos() : Vec2{ WINDOW_WIDTH / 2.f, WINDOW_HEIGHT * BAR_Y_RATIO };
+	Vec2 from = m_hand->GetPos();
 	Vec2 dir = (m_player->GetPos() - from).Normalized();
 	if (dir.LengthSquared() == 0.f)
 		dir = { 0.f, 1.f };
@@ -175,24 +203,4 @@ void SearchPattern::Render(HDC hdc)
 	GDISelector pen(hdc, PenType::Hollow);
 	float timerY = iconPos.y + ICON_SIZE / 2.f + TIMER_GAP;
 	Utils::DrawRect(hdc, { iconPos.x, timerY }, { TIMER_W * remain, TIMER_H });
-}
-
-MasterHand* SearchPattern::PickIdleHand() const
-{
-	MasterHand* left = GET_SINGLE(BossManager)->GetLeftHand();
-	MasterHand* right = GET_SINGLE(BossManager)->GetRightHand();
-	bool leftIdle = IsIdle(left);
-	bool rightIdle = IsIdle(right);
-	if (leftIdle && rightIdle)
-		return std::rand() % 2 == 0 ? left : right;
-	if (leftIdle)
-		return left;
-	if (rightIdle)
-		return right;
-	return left;
-}
-
-bool SearchPattern::IsIdle(MasterHand* hand) const
-{
-	return hand != nullptr && hand->GetAnim() == HandAnim::Idle;
 }

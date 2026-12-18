@@ -30,6 +30,10 @@ void SoundManager::RegisterSound()
     //Load("shoot", L"Sound\\PlayerShoot.mp3", false, 3);
     Load("Yay", L"Sound\\SFX\\Yay.wav", false, 1);
     Load("Clap", L"Sound\\SFX\\Clap.wav", false, 1);
+    Load("Pencil_Sound", L"Sound\\SFX\\Pencil_Sound.wav", true, 1);
+    Load("LastClap", L"Sound\\SFX\\LastClap.wav", false, 1);
+    Load("GD_Intro", L"Sound\\SFX\\GD_Intro.wav", false, 1);
+    Load("Sans_Talk", L"Sound\\SFX\\Sans_Talk.wav", false, 1);
 
 }
 

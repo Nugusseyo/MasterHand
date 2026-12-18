@@ -5,7 +5,6 @@
 #include "BowserPattern.h"
 #include "GeometryPattern.h"
 #include "SpiralPattern.h"
-#include "SearchPattern.h"
 
 void SteamPatternManager::Init(Scene* scene, Object* player)
 {
@@ -20,7 +19,6 @@ void SteamPatternManager::Init(Scene* scene, Object* player)
 	AddPattern<BowserPattern>(SteamPatternType::Bowser);
 	AddPattern<GeometryPattern>(SteamPatternType::Geometry);
 	AddPattern<SpiralPattern>(SteamPatternType::Spiral);
-	AddPattern<SearchPattern>(SteamPatternType::Search);
 }
 
 void SteamPatternManager::Execute(SteamPatternType type)
