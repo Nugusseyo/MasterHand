@@ -83,7 +83,7 @@ float Player::Move()
 
 void Player::Jump(bool onGround)
 {
-	constexpr float JUMP_POWER = 500.f;
+	constexpr float JUMP_POWER = 600.f;
 	if (GET_KEYDOWN(m_keyJump) && onGround)
 		m_rb->AddImpulse({ 0.f, -JUMP_POWER * m_rb->GetMass() });
 }

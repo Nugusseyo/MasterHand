@@ -119,7 +119,7 @@ void MasterHand::Render(HDC hdc)
 	if (m_grabIcon)
 	{
 		Vec2 iconSize = { (float)m_grabIcon->GetWidth(), (float)m_grabIcon->GetHeight() };
-		Utils::DrawTexture(hdc, m_grabIcon, GetPos() + GetGrabOffset(), iconSize);
+		Utils::DrawTextureRotated(hdc, m_grabIcon, GetPos() + GetGrabOffset(), iconSize, m_grabAngle);
 	}
 }
 
@@ -133,7 +133,17 @@ Vec2 MasterHand::GetGrabOffset()
 	if (m_asset == nullptr)
 		return {};
 	Vec2 ratio = m_asset->GetGrabRatio();
-	return { m_grabSize.x * ratio.x, m_grabSize.y * ratio.y };
+	Vec2 offset = { m_grabSize.x * ratio.x, m_grabSize.y * ratio.y };
+	if (m_flip)
+		offset.x = -offset.x; // 손이 반전되면 잡는 위치도 반대쪽
+	return offset;
+}
+
+// 손 이미지를 좌우로 뒤집는다 (아이콘 잡는 위치는 GetGrabOffset에서 같이 뒤집힌다)
+void MasterHand::SetFlip(bool flip)
+{
+	m_flip = flip;
+	m_animator->SetFlipX(flip);
 }
 
 void MasterHand::SetAnim(HandAnim anim)

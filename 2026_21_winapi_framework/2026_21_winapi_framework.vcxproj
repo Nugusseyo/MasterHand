@@ -191,6 +191,7 @@
     <ClInclude Include="Scene.h" />
     <ClInclude Include="SceneManager.h" />
     <ClInclude Include="SlamPattern.h" />
+    <ClInclude Include="SteamIconPattern.h" />
     <ClInclude Include="SteamPattern.h" />
     <ClInclude Include="SteamPatternManager.h" />
     <ClInclude Include="SansPattern.h" />
@@ -210,6 +211,9 @@
     <ClInclude Include="SoundManager.h" />
     <ClInclude Include="Splash.h" />
     <ClInclude Include="SweepPattern.h" />
+    <ClInclude Include="TrashIconPattern.h" />
+    <ClInclude Include="ChromeIconPattern.h" />
+    <ClInclude Include="TrashPaper.h" />
     <ClInclude Include="UI.h" />
     <ClInclude Include="HealthBar.h" />
     <ClInclude Include="targetver.h" />
@@ -262,6 +266,7 @@
     <ClCompile Include="Scene.cpp" />
     <ClCompile Include="SceneManager.cpp" />
     <ClCompile Include="SlamPattern.cpp" />
+    <ClCompile Include="SteamIconPattern.cpp" />
     <ClCompile Include="SteamPatternManager.cpp" />
     <ClCompile Include="SansPattern.cpp" />
     <ClCompile Include="AmongUsPattern.cpp" />
@@ -281,6 +286,9 @@
     <ClCompile Include="Splash.cpp" />
     <ClCompile Include="HealthBar.cpp" />
     <ClCompile Include="SweepPattern.cpp" />
+    <ClCompile Include="TrashIconPattern.cpp" />
+    <ClCompile Include="ChromeIconPattern.cpp" />
+    <ClCompile Include="TrashPaper.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="Time.cpp" />
     <ClCompile Include="TitleScene.cpp" />

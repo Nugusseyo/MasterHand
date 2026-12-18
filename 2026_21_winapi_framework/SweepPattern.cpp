@@ -29,7 +29,6 @@ void SweepPattern::OnUpdate()
 		Return();
 		break;
 	case Step::Return:
-		m_hand->SetAnim(HandAnim::Idle);
 		Finish();
 		break;
 	}
@@ -77,6 +76,7 @@ void SweepPattern::Sweep()
 void SweepPattern::Return()
 {
 	constexpr float RETURN_TIME = 0.8f;
+	m_hand->SetAnim(HandAnim::Idle); // 다 쓸었으니 원래 모습으로 돌아간다
 	m_hand->MoveHome(RETURN_TIME);
 	m_step = Step::Return;
 }

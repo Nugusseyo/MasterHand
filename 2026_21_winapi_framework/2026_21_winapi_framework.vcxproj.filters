@@ -283,6 +283,21 @@
     <ClInclude Include="DinoObstacle.h">
       <Filter>Game\Module</Filter>
     </ClInclude>
+    <ClInclude Include="SweepPattern.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
+    <ClInclude Include="TrashIconPattern.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
+    <ClInclude Include="ChromeIconPattern.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
+    <ClInclude Include="TrashPaper.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
+    <ClInclude Include="SteamIconPattern.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="2026_21_winapi_framework.rc">
@@ -480,6 +495,21 @@
     </ClCompile>
     <ClCompile Include="DinoObstacle.cpp">
       <Filter>Game\Module</Filter>
+    </ClCompile>
+    <ClCompile Include="SweepPattern.cpp">
+      <Filter>PMS</Filter>
+    </ClCompile>
+    <ClCompile Include="TrashIconPattern.cpp">
+      <Filter>PMS</Filter>
+    </ClCompile>
+    <ClCompile Include="ChromeIconPattern.cpp">
+      <Filter>PMS</Filter>
+    </ClCompile>
+    <ClCompile Include="TrashPaper.cpp">
+      <Filter>PMS</Filter>
+    </ClCompile>
+    <ClCompile Include="SteamIconPattern.cpp">
+      <Filter>PMS</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

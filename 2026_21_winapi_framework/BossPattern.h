@@ -20,6 +20,9 @@ public:
 	virtual void Render(HDC hdc) {}
 	bool IsRunning() const { return m_running; }
 	MasterHand* GetHand() const { return m_hand; }
+
+	void SetWeight(int weight) { m_weight = std::max(weight, 1); }
+	int GetWeight() const { return m_weight; }
 protected:
 	virtual void OnStart() = 0;
 	virtual void OnUpdate() = 0;
@@ -30,4 +33,6 @@ protected:
 	Scene* m_scene = nullptr;
 private:
 	bool m_running = false;
+
+	int m_weight = 1;
 };
