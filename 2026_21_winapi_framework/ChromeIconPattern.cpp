@@ -8,7 +8,7 @@ void ChromeIconPattern::OnStart()
 {
 	MasterHandController* controller = GET_SINGLE(MasterHandController);
 	controller->Init(m_hand);
-	controller->HandMoveIcon(L"chrome");
+	controller->HandMoveIcon(L"Google Chrome");
 	m_step = Step::Grab;
 }
 
