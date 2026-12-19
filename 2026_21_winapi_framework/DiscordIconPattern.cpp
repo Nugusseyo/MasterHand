@@ -28,7 +28,7 @@ void DiscordIconPattern::OnStart()
 void DiscordIconPattern::OnUpdate()
 {
 	constexpr float COVER_TIME = 0.6f; // 가리고 나서 섞기 전까지 잠깐 쉬는 시간
-	constexpr int SHOT_COUNT = 7;      // 틀렸을 때 쏘는 횟수
+	constexpr int SHOT_COUNT = 4;      // 틀렸을 때 쏘는 횟수
 
 	switch (m_step)
 	{

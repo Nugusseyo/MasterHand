@@ -180,7 +180,7 @@ void MasterHand::HitPlayer(Collider* other)
 // 때린 쪽(플레이어 주먹)이 부른다
 bool MasterHand::TakeDamage(int damage)
 {
-	if (!m_hittable)
+	if (!m_hittable || GET_SINGLE(BossManager)->IsInvincible())
 		return false; // 딜 타이밍이 아니면 안 닳는다 (닳는 척 연출은 나중에)
 	GET_SINGLE(BossManager)->DamageBoss(damage);
 	return true;

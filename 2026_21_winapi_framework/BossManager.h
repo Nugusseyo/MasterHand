@@ -21,6 +21,7 @@ public:
 	MasterHand* GetLeftHand() const { return m_leftHand; }
 	MasterHand* GetRightHand() const { return m_rightHand; }
 	void DamageBoss(int damage);
+	bool IsInvincible() const { return m_invincibleTimer > 0.f; }
 private:
 	MasterHand* CreateHand(Scene* scene, MasterHandAsset* asset, Vec2 home);
 	void RegisterPatterns();
@@ -72,4 +73,5 @@ private:
 	vector<BossPattern*> m_running; // 지금 하고 있는 패턴들
 	int m_phase = 0;
 	float m_delayTimer = 0.f;
+	float m_invincibleTimer = 0.f; // 페이즈가 오른 뒤 무적 남은 시간
 };

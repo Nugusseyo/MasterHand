@@ -34,6 +34,7 @@ void BossManager::Init(Scene* scene, Object* player)
 	m_rightHand->ShowHealthBar(); // 체력바는 오른손이 갖고 있다
 
 	m_phase = 0;
+	m_invincibleTimer = 0.f;
 	m_delayTimer = PATTERN_DELAY;
 
 	Vec2 clapCenter = GET_SINGLE(ClapManager)->GetCenter();
@@ -89,11 +90,19 @@ void BossManager::Render(HDC hdc)
 		pattern->Render(hdc);
 }
 
-// 체력이 줄어든 만큼 페이즈가 올라간다
+// 체력이 줄어든 만큼 페이즈가 올라간다. 페이즈가 오르면 잠깐 무적이 된다 (4분의 1씩 깎일 때마다)
 void BossManager::UpdatePhase()
 {
+	constexpr float INVINCIBLE_TIME = 5.f;
+
+	if (m_invincibleTimer > 0.f)
+		m_invincibleTimer -= fDT;
+
 	float lost = 1.f - (float)m_rightHand->GetHp() / m_rightHand->GetMaxHp();
-	m_phase = std::min((int)(lost * PHASE_COUNT), PHASE_COUNT - 1);
+	int phase = std::min((int)(lost * PHASE_COUNT), PHASE_COUNT - 1);
+	if (phase > m_phase)
+		m_invincibleTimer = INVINCIBLE_TIME;
+	m_phase = phase;
 }
 
 void BossManager::Update()
@@ -201,7 +210,7 @@ void BossManager::Release()
 // 어느 손이 맞든 보스 체력은 하나 (체력바를 가진 오른손에 있다)
 void BossManager::DamageBoss(int damage)
 {
-	if (m_rightHand == nullptr)
+	if (m_rightHand == nullptr || IsInvincible())
 		return;
 	m_rightHand->SetHp(m_rightHand->GetHp() - damage);
 }
