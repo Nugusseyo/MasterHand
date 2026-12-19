@@ -16,6 +16,7 @@ constexpr float SHUFFLE_PAUSE = 0.06f;  // 대형을 바꾼 뒤 딱 멈춰 있�
 constexpr float LOCK_TIME = 0.3f;       // 조준이 고정된 뒤 쏘기까지 (이때 피한다)
 constexpr float SHOT_INTERVAL = 2.f;    // 한 발 쏘고 다음 발을 쏘기까지
 constexpr float AFTER_SHOT_TIME = 0.5f; // 쏜 뒤 쉬는 시간 (나머지는 조준하는 시간)
+constexpr float CHOOSE_TIME = 3.f;      // 카드를 고르는 제한 시간 (구글 검색 패턴과 같다)
 
 void DiscordIconPattern::OnStart()
 {
@@ -125,7 +126,7 @@ void DiscordIconPattern::SpawnCards()
 	{
 		m_slots[i] = first + Vec2{ cell.x * (i % COLUMN_COUNT), cell.y * (i / COLUMN_COUNT) };
 		bool correct = i == correctIndex;
-		m_cards[i] = m_scene->AddObject<DiscordCard>(Layer::Effect);
+		m_cards[i] = m_scene->AddObject<DiscordCard>(Layer::BackEffect);
 		m_cards[i]->Setup(correct ? correctTex : wrongTex, correct, m_slots[i]);
 		if (correct)
 			m_cards[i]->SetMark(DiscordCard::Mark::Answer);
@@ -144,8 +145,8 @@ void DiscordIconPattern::CoverCards()
 // 8장이 한꺼번에 같은 박자로 대형을 바꾼다
 void DiscordIconPattern::StartShuffle()
 {
-	constexpr float SLOW_MOVE_TIME = 0.24f; // 첫 대형 이동 시간
-	constexpr float FAST_MOVE_TIME = 0.12f; // 마지막 대형 이동 시간
+	constexpr float SLOW_MOVE_TIME = 0.32f; // 첫 대형 이동 시간
+	constexpr float FAST_MOVE_TIME = 0.17f; // 마지막 대형 이동 시간
 
 	// 이번 대형에서 i번 자리 카드가 갈 자리를 계산한다 (바로 전 대형은 빼고 고른다)
 	Formation formation = (Formation)PickExceptLast((int)Formation::END, m_lastFormation);
@@ -235,10 +236,11 @@ void DiscordIconPattern::Shuffle()
 		return;
 	}
 	m_hand->SetPos(m_anchor);
+	m_timer = CHOOSE_TIME;
 	m_step = Step::Choose;
 }
 
-// 제한 시간 없이 마우스로 한 장을 클릭할 때까지 기다린다. 마우스를 올린 카드는 파란 테두리로 살짝 커진다
+// 제한 시간(CHOOSE_TIME) 안에 마우스로 한 장을 클릭한다. 마우스를 올린 카드는 파란 테두리로 살짝 커진다
 void DiscordIconPattern::Choose()
 {
 	constexpr float PICK_TIME = 0.7f; // 고른 카드만 먼저 보여주는 시간
@@ -256,6 +258,11 @@ void DiscordIconPattern::Choose()
 	for (DiscordCard* card : m_cards)
 		card->SetMark(card == hovered ? DiscordCard::Mark::Hover : DiscordCard::Mark::None);
 
+	if (Tick())
+	{
+		TimeOver();
+		return;
+	}
 	if (hovered == nullptr || !GET_KEYDOWN(Key::LBUTTON))
 		return;
 
@@ -269,6 +276,15 @@ void DiscordIconPattern::Choose()
 }
 
 // 나머지도 모두 공개한다. 틀렸으면 진짜 정답이 어디 있었는지 초록으로 알려준다
+// 시간 안에 못 고르면 고른 카드 없이 바로 다 뒤집는다 (정답이 아니니 틀린 것과 똑같이 총을 쏜다)
+void DiscordIconPattern::TimeOver()
+{
+	m_picked = nullptr;
+	for (DiscordCard* card : m_cards)
+		card->SetMark(DiscordCard::Mark::None);
+	RevealAll();
+}
+
 void DiscordIconPattern::RevealAll()
 {
 	constexpr float REVEAL_TIME = 1.3f;
@@ -285,7 +301,7 @@ void DiscordIconPattern::RevealAll()
 
 void DiscordIconPattern::EndReveal()
 {
-	bool correct = m_picked->IsCorrect();
+	bool correct = m_picked != nullptr && m_picked->IsCorrect();
 	ClearCards();
 	if (correct)
 	{
@@ -387,6 +403,11 @@ void DiscordIconPattern::Render(HDC hdc)
 	constexpr float BLINK_SPEED = 20.f;
 	constexpr BYTE AIM_ALPHA = 140;
 
+	if (m_step == Step::Choose)
+	{
+		RenderChooseTimer(hdc);
+		return;
+	}
 	if (m_step != Step::Aim)
 		return;
 
@@ -450,4 +471,21 @@ int DiscordIconPattern::PickExceptLast(int count, int& last)
 	}
 	last = index;
 	return index;
+}
+
+// 고르는 동안 카드 아래에 남은 시간 막대 (구글 검색 패턴처럼 양쪽에서 줄어든다)
+void DiscordIconPattern::RenderChooseTimer(HDC hdc)
+{
+	constexpr float BAR_GAP = 20.f;  // 카드 아래 여백
+	constexpr float BAR_H = 6.f;
+	constexpr COLORREF BAR_COLOR = RGB(88, 101, 242); // 디스코드 색
+	constexpr BYTE BAR_ALPHA = 255;
+
+	if (m_cards[0] == nullptr)
+		return;
+	Vec2 cardSize = m_cards[0]->GetSize();
+	float width = m_slots[COLUMN_COUNT - 1].x - m_slots[0].x + cardSize.x; // 카드 묶음 너비
+	float y = m_slots[CARD_COUNT - 1].y + cardSize.y / 2.f + BAR_GAP;
+	float remain = std::clamp(m_timer / CHOOSE_TIME, 0.f, 1.f);
+	Utils::DrawAlpha(hdc, { WINDOW_WIDTH * 0.5f, y }, { width * remain, BAR_H }, BAR_COLOR, BAR_ALPHA);
 }

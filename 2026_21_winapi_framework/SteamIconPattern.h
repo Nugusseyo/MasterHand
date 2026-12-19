@@ -14,12 +14,10 @@ private:
     void StartPlay();
     void Play();
     void PlayNext();
-    void ResetRemaining();
 private:
     enum class Step { Grab, Play };
 private:
     Step m_step = Step::Grab;
     float m_spawnTimer = 0.f; // 다음 스팀 패턴까지 남은 시간
-    float m_interval = 0.f;   // 스팀 패턴 사이 간격 (점점 줄어든다)
-    vector<SteamPatternType> m_remaining; // 이번 바퀴에 아직 안 나온 스팀 패턴 종류 (다 나오면 다시 채운다)
+    float m_interval = 0.f;   // 스팀 패턴 사이 간격 (점점 줄어서 나중엔 여러 개가 겹쳐 나온다)
 };

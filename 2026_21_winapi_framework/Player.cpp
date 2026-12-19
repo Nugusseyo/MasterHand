@@ -56,7 +56,7 @@ void Player::Update()
 
 float Player::Move()
 {
-	constexpr float MOVE_SPEED = 300.f;
+	constexpr float MOVE_SPEED = 350.f;
 	float dirX = 0.f;
 	if (GET_KEY(m_keyLeft)) dirX -= 1.f;
 	if (GET_KEY(m_keyRight)) dirX += 1.f;
@@ -103,7 +103,7 @@ void Player::StartDash(float dirX)
 
 void Player::UpdateDash()
 {
-	constexpr float DASH_SPEED = 900.f;
+	constexpr float DASH_SPEED = 1150.f;
 	Vec2 pos = GetPos();
 	pos.x += m_dashDir * DASH_SPEED * fDT;
 
@@ -149,8 +149,8 @@ bool Player::StandOnScreenBottom()
 
 void Player::Punch()
 {
-	constexpr float PUNCH_COOLDOWN = 0.15f; // 펀치 사이 최소 간격
-	constexpr float COMBO_WINDOW = 0.4f; // 이 안에 누르면 다음 펀치
+	constexpr float PUNCH_COOLDOWN = 0.1f; // 펀치 사이 최소 간격
+	constexpr float COMBO_WINDOW = 0.25f; // 이 안에 누르면 다음 펀치
 	constexpr float FINISH_COOLDOWN = 0.5f;
 	constexpr size_t COMBO_COUNT = 2;  // 몇 번까지 이어서 치나
 	constexpr float BASE_RANGE = 50.f; // 첫 펀치가 뻗는 거리
@@ -202,7 +202,7 @@ void Player::Punch()
 // 맞은 뒤 잠깐 무적, 한동안 안 맞으면 조금씩 회복
 void Player::UpdateHealth()
 {
-	constexpr float REGEN_INTERVAL = 1.5f; // 회복이 시작된 뒤 1칸씩 차는 간격 (미정)
+	constexpr float REGEN_INTERVAL = 1.f; // 회복이 시작된 뒤 1칸씩 차는 간격 (미정)
 
 	if (m_invincibleTimer > 0.f)
 		m_invincibleTimer -= fDT;
@@ -219,7 +219,7 @@ void Player::UpdateHealth()
 
 void Player::TakeDamage(int damage)
 {
-	constexpr float INVINCIBLE_TIME = 1.f;
+	constexpr float INVINCIBLE_TIME = .5f;
 	constexpr float REGEN_DELAY = 8.f; // 맞은 뒤 회복이 시작될 때까지
 
 	if (m_invincibleTimer > 0.f || m_hp <= 0)

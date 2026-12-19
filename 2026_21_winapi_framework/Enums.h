@@ -3,6 +3,7 @@ enum class Layer
 {
 	BackGround,
 	Default,
+	BackEffect, // 박민성 추가: 적(쿠파 등)보다 앞, 플레이어·투사체·보스 손보다 뒤에 그리는 연출 (디코 카드)
 	Player,
 	PlayerBullet,
 	PlayerAttack,

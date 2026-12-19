@@ -19,7 +19,7 @@ void GameScene::OnUpdate()
 	if (GET_KEYDOWN(Key::ESC))
 		GET_SINGLE(SceneManager)->LoadScene(L"Title");
 
-	constexpr int DEBUG_BOSS_DAMAGE = 100;
+	constexpr int DEBUG_BOSS_DAMAGE = 750;
 	if (GET_KEYDOWN(Key::K))
 		GET_SINGLE(BossManager)->DamageBoss(DEBUG_BOSS_DAMAGE);
 
