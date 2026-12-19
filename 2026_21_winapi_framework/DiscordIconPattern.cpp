@@ -145,8 +145,8 @@ void DiscordIconPattern::CoverCards()
 // 8장이 한꺼번에 같은 박자로 대형을 바꾼다
 void DiscordIconPattern::StartShuffle()
 {
-	constexpr float SLOW_MOVE_TIME = 0.32f; // 첫 대형 이동 시간
-	constexpr float FAST_MOVE_TIME = 0.17f; // 마지막 대형 이동 시간
+	constexpr float SLOW_MOVE_TIME = 0.3f; // 첫 대형 이동 시간
+	constexpr float FAST_MOVE_TIME = 0.2f; // 마지막 대형 이동 시간
 
 	// 이번 대형에서 i번 자리 카드가 갈 자리를 계산한다 (바로 전 대형은 빼고 고른다)
 	Formation formation = (Formation)PickExceptLast((int)Formation::END, m_lastFormation);
@@ -358,7 +358,7 @@ void DiscordIconPattern::FacePlayer()
 // 탕! 총알을 쏘고 반동으로 손이 살짝 뒤로 튀었다가 제자리로 돌아온다
 void DiscordIconPattern::Fire()
 {
-	constexpr float BULLET_SPEED = 5000.f;
+	constexpr float BULLET_SPEED = 3000.f;
 	constexpr float RECOIL = 25.f;
 	constexpr float RECOIL_TIME = 0.12f;
 	constexpr float SHAKE_TIME = 0.12f;

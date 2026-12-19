@@ -202,7 +202,7 @@ void Player::Punch()
 // 맞은 뒤 잠깐 무적, 한동안 안 맞으면 조금씩 회복
 void Player::UpdateHealth()
 {
-	constexpr float REGEN_INTERVAL = 1.f; // 회복이 시작된 뒤 1칸씩 차는 간격 (미정)
+	constexpr float REGEN_INTERVAL = 2.f; // 회복이 시작된 뒤 1칸씩 차는 간격 (미정)
 
 	if (m_invincibleTimer > 0.f)
 		m_invincibleTimer -= fDT;
@@ -219,7 +219,7 @@ void Player::UpdateHealth()
 
 void Player::TakeDamage(int damage)
 {
-	constexpr float INVINCIBLE_TIME = .5f;
+	constexpr float INVINCIBLE_TIME = .8f;
 	constexpr float REGEN_DELAY = 8.f; // 맞은 뒤 회복이 시작될 때까지
 
 	if (m_invincibleTimer > 0.f || m_hp <= 0)
