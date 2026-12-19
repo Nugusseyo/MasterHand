@@ -124,7 +124,7 @@ void ResourceManager::RegisterIconTextures()
 
 void ResourceManager::Release()
 {
-	for (int i = 1; i < (int)PenType::END; ++i)
+	for (int i = 0; i < (int)PenType::END; ++i)
 	{
 		::DeleteObject(m_pens[i]);
 	}
