@@ -118,6 +118,9 @@
     <ClInclude Include="DeadScene.h">
       <Filter>Engine\04. Scene</Filter>
     </ClInclude>
+    <ClInclude Include="EndingScene.h">
+      <Filter>Engine\04. Scene</Filter>
+    </ClInclude>
     <ClInclude Include="Player.h">
       <Filter>Engine\03. Object</Filter>
     </ClInclude>
@@ -356,6 +359,9 @@
       <Filter>Engine\04. Scene</Filter>
     </ClCompile>
     <ClCompile Include="DeadScene.cpp">
+      <Filter>Engine\04. Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="EndingScene.cpp">
       <Filter>Engine\04. Scene</Filter>
     </ClCompile>
     <ClCompile Include="Player.cpp">

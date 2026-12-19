@@ -14,14 +14,9 @@
 // 템플릿 메서드
 void GameScene::OnUpdate()
 {
-	Time::SetScale(GET_KEY(Key::V) ? 0.5f : 1.f);
 	// 게임씬만의 update
 	if (GET_KEYDOWN(Key::ESC))
 		GET_SINGLE(SceneManager)->LoadScene(L"Title");
-
-	constexpr int DEBUG_BOSS_DAMAGE = 750;
-	if (GET_KEYDOWN(Key::K))
-		GET_SINGLE(BossManager)->DamageBoss(DEBUG_BOSS_DAMAGE);
 
 	GET_SINGLE(BossManager)->Update();
 	GET_SINGLE(SteamPatternManager)->Update();

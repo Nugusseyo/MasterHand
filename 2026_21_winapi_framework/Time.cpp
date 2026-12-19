@@ -35,7 +35,9 @@ void Time::Update()
 		m_fpsTimer = 0.f;
 		m_frameCount = 0;
 		// 띄워서 확인하기
+#ifdef _DEBUG
 		UpdateTitle();
+#endif
 	}
 	if (m_hitStopRemain > 0.f)
 		m_hitStopRemain -= m_unscaledDT;

@@ -31,5 +31,6 @@ public:
 private:
 	vector<IconData> m_iconData;
 	RECT m_abmRect = {};
+	bool m_comInit = false;
 };
 

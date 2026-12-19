@@ -6,6 +6,7 @@
 #include "CollisionManager.h"
 #include "MasterHandTestScene.h"
 #include "DeadScene.h"
+#include "EndingScene.h"
 #include "SoundManager.h"
 
 void SceneManager::Init()
@@ -15,6 +16,7 @@ void SceneManager::Init()
 	RegisterScene<DrawScene>(L"Draw");
 	RegisterScene<MasterHandTestScene>(L"MasterHandTest");
 	RegisterScene<DeadScene>(L"Dead");
+	RegisterScene<EndingScene>(L"Ending");
 
 	LoadScene(L"Title");
 }

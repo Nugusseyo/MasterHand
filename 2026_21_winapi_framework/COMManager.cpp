@@ -10,13 +10,16 @@ void COMManager::Init()
 		m_abmRect = abd.rc;
 
 	HRESULT res = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
-	//res는 S_OK or S_FALSE를 뱉는다. RPC_E_CHANGED_MODE라고 뭐가 또 있는데 얘는 뭔지 잘 모르겠다.
-	//아마도 스레드 충돌 이슈라고 봄. 
-	//다시 확인해봤는데, 이미 다른 형태로 선언된 스레드를 다시 초기화하려고 하면 발생한다.
+	m_comInit = SUCCEEDED(res);
+
 	IShellWindows* shellWindows = nullptr;
-	CoCreateInstance(CLSID_ShellWindows,
-		nullptr, CLSCTX_ALL,
-		IID_PPV_ARGS(&shellWindows));
+	IDispatch* dispatch = nullptr;
+	IServiceProvider* service = nullptr;
+	IShellBrowser* shellBrowser = nullptr;
+	IShellView* shellView = nullptr;
+	IFolderView* folderView = nullptr;
+	IShellFolder* shellFolder = nullptr;
+	IEnumIDList* item = nullptr;
 
 	VARIANT location;
 	VariantInit(&location);
@@ -27,64 +30,65 @@ void COMManager::Init()
 	VariantInit(&nullVar);
 
 	long hWnd = 0;
-	IDispatch* dispatch = nullptr; 
-	HRESULT find = shellWindows->FindWindowSW(
-		&location, &nullVar, SWC_DESKTOP, &hWnd, SWFO_NEEDDISPATCH, &dispatch);
+	bool ready = SUCCEEDED(CoCreateInstance(CLSID_ShellWindows, nullptr, CLSCTX_ALL, IID_PPV_ARGS(&shellWindows)))
+		&& shellWindows->FindWindowSW(&location, &nullVar, SWC_DESKTOP, &hWnd, SWFO_NEEDDISPATCH, &dispatch) == S_OK
+		&& dispatch != nullptr
+		&& SUCCEEDED(dispatch->QueryInterface(IID_PPV_ARGS(&service)))
+		&& SUCCEEDED(service->QueryService(SID_STopLevelBrowser, IID_PPV_ARGS(&shellBrowser)))
+		&& SUCCEEDED(shellBrowser->QueryActiveShellView(&shellView))
+		&& SUCCEEDED(shellView->QueryInterface(IID_PPV_ARGS(&folderView)))
+		&& SUCCEEDED(folderView->GetFolder(IID_PPV_ARGS(&shellFolder)))
+		&& SUCCEEDED(folderView->Items(SVGIO_ALLVIEW, IID_PPV_ARGS(&item)))
+		&& item != nullptr;
 
-	IServiceProvider* service = nullptr; 
-	dispatch->QueryInterface(IID_PPV_ARGS(&service));
-
-	IShellBrowser* shellBrowser = nullptr;
-	service->QueryService(SID_STopLevelBrowser, IID_PPV_ARGS(&shellBrowser));
-
-	IShellView* shellView = nullptr;
-	shellBrowser->QueryActiveShellView(&shellView);
-
-	IFolderView* folderView = nullptr;
-	shellView->QueryInterface(IID_PPV_ARGS(&folderView));
-
-	IShellFolder* shellFolder = nullptr;
-	folderView->GetFolder(IID_PPV_ARGS(&shellFolder));
-
-	IEnumIDList* item;
-	folderView->Items(SVGIO_ALLVIEW, IID_PPV_ARGS(&item));
-	PITEMID_CHILD pidl = nullptr;
-
-	int iconSize = MulDiv(48, GetDpiForSystem(), DESKTOP_DPI);
-	
-	while (item->Next(1, &pidl, nullptr) == S_OK)
+	if (ready)
 	{
-		STRRET str;
-		wchar_t* name = nullptr;
-		if (shellFolder->GetDisplayNameOf(pidl, SHGDN_NORMAL, &str) == S_OK)
-			StrRetToStrW(&str, pidl, &name);
-
-		POINT pt = {};
-		folderView->GetItemPosition(pidl, &pt);
-
-		HBITMAP bitmap = nullptr;
-		IShellItemImageFactory* factory = nullptr;
-		if (SHCreateItemFromIDList(pidl, IID_PPV_ARGS(&factory)) == S_OK)
+		int iconSize = MulDiv(48, GetDpiForSystem(), DESKTOP_DPI);
+		PITEMID_CHILD pidl = nullptr;
+		while (item->Next(1, &pidl, nullptr) == S_OK)
 		{
-			factory->GetImage({ iconSize, iconSize }, SIIGBF_ICONONLY, &bitmap);
-			factory->Release();
+			STRRET str;
+			wchar_t* name = nullptr;
+			if (shellFolder->GetDisplayNameOf(pidl, SHGDN_NORMAL, &str) == S_OK)
+				StrRetToStrW(&str, pidl, &name);
+
+			POINT pt = {};
+			folderView->GetItemPosition(pidl, &pt);
+
+			HBITMAP bitmap = nullptr;
+			IShellItemImageFactory* factory = nullptr;
+			if (SHCreateItemFromIDList(pidl, IID_PPV_ARGS(&factory)) == S_OK)
+			{
+				if (FAILED(factory->GetImage({ iconSize, iconSize }, SIIGBF_ICONONLY, &bitmap)))
+					bitmap = nullptr;
+				factory->Release();
+			}
+
+			if (bitmap)
+				m_iconData.push_back({ name ? name : L"", pt, bitmap });
+
+			CoTaskMemFree(name);
+			CoTaskMemFree(pidl);
+			pidl = nullptr;
 		}
-
-		m_iconData.push_back({ name ? name : L"", pt, bitmap });
-
-		CoTaskMemFree(name);
-		CoTaskMemFree(pidl);
-		pidl = nullptr;
 	}
 
-	item->Release();
-	shellFolder->Release();
-	folderView->Release();
-	shellView->Release();
-	shellBrowser->Release();
-	service->Release();
-	dispatch->Release();
-	shellWindows->Release();
+	if (item)
+		item->Release();
+	if (shellFolder)
+		shellFolder->Release();
+	if (folderView)
+		folderView->Release();
+	if (shellView)
+		shellView->Release();
+	if (shellBrowser)
+		shellBrowser->Release();
+	if (service)
+		service->Release();
+	if (dispatch)
+		dispatch->Release();
+	if (shellWindows)
+		shellWindows->Release();
 
 	VariantClear(&location);
 	VariantClear(&nullVar);
@@ -112,7 +116,9 @@ void COMManager::Release()
 	}
 	m_iconData.clear();
 
-	CoUninitialize();
+	if (m_comInit)
+		CoUninitialize();
+	m_comInit = false;
 }
 
 int COMManager::FindIcon(const wstring& name) const

@@ -10,6 +10,8 @@
 #include "TrashIconPattern.h"
 #include "ChromeIconPattern.h"
 #include "DiscordIconPattern.h"
+#include "AlarmManager.h"
+#include "AlarmStorage.h"
 
 
 void BossManager::Init(Scene* scene, Object* player)
@@ -96,7 +98,8 @@ void BossManager::Update()
 
 	if (m_rightHand->GetHp() <= 0)
 	{
-		GET_SINGLE(SceneManager)->LoadScene(L"Title"); // 임시: 클리어 연출이 생기면 바꾼다
+		GET_SINGLE(AlarmManager)->ToastAlarm(AccountRecovered.title, AccountRecovered.message);
+		GET_SINGLE(SceneManager)->LoadScene(L"Ending");
 		return;
 	}
 

@@ -121,7 +121,7 @@ void DrawScene::OnUpdate()
 
 	float completeRate = m_stages[m_stageIndex].isTwist ? TWIST_RATE : COMPLETE_RATE;
 
-	if (!m_complete && (m_guide->GetProgress() >= completeRate || GET_KEYDOWN(Key::K)))
+	if (!m_complete && m_guide->GetProgress() >= completeRate)
 	{
 		m_complete = true;
 		if (m_stages[m_stageIndex].isTwist)
