@@ -2,6 +2,7 @@
 #include "SweepPattern.h"
 #include "MasterHand.h"
 #include "COMManager.h"
+#include "CircleCollider.h"
 
 void SweepPattern::OnStart()
 {
@@ -67,10 +68,12 @@ void SweepPattern::Wait()
 void SweepPattern::Sweep()
 {
 	constexpr float SWEEP_TIME = 4.f;
+	constexpr float HIT_LOWER = 40.f; // 맞는 범위를 내리는 만큼 (손 윗부분은 스쳐도 안 맞게)
 
 	float half = m_hand->GetSize().x / 2.f;
 	float endX = (m_dir > 0.f) ? WINDOW_WIDTH + half : -half;
 	m_hand->MoveTo({ endX, GetSweepY() }, SWEEP_TIME);
+	SetHitLower(HIT_LOWER);
 	m_step = Step::Sweep;
 }
 
@@ -79,7 +82,16 @@ void SweepPattern::Return()
 	constexpr float RETURN_TIME = 0.8f;
 	m_hand->SetAnim(HandAnim::Idle); // 다 쓸었으니 원래 모습으로 돌아간다
 	m_hand->MoveHome(RETURN_TIME);
+	SetHitLower(0.f); // 다른 패턴에서는 원래 범위로
 	m_step = Step::Return;
+}
+
+// 손 콜라이더를 아래로 내린다 (손 그림은 그대로)
+void SweepPattern::SetHitLower(float lower)
+{
+	CircleCollider* collider = m_hand->GetComponent<CircleCollider>();
+	if (collider)
+		collider->SetOffset({ 0.f, lower });
 }
 
 // 손이 바닥 위로 조금만 나오는 높이 (점프로 넘을 수 있게 나머지는 바닥 아래에 묻는다)

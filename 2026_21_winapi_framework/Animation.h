@@ -20,6 +20,7 @@ public:
 private:
 	void EnterFrame(int frame);
 	bool IsCurrent() const;
+	void RenderRotated(HDC hdc, int sx, int sy, int sw, int sh, bool flip); // ¹Ú¹Î¼º Ãß°¡
 private:
 	Animator* m_animator = nullptr;
 	Texture* m_tex = nullptr;

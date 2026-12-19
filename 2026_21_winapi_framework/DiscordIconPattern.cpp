@@ -21,13 +21,14 @@ void DiscordIconPattern::OnStart()
 	controller->HandMoveIcon(L"Discord");
 	m_picked = nullptr;
 	m_lastFormation = -1;
+	m_lastBullet = -1;
 	m_step = Step::Grab;
 }
 
 void DiscordIconPattern::OnUpdate()
 {
 	constexpr float COVER_TIME = 0.6f; // 가리고 나서 섞기 전까지 잠깐 쉬는 시간
-	constexpr int SHOT_COUNT = 4;      // 틀렸을 때 쏘는 횟수
+	constexpr int SHOT_COUNT = 7;      // 틀렸을 때 쏘는 횟수
 
 	switch (m_step)
 	{
@@ -145,8 +146,8 @@ void DiscordIconPattern::CoverCards()
 // 8장이 한꺼번에 같은 박자로 대형을 바꾼다
 void DiscordIconPattern::StartShuffle()
 {
-	constexpr float SLOW_MOVE_TIME = 0.32f; // 첫 대형 이동 시간
-	constexpr float FAST_MOVE_TIME = 0.17f; // 마지막 대형 이동 시간
+	constexpr float SLOW_MOVE_TIME = 0.24f; // 첫 대형 이동 시간
+	constexpr float FAST_MOVE_TIME = 0.12f; // 마지막 대형 이동 시간
 
 	// 대형: 지금 i번 자리에 있는 카드가 갈 자리 (자리 번호는 위에서부터 [0 1] [2 3] [4 5] [6 7])
 	// cross가 true면 카드끼리 서로 가로질러 가서, 앞/뒤로 나눠 지나가게 한다
@@ -162,16 +163,7 @@ void DiscordIconPattern::StartShuffle()
 	};
 	constexpr int FORMATION_COUNT = (int)std::size(FORMATIONS);
 
-	// 바로 전 대형은 빼고 고른다
-	int index = std::rand() % FORMATION_COUNT;
-	if (m_lastFormation >= 0)
-	{
-		index = std::rand() % (FORMATION_COUNT - 1);
-		if (index >= m_lastFormation)
-			++index;
-	}
-	m_lastFormation = index;
-	const Formation& formation = FORMATIONS[index];
+	const Formation& formation = FORMATIONS[PickExceptLast(FORMATION_COUNT, m_lastFormation)];
 
 	// 뒤로 갈수록 빨라진다
 	float t = (float)m_count / (SWAP_COUNT - 1);
@@ -292,22 +284,31 @@ void DiscordIconPattern::Aim()
 		Fire();
 }
 
-// 왼손 총은 원래 오른쪽, 오른손 총은 원래 왼쪽을 가리킨다. 플레이어가 반대쪽에 있으면 좌우 반전
+// 총 손이 플레이어를 바라보게 한다. 플레이어가 있는 쪽으로 좌우를 맞추고(엄지가 늘 위), 남은 각도만큼 기울인다
+// 왼손 총은 원래 오른쪽, 오른손 총은 원래 왼쪽을 가리킨다
 void DiscordIconPattern::FacePlayer()
 {
 	constexpr float DEAD_ZONE = 30.f; // 플레이어가 바로 아래에 있을 때 손이 매 프레임 뒤집히지 않게
 
-	float dx = m_player->GetPos().x - m_hand->GetPos().x;
-	if (std::abs(dx) > DEAD_ZONE)
-		m_facing = dx > 0.f ? 1.f : -1.f;
+	Vec2 toPlayer = m_player->GetPos() - m_hand->GetPos();
+	if (std::abs(toPlayer.x) > DEAD_ZONE)
+		m_facing = toPlayer.x > 0.f ? 1.f : -1.f;
 	float baseFacing = m_hand->IsRight() ? -1.f : 1.f;
 	m_hand->SetFlip(m_facing != baseFacing);
+
+	// 오른쪽을 볼 때는 0도, 왼쪽을 볼 때는 180도를 기준으로 플레이어까지 남은 각도
+	float deg = std::atan2(toPlayer.y, toPlayer.x) * (180.f / PI);
+	if (m_facing < 0.f)
+		deg -= 180.f;
+	if (deg < -180.f)
+		deg += 360.f;
+	m_hand->SetAngle(deg);
 }
 
 // 탕! 총알을 쏘고 반동으로 손이 살짝 뒤로 튀었다가 제자리로 돌아온다
 void DiscordIconPattern::Fire()
 {
-	constexpr float BULLET_SPEED = 2400.f;
+	constexpr float BULLET_SPEED = 5000.f;
 	constexpr float RECOIL = 25.f;
 	constexpr float RECOIL_TIME = 0.12f;
 	constexpr float SHAKE_TIME = 0.12f;
@@ -315,7 +316,8 @@ void DiscordIconPattern::Fire()
 	constexpr float AFTER_SHOT_TIME = 0.5f;
 
 	DiscordBullet* bullet = m_scene->AddObject<DiscordBullet>(Layer::EnemyBullet);
-	bullet->Setup(GetMuzzlePos(), m_aimDir * BULLET_SPEED, GetFloorY());
+	int texture = PickExceptLast(DiscordBullet::TEXTURE_COUNT, m_lastBullet); // 바로 전에 쏜 메시지는 빼고 고른다
+	bullet->Setup(texture, GetMuzzlePos(), m_aimDir * BULLET_SPEED, GetFloorY());
 	m_bullets.push_back(bullet);
 
 	m_hand->SetPos(m_aimPos - m_aimDir * RECOIL);
@@ -327,14 +329,15 @@ void DiscordIconPattern::Fire()
 	m_step = Step::AfterShot;
 }
 
-// 총 손 이미지에서 검지 끝 위치 (이미지 크기 비율)
+// 총 손 이미지에서 검지 끝 위치 (이미지 크기 비율). 손이 기운 만큼 같이 돌린다
 Vec2 DiscordIconPattern::GetMuzzlePos() const
 {
 	constexpr float MUZZLE_X_RATIO = 0.36f;
 	constexpr float MUZZLE_Y_RATIO = -0.08f;
 
 	Vec2 size = m_hand->GetSize();
-	return m_hand->GetPos() + Vec2{ size.x * MUZZLE_X_RATIO * m_facing, size.y * MUZZLE_Y_RATIO };
+	Vec2 offset = { size.x * MUZZLE_X_RATIO * m_facing, size.y * MUZZLE_Y_RATIO };
+	return m_hand->GetPos() + offset.Rotated(DegToRad(m_hand->GetAngle()));
 }
 
 // 플레이어가 서는 바닥 (작업 표시줄 위)
@@ -396,7 +399,22 @@ void DiscordIconPattern::Return()
 	constexpr float RETURN_TIME = 0.8f;
 	m_hand->SetGrabIcon(nullptr); // 아이콘을 놓는다
 	m_hand->SetFlip(false);
+	m_hand->SetAngle(0.f); // 총 쏠 때 기울인 손을 바로 세운다
 	m_hand->SetAnim(HandAnim::Idle);
 	m_hand->MoveHome(RETURN_TIME);
 	m_step = Step::Return;
+}
+
+// 0 ~ count-1 중에서 하나를 고르는데, 바로 전에 고른 것(last)은 뺀다
+int DiscordIconPattern::PickExceptLast(int count, int& last)
+{
+	int index = std::rand() % count;
+	if (last >= 0)
+	{
+		index = std::rand() % (count - 1);
+		if (index >= last)
+			++index;
+	}
+	last = index;
+	return index;
 }

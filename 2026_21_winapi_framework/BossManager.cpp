@@ -1,6 +1,7 @@
 ﻿#include "pch.h"
 #include "BossManager.h"
 #include "Scene.h"
+#include "SceneManager.h"
 #include "MasterHand.h"
 #include "ResourceManager.h"
 #include "SlamPattern.h"
@@ -64,10 +65,10 @@ void BossManager::RegisterPatterns()
 	// 패턴을 새로 만들면 여기에 한 줄씩 추가 (페이즈, 몫) 몫이 클수록 자주 나온다
 	AddPattern<SlamPattern>(0, 1);
 	AddPattern<SweepPattern>(0, 3);
-	AddIconPattern<SteamIconPattern>(1, 1); // 몇 페이즈인지는 미정 (테스트로 0)
-	AddIconPattern<TrashIconPattern>(2, 3); // 몇 페이즈인지는 미정 (테스트로 1)
-	AddIconPattern<ChromeIconPattern>(3, 7); // 몇 페이즈인지는 미정
-	AddIconPattern<DiscordIconPattern>(0, 9); // 몇 페이즈인지는 미정 (비어 있는 칸이 3페이즈뿐)
+	AddIconPattern<TrashIconPattern>(0, 3);
+	AddIconPattern<ChromeIconPattern>(1, 3);
+	AddIconPattern<DiscordIconPattern>(2, 3); 
+	AddIconPattern<SteamIconPattern>(3, 3); 
 
 	m_searchPattern = std::make_unique<SearchPattern>();
 	m_searchPattern->SetScene(m_scene);
@@ -103,11 +104,17 @@ void BossManager::Update()
 	if (m_leftHand == nullptr || m_rightHand == nullptr)
 		return;
 
+	if (m_rightHand->GetHp() <= 0)
+	{
+		GET_SINGLE(SceneManager)->LoadScene(L"Title"); // 임시: 클리어 연출이 생기면 바꾼다
+		return;
+	}
+
 	UpdatePhase();
 	UpdatePatterns();
 
 	// 이 페이즈에서 두 손이 동시에 공격할 수 있나 (체력이 내려갈수록 true)
-	constexpr bool DUAL_HAND[PHASE_COUNT] = { false, false, true, true };
+	constexpr bool DUAL_HAND[PHASE_COUNT] = { false, true, true, true };
 	if (!m_running.empty() && !DUAL_HAND[m_phase])
 		return;
 
