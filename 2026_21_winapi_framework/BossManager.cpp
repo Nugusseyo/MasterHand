@@ -10,7 +10,6 @@
 #include "TrashIconPattern.h"
 #include "ChromeIconPattern.h"
 #include "DiscordIconPattern.h"
-#include "SteamPatternManager.h"
 
 
 void BossManager::Init(Scene* scene, Object* player)
@@ -104,22 +103,10 @@ void BossManager::Update()
 	UpdatePhase();
 	UpdatePatterns();
 
-	if (m_phase == PHASE_COUNT - 1)
-		KeepSpiral();
-
 	// 잠깐 쉬고, 쉬는 손이 있으면 다음 패턴
 	m_delayTimer -= fDT;
 	if (m_delayTimer <= 0.f && StartRandomPattern())
 		m_delayTimer = PATTERN_DELAY;
-}
-
-// 마지막 페이즈에서는 소용돌이를 계속 켜 둔다 (이미 나오고 있으면 Execute가 무시한다)
-// 소용돌이는 받은 손에서 쏘니까 스팀을 든 손이 있으면 그 손, 아직 없으면 오른손을 넘긴다
-void BossManager::KeepSpiral()
-{
-	IconPattern* steam = m_iconPatterns[PHASE_COUNT - 1].get();
-	MasterHand* hand = (steam != nullptr && steam->IsRunning()) ? steam->GetHand() : m_rightHand;
-	GET_SINGLE(SteamPatternManager)->Execute(SteamPatternType::Spiral, hand);
 }
 
 void BossManager::UpdatePatterns()

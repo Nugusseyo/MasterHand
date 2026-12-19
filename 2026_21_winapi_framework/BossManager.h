@@ -26,7 +26,6 @@ private:
 	void UpdatePhase();
 
 	void UpdatePatterns();
-	void KeepSpiral();
 	bool StartRandomPattern();
 	bool IsHandFree(MasterHand* hand) const;
 	MasterHand* PickFreeHand() const;
