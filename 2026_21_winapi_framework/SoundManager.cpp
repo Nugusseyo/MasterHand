@@ -34,6 +34,9 @@ void SoundManager::RegisterSound()
     Load("LastClap", L"Sound\\SFX\\LastClap.wav", false, 1);
     Load("GD_Intro", L"Sound\\SFX\\GD_Intro.wav", false, 1);
     Load("Sans_Talk", L"Sound\\SFX\\Sans_Talk.wav", false, 1);
+    Load("Chrome_Typing", L"Sound\\SFX\\Chrome_Typing.wav", false, 1);
+    Load("Fist_Weak", L"Sound\\SFX\\Fist_Weak.wav", false, 2);
+    Load("Fist_Strong", L"Sound\\SFX\\Fist_Strong.wav", false, 2);
 
 }
 

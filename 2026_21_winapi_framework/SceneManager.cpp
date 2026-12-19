@@ -5,6 +5,7 @@
 #include "DrawScene.h"
 #include "CollisionManager.h"
 #include "MasterHandTestScene.h"
+#include "DeadScene.h"
 #include "SoundManager.h"
 
 void SceneManager::Init()
@@ -13,6 +14,7 @@ void SceneManager::Init()
 	RegisterScene<TitleScene>(L"Title");
 	RegisterScene<DrawScene>(L"Draw");
 	RegisterScene<MasterHandTestScene>(L"MasterHandTest");
+	RegisterScene<DeadScene>(L"Dead");
 
 	LoadScene(L"Title");
 }
@@ -93,7 +95,7 @@ void SceneManager::Flush()
 
 	if (m_curScene == m_scenes[L"Game"].get())
 		GET_SINGLE(SoundManager)->PlayBGM(L"Sound\\BGM\\BGM_2.wav");
-	else
+	else if (m_curScene != m_scenes[L"Dead"].get())
 		GET_SINGLE(SoundManager)->PlayBGM(L"Sound\\BGM\\BGM_1.wav");
 
 	m_curScene->Init();

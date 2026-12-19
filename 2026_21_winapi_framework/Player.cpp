@@ -230,5 +230,5 @@ void Player::TakeDamage(int damage)
 	m_regenTimer = REGEN_DELAY;
 	m_animator->Play(L"Hit");
 	if (m_hp <= 0)
-		GET_SINGLE(SceneManager)->LoadScene(L"Title"); // 임시
+		GET_SINGLE(SceneManager)->LoadScene(L"Dead");
 }

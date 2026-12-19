@@ -8,6 +8,7 @@
 #include "COMManager.h"
 #include "Texture.h"
 #include "GDISelector.h"
+#include "SoundManager.h"
 
 SearchPattern::SearchPattern()
 {
@@ -30,6 +31,7 @@ void SearchPattern::OnStart()
 	m_success = false;
 	m_spawnTimer = 0.f;
 	PickIcon();
+	GET_SINGLE(SoundManager)->Play("Chrome_Typing");
 }
 
 void SearchPattern::PickIcon()

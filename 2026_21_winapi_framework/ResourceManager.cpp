@@ -66,6 +66,21 @@ void ResourceManager::RegisterFonts()
 		HANGUL_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, NONANTIALIASED_QUALITY, DEFAULT_PITCH, L"Malgun Gothic");
 	m_fonts[(int)FontType::Search] = ::CreateFontW(-20, 0, 0, 0, FW_NORMAL, false, false, false,
 		HANGUL_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Malgun Gothic");
+	m_fonts[(int)FontType::Dead] = ::CreateFontW(-::MulDiv(24, dpi, DESKTOP_DPI), 0, 0, 0, FW_NORMAL, false, false, false,
+		HANGUL_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Malgun Gothic");
+
+	constexpr float TITLE_LOGO_HEIGHT = 0.1f;
+	constexpr float TITLE_LOGO_GROW = 0.04f;
+	constexpr float TITLE_MENU_HEIGHT = 0.05f;
+	int fakeHeight = ::MulDiv(FAKE_HEIGHT, dpi, DESKTOP_DPI);
+	for (int i = (int)FontType::TitleLogo; i <= (int)FontType::TitleLogoLast; ++i)
+	{
+		float scale = 1.f + TITLE_LOGO_GROW * (i - (int)FontType::TitleLogo);
+		m_fonts[i] = ::CreateFontW(-(int)(fakeHeight * TITLE_LOGO_HEIGHT * scale), 0, 0, 0, FW_HEAVY, false, false, false,
+			HANGUL_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Malgun Gothic");
+	}
+	m_fonts[(int)FontType::TitleMenu] = ::CreateFontW(-(int)(fakeHeight * TITLE_MENU_HEIGHT), 0, 0, 0, FW_BOLD, false, false, false,
+		HANGUL_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Malgun Gothic");
 }
 
 void ResourceManager::RegisterIconTextures()
@@ -159,6 +174,8 @@ void ResourceManager::RegisterTextures()
 	LoadTexture(L"MasterHand_ClapR", L"Texture\\MasterHand\\masterhand_clap_r.bmp", idleSize / 2, idleSize);
 	for (int i = 1; i <= 4; ++i)
 		LoadTexture(L"ScreenCrack_" + std::to_wstring(i), L"Texture\\Crack\\screen_crack_" + std::to_wstring(i) + L".bmp", WINDOW_WIDTH, WINDOW_HEIGHT);
+	LoadTexture(L"BSOD", L"Texture\\BSOD\\bsod.bmp", WINDOW_WIDTH, WINDOW_HEIGHT);
+	LoadTexture(L"Title_Poster", L"Texture\\Title\\title_poster.bmp");
 	LoadTexture(L"Among_Run", L"Texture\\AmongUs\\among_run.bmp");
 	LoadTexture(L"Among_Kill", L"Texture\\AmongUs\\among_kill.bmp");
 	LoadTexture(L"Geometry", L"Texture\\Geometry\\geometry.bmp");

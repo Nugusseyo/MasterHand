@@ -2,6 +2,7 @@
 #include "SlamPattern.h"
 #include "MasterHand.h"
 #include "COMManager.h"
+#include "SoundManager.h"
 
 constexpr int SLAM_COUNT = 3;
 
@@ -31,9 +32,15 @@ void SlamPattern::OnUpdate()
 	case Step::Down:
 		++m_slamCount;
 		if (m_slamCount < SLAM_COUNT)
+		{
+			GET_SINGLE(SoundManager)->Play("Fist_Weak");
 			StartFollow();
+		}
 		else
+		{
+			GET_SINGLE(SoundManager)->Play("Fist_Strong");
 			StartStuck();
+		}
 		break;
 	case Step::Stuck:
 		Stuck();

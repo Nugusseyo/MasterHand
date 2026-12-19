@@ -55,6 +55,10 @@ enum class FontType
 	BossName,
 	Congrats,
 	Search,
+	Dead,
+	TitleLogo,
+	TitleLogoLast = TitleLogo + 5,
+	TitleMenu,
 	END
 };
 enum class HandAnim

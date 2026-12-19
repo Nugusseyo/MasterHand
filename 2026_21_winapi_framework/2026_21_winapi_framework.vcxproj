@@ -170,6 +170,7 @@
     <ClInclude Include="Fist.h" />
     <ClInclude Include="Formation.h" />
     <ClInclude Include="framework.h" />
+    <ClInclude Include="DeadScene.h" />
     <ClInclude Include="GameScene.h" />
     <ClInclude Include="GDISelector.h" />
     <ClInclude Include="Input.h" />
@@ -246,6 +247,7 @@
     <ClCompile Include="Enemy.cpp" />
     <ClCompile Include="Fist.cpp" />
     <ClCompile Include="Formation.cpp" />
+    <ClCompile Include="DeadScene.cpp" />
     <ClCompile Include="GameScene.cpp" />
     <ClCompile Include="GDISelector.cpp" />
     <ClCompile Include="Input.cpp" />
