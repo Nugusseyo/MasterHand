@@ -13,8 +13,6 @@ protected:
 private:
 	void RenderCrack(HDC hdc);
 private:
-	static constexpr float GLITCH_TIME = 1.f;
-private:
 	Player* m_player = nullptr;
 };
 

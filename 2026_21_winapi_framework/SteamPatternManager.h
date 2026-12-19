@@ -22,10 +22,7 @@ public:
 	void Render(HDC hdc);
 	void Release();
 	bool IsPlaying() { return !m_playing.empty(); }
-	void ToggleTest();
 private:
-	void UpdateTest();
-	void ExecuteTestPattern();
 	template<typename T>
 	void AddPattern(SteamPatternType type)
 	{
@@ -35,15 +32,8 @@ private:
 		m_patterns[(int)type] = std::move(pattern);
 	}
 private:
-	static constexpr float TEST_START_INTERVAL = 9.f;
-	static constexpr float TEST_INTERVAL_STEP = 0.2f;
-	static constexpr float TEST_MIN_INTERVAL = 3.f;
-private:
 	Scene* m_scene = nullptr;
 	Object* m_player = nullptr;
 	std::unique_ptr<SteamPattern> m_patterns[(int)SteamPatternType::END];
 	vector<SteamPattern*> m_playing;
-	bool m_testing = false;
-	float m_testInterval = 0.f;
-	float m_testTimer = 0.f;
 };

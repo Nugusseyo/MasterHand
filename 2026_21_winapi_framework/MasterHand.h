@@ -16,7 +16,6 @@ public:
 	void Update() override;
 	void Render(HDC hdc) override;
 	void SetAnim(HandAnim anim);
-	HandAnim GetAnim() { return m_anim; }
 	void SetHp(int hp);
 	int GetHp() { return m_hp; }
 	void ShowHealthBar();

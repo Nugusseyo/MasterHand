@@ -17,9 +17,6 @@ public:
 	void Update();
 	void Render(HDC hdc);
 	void Release();
-	void StartSearchPattern();
-	MasterHand* GetLeftHand() const { return m_leftHand; }
-	MasterHand* GetRightHand() const { return m_rightHand; }
 	void DamageBoss(int damage);
 	bool IsInvincible() const { return m_invincibleTimer > 0.f; }
 private:
@@ -67,7 +64,6 @@ private:
 	Object* m_player = nullptr;
 	Scene* m_scene = nullptr;
 
-	std::unique_ptr<BossPattern> m_searchPattern;
 	vector<std::unique_ptr<BossPattern>> m_patterns[PHASE_COUNT]; // 이 페이즈부터 나오는 패턴들
 	std::unique_ptr<IconPattern> m_iconPatterns[PHASE_COUNT]; // 페이즈마다 아이콘 패턴 하나 (그 페이즈부터 나오고, 지난 페이즈 것은 덜 나온다)
 	vector<BossPattern*> m_running; // 지금 하고 있는 패턴들

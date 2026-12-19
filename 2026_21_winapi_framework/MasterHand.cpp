@@ -75,13 +75,6 @@ void MasterHand::Update()
 
 	if (m_healthBar)
 		m_healthBar->SetInvincible(GET_SINGLE(BossManager)->IsInvincible());
-	if (m_healthBar && GET_KEYDOWN(Key::L))
-		m_healthBar->SetActive(!m_healthBar->IsActive());
-
-	if (GET_KEYDOWN(Key::J))
-		SetHp(m_hp - 10);
-	if (GET_KEYDOWN(Key::H))
-		SetHp(m_hp + 10);
 }
 
 void MasterHand::MoveTo(Vec2 target, float duration)

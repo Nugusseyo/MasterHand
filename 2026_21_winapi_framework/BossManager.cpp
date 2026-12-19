@@ -6,7 +6,6 @@
 #include "SlamPattern.h"
 #include "ClapManager.h"
 #include "SweepPattern.h"
-#include "SearchPattern.h"
 #include "SteamIconPattern.h"
 #include "TrashIconPattern.h"
 #include "ChromeIconPattern.h"
@@ -67,21 +66,6 @@ void BossManager::RegisterPatterns()
 	AddIconPattern<ChromeIconPattern>(1, 4);
 	AddIconPattern<DiscordIconPattern>(2, 4);
 	AddIconPattern<SteamIconPattern>(3, 4);
-
-	m_searchPattern = std::make_unique<SearchPattern>();
-	m_searchPattern->SetScene(m_scene);
-	m_searchPattern->SetPlayer(m_player);
-}
-
-void BossManager::StartSearchPattern()
-{
-	if (m_searchPattern == nullptr || m_searchPattern->IsRunning())
-		return;
-	MasterHand* hand = PickFreeHand();
-	if (hand == nullptr)
-		return;
-	m_searchPattern->Start(hand);
-	m_running.push_back(m_searchPattern.get());
 }
 
 void BossManager::Render(HDC hdc)
@@ -198,7 +182,6 @@ void BossManager::Release()
 	m_running.clear();
 	for (auto& patterns : m_patterns)
 		patterns.clear();
-	m_searchPattern.reset();
 	for (auto& pattern : m_iconPatterns)
 		pattern.reset();
 	m_leftHand = nullptr;

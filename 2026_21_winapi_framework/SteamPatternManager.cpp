@@ -13,7 +13,6 @@ void SteamPatternManager::Init(Scene* scene, Object* player)
 	m_scene = scene;
 	m_player = player;
 	m_playing.clear();
-	m_testing = false;
 	AddPattern<SansPattern>(SteamPatternType::Sans);
 	AddPattern<AmongUsPattern>(SteamPatternType::AmongUs);
 	AddPattern<BowserPattern>(SteamPatternType::Bowser);
@@ -36,7 +35,6 @@ void SteamPatternManager::Execute(SteamPatternType type, MasterHand* hand)
 
 void SteamPatternManager::Update()
 {
-	UpdateTest();
 	for (SteamPattern* pattern : m_playing)
 		pattern->Update();
 	for (auto iter = m_playing.begin(); iter != m_playing.end(); )
@@ -57,44 +55,8 @@ void SteamPatternManager::Render(HDC hdc)
 void SteamPatternManager::Release()
 {
 	m_playing.clear();
-	m_testing = false;
 	for (auto& pattern : m_patterns)
 		pattern.reset();
 	m_scene = nullptr;
 	m_player = nullptr;
-}
-
-
-void SteamPatternManager::ToggleTest()
-{
-	m_testing = !m_testing;
-	if (!m_testing)
-		return;
-	m_testInterval = TEST_START_INTERVAL;
-	ExecuteTestPattern();
-}
-
-void SteamPatternManager::UpdateTest()
-{
-	if (!m_testing)
-		return;
-	m_testTimer -= fDT;
-	if (m_testTimer <= 0.f)
-		ExecuteTestPattern();
-}
-
-void SteamPatternManager::ExecuteTestPattern()
-{
-	m_testTimer = m_testInterval;
-	m_testInterval = std::max(m_testInterval - TEST_INTERVAL_STEP, TEST_MIN_INTERVAL);
-	vector<SteamPatternType> idleTypes;
-	for (int i = 0; i < (int)SteamPatternType::END; ++i)
-	{
-		SteamPattern* pattern = m_patterns[i].get();
-		if (pattern != nullptr && std::find(m_playing.begin(), m_playing.end(), pattern) == m_playing.end())
-			idleTypes.push_back((SteamPatternType)i);
-	}
-	if (idleTypes.empty())
-		return;
-	Execute(idleTypes[std::rand() % idleTypes.size()]);
 }

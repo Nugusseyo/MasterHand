@@ -6,7 +6,6 @@
 #include "Formation.h"
 #include "CollisionManager.h"
 #include "BossManager.h"
-#include "Core.h"
 #include "AlarmManager.h"
 #include "AlarmStorage.h"
 #include "SteamPatternManager.h"
@@ -19,20 +18,6 @@ void GameScene::OnUpdate()
 	// 게임씬만의 update
 	if (GET_KEYDOWN(Key::ESC))
 		GET_SINGLE(SceneManager)->LoadScene(L"Title");
-	if (GET_KEYDOWN(Key::F))
-		GET_SINGLE(SceneManager)->LoadScene(L"MasterHandTest");
-	if (GET_KEYDOWN(Key::G))
-		GET_SINGLE(Core)->GlitchScreen(GLITCH_TIME);
-	if (GET_KEYDOWN(Key::NUM3))
-		GET_SINGLE(BossManager)->StartSearchPattern();
-	if (GET_KEYDOWN(Key::NUM6))
-		GET_SINGLE(SteamPatternManager)->Execute(SteamPatternType::Geometry);
-	if (GET_KEYDOWN(Key::NUM7))
-		GET_SINGLE(SteamPatternManager)->Execute(SteamPatternType::Bowser);
-	if (GET_KEYDOWN(Key::NUM8))
-		GET_SINGLE(SteamPatternManager)->Execute(SteamPatternType::AmongUs);
-	if (GET_KEYDOWN(Key::NUM9))
-		GET_SINGLE(SteamPatternManager)->Execute(SteamPatternType::Sans);
 
 	constexpr int DEBUG_BOSS_DAMAGE = 100;
 	if (GET_KEYDOWN(Key::K))
