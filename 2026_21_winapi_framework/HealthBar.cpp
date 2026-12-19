@@ -25,7 +25,7 @@ void HealthBar::RenderBar(HDC hdc)
 		}
 		if (fillW >= 1.f)
 		{
-			GDISelector brush(hdc, BrushType::HpFill);
+			GDISelector brush(hdc, m_invincible ? BrushType::HpInvincible : BrushType::HpFill);
 			Vec2 fillPos = { pos.x - size.x * 0.5f + fillW * 0.5f, pos.y };
 			Utils::DrawParallelogram(hdc, fillPos, { fillW, size.y }, SKEW);
 		}

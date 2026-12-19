@@ -25,6 +25,7 @@ enum class BrushType
 	HpFill,
 	HpTag,
 	HpAccent,
+	HpInvincible,
 	ConfettiRed,
 	ConfettiYellow,
 	ConfettiGreen,

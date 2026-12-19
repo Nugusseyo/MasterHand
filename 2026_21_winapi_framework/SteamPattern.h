@@ -1,6 +1,7 @@
 ﻿#pragma once
 class Scene;
 class Object;
+class MasterHand;
 class SteamPattern
 {
 public:
@@ -8,8 +9,9 @@ public:
 public:
 	void SetScene(Scene* scene) { m_scene = scene; }
 	void SetPlayer(Object* player) { m_player = player; }
-	void Start()
+	void Start(MasterHand* hand)
 	{
+		m_hand = hand;
 		m_finished = false;
 		m_time = 0.f;
 		m_prevTime = 0.f;
@@ -31,6 +33,7 @@ protected:
 protected:
 	Scene* m_scene = nullptr;
 	Object* m_player = nullptr;
+	MasterHand* m_hand = nullptr;
 	float m_time = 0.f;
 private:
 	float m_prevTime = 0.f;

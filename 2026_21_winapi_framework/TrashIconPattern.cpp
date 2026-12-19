@@ -3,6 +3,7 @@
 #include "MasterHand.h"
 #include "SceneManager.h"
 #include "TrashPaper.h"
+#include "SoundManager.h"
 
 constexpr int DROP_COUNT = 8;             // 한 번 지나갈 때 나누는 칸 수 (화면 너비에 맞춰 간격이 정해진다)
 constexpr float HAND_SPEED = 900.f;       // 손이 옮겨 다니는 속도 (픽셀/초). 거리가 멀면 그만큼 오래 걸린다
@@ -123,6 +124,7 @@ void TrashIconPattern::Shake()
 	if (!m_dropped && progress >= 0.5f)
 	{
 		DropPaper({ 0.f, DROP_SPEED }, DROP_SCALE, DROP_DRAG);
+		GET_SINGLE(SoundManager)->Play("Trash_Paper");
 		m_dropped = true;
 	}
 }
@@ -195,6 +197,7 @@ void TrashIconPattern::StartFlick()
 		float scale = Utils::RandRange(MIN_SCALE, MAX_SCALE);
 		DropPaper(velocity, scale, BURST_DRAG);
 	}
+	GET_SINGLE(SoundManager)->Play("Trash_Paper");
 	MoveIconTo(GetCornerPos() + Vec2{ m_facing * FLICK_PUSH, FLICK_DOWN }, FLICK_MOVE_TIME);
 	m_hand->SetGrabAngle(m_tilt + FLICK_ANGLE * m_facing);
 	m_timer = FLICK_TIME;

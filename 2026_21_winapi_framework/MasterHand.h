@@ -47,6 +47,8 @@ private:
 	void UpdateMove();
 	void HitPlayer(Collider* other);
 private:
+	static constexpr float HIT_GLITCH_TIME = 0.3f;
+private:
 	MasterHandAsset* m_asset = nullptr;
 	Animator* m_animator = nullptr;
 	HandAnim m_anim = HandAnim::END;

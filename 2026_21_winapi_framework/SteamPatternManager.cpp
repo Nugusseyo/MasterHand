@@ -21,7 +21,7 @@ void SteamPatternManager::Init(Scene* scene, Object* player)
 	AddPattern<SpiralPattern>(SteamPatternType::Spiral);
 }
 
-void SteamPatternManager::Execute(SteamPatternType type)
+void SteamPatternManager::Execute(SteamPatternType type, MasterHand* hand)
 {
 	if (type >= SteamPatternType::END || (int)type < 0)
 		return;
@@ -31,7 +31,7 @@ void SteamPatternManager::Execute(SteamPatternType type)
 	if (std::find(m_playing.begin(), m_playing.end(), pattern) != m_playing.end())
 		return;
 	m_playing.push_back(pattern);
-	pattern->Start();
+	pattern->Start(hand);
 }
 
 // 박민성 추가

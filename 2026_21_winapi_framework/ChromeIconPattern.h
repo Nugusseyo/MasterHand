@@ -20,4 +20,5 @@ private:
 private:
     Step m_step = Step::Grab;
     SearchPattern m_search;
+    bool m_guided = false;
 };

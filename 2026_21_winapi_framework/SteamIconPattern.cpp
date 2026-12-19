@@ -65,5 +65,5 @@ void SteamIconPattern::PlayNext()
 	}
 	if (idle.empty())
 		return;
-	steam->Execute(idle[std::rand() % idle.size()]);
+	steam->Execute(idle[std::rand() % idle.size()], m_hand); // 스팀을 든 손에서 나오게 (팀원 변경)
 }

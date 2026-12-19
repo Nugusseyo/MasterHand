@@ -2,6 +2,7 @@
 #include "SteamPattern.h"
 class Scene;
 class Object;
+class MasterHand;
 enum class SteamPatternType
 {
 	Sans,
@@ -16,7 +17,7 @@ class SteamPatternManager
 	DECLARE_SINGLE(SteamPatternManager);
 public:
 	void Init(Scene* scene, Object* player);
-	void Execute(SteamPatternType type);
+	void Execute(SteamPatternType type, MasterHand* hand = nullptr);
 	void Update();
 	void Render(HDC hdc);
 	void Release();

@@ -9,6 +9,7 @@
 
 #include "Player.h"
 #include "BossManager.h"
+#include "Core.h"
 
 MasterHand::MasterHand()
 {
@@ -72,6 +73,8 @@ void MasterHand::Update()
 {
 	UpdateMove();
 
+	if (m_healthBar)
+		m_healthBar->SetInvincible(GET_SINGLE(BossManager)->IsInvincible());
 	if (m_healthBar && GET_KEYDOWN(Key::L))
 		m_healthBar->SetActive(!m_healthBar->IsActive());
 
@@ -183,5 +186,6 @@ bool MasterHand::TakeDamage(int damage)
 	if (!m_hittable || GET_SINGLE(BossManager)->IsInvincible())
 		return false; // 딜 타이밍이 아니면 안 닳는다 (닳는 척 연출은 나중에)
 	GET_SINGLE(BossManager)->DamageBoss(damage);
+	GET_SINGLE(Core)->GlitchScreen(HIT_GLITCH_TIME);
 	return true;
 }

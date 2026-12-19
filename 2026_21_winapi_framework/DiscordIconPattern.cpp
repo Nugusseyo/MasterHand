@@ -8,6 +8,7 @@
 #include "Core.h"
 #include "DiscordCard.h"
 #include "DiscordBullet.h"
+#include "SoundManager.h"
 
 constexpr int COLUMN_COUNT = 2;         // 카드를 까는 칸 수 (대형 계산이 2칸 기준이다)
 constexpr int SWAP_COUNT = 12;          // 대형을 바꾸는 횟수
@@ -269,6 +270,7 @@ void DiscordIconPattern::Choose()
 	m_picked = hovered;
 	m_picked->SetCovered(false);
 	m_picked->SetMark(m_picked->IsCorrect() ? DiscordCard::Mark::Correct : DiscordCard::Mark::Wrong);
+	GET_SINGLE(SoundManager)->Play(m_picked->IsCorrect() ? "Select_Correct" : "Select_Wrong");
 	m_timer = PICK_TIME;
 	m_step = Step::PickReveal;
 }

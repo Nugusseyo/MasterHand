@@ -129,6 +129,7 @@ bool SearchPattern::IsIconCovered(int index) const
 
 void SearchPattern::Throw(bool success)
 {
+	GET_SINGLE(SoundManager)->Play(success ? "Select_Correct" : "Select_Wrong");
 	m_success = success;
 	m_step = Step::Throw;
 	m_stepTime = 0.f;

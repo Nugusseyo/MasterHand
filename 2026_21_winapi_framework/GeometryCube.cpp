@@ -28,7 +28,7 @@ void GeometryCube::Update()
 		GET_SINGLE(Core)->ShakeScreen(SHAKE_TIME, SHAKE_POWER);
 	}
 	float rate = (m_timer - jumpCount * AIR_TIME) / AIR_TIME;
-	float height = JUMP_HEIGHT * 4.f * rate * (1.f - rate);
+	float height = JUMP_HEIGHT * std::sin(rate * PI);
 	SetPos({ GetPos().x + MOVE_SPEED * fDT, m_floorY - GetSize().y / 2.f - height });
 	SetAngle(std::fmod((jumpCount + rate) * SPIN_ANGLE, 360.f));
 }

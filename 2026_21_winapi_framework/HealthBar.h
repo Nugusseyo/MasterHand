@@ -18,6 +18,7 @@ public:
 public:
 	void SetName(const wstring& name) { m_name = name; }
 	void SetHp(int cur, int max) { m_cur = std::clamp(cur, 0, std::max(0, max)); m_max = max; }
+	void SetInvincible(bool invincible) { m_invincible = invincible; }
 	float GetRatio() { return m_max > 0 ? (float)m_cur / m_max : 0.f; }
 private:
 	void RenderBar(HDC hdc);
@@ -26,4 +27,5 @@ private:
 	wstring m_name;
 	int m_cur = 0;
 	int m_max = 0;
+	bool m_invincible = false;
 };

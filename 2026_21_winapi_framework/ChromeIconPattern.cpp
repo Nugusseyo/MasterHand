@@ -1,9 +1,16 @@
 ﻿#include "pch.h"
 #include "ChromeIconPattern.h"
 #include "MasterHand.h"
+#include "AlarmManager.h"
+#include "AlarmStorage.h"
 
 void ChromeIconPattern::OnStart()
 {
+	if (!m_guided)
+	{
+		GET_SINGLE(AlarmManager)->ToastAlarm(ChromeGuide.title, ChromeGuide.message);
+		m_guided = true;
+	}
 	StartGrab(L"Google Chrome");
 	m_search.SetScene(m_scene);
 	m_search.SetPlayer(m_player);
