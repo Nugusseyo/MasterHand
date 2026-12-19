@@ -27,10 +27,8 @@ public:
 
 	// 박민성 추가
 	void SetDangerous(bool dangerous) { m_dangerous = dangerous; }
-	bool IsDangerous() const { return m_dangerous; }
 
 	void SetHittable(bool hittable) { m_hittable = hittable; }
-	bool IsHittable() const { return m_hittable; }
 	int GetMaxHp() const { return m_maxHp; }
 	void OnCollisionEnter(Collider* other) override;
 	void OnCollisionStay(Collider* other) override;
@@ -39,6 +37,7 @@ public:
 	void MoveTo(Vec2 target, float duration);
 	bool IsMoving() const { return m_moving; }
 	void SetHome(Vec2 home) { m_home = home; }
+	Vec2 GetHome() const { return m_home; }
 	void MoveHome(float duration) { MoveTo(m_home, duration); }
 private:
 	void AddFrameAnim(HandAnim anim, const wstring& texKey);
@@ -56,8 +55,8 @@ private:
 	float m_grabAngle = 0.f; // 들고 있는 아이콘 기울기 (도)
 	bool m_flip = false; // 손 이미지 좌우 반전
 	HealthBar* m_healthBar = nullptr;
-	int m_maxHp = 500;
-	int m_hp = 500;
+	int m_maxHp = 1000;
+	int m_hp = 1000;
 
 	// ㅂㅁㅅ 추가 
 	bool m_dangerous = false; // 플레이어를 때리는 순간.

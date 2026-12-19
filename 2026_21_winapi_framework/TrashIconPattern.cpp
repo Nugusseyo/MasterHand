@@ -1,7 +1,6 @@
 ﻿#include "pch.h"
 #include "TrashIconPattern.h"
 #include "MasterHand.h"
-#include "MasterHandController.h"
 #include "SceneManager.h"
 #include "TrashPaper.h"
 
@@ -13,9 +12,7 @@ constexpr float SHAKE_TIME = 0.25f;       // 칸마다 한 번 탁! 흔드는 �
 
 void TrashIconPattern::OnStart()
 {
-	MasterHandController* controller = GET_SINGLE(MasterHandController);
-	controller->Init(m_hand);
-	controller->HandMoveIcon(L"휴지통");
+	StartGrab(L"휴지통");
 
 	// 자기 쪽 화면 끝에서 시작해서 반대쪽 화면 끝까지 간다 (손이 아니라 휴지통 위치 기준)
 	m_dir = m_hand->IsRight() ? -1.f : 1.f;
@@ -61,12 +58,10 @@ void TrashIconPattern::OnUpdate()
 	}
 }
 
-// 아이콘으로 가서 집어 오는 건 팀원의 컨트롤러가 한다 (스팀과 같다)
+// 아이콘으로 가서 집어 오는 건 팀원의 컨트롤러가 한다
 void TrashIconPattern::Grab()
 {
-	MasterHandController* controller = GET_SINGLE(MasterHandController);
-	controller->Update();
-	if (!controller->IsPlaying())
+	if (UpdateGrab())
 		StartToStart();
 }
 
@@ -174,7 +169,7 @@ void TrashIconPattern::StartWindUp()
 // 한 번에 탁! 손을 앞아래로 휙 내리면서 작은 종이를 축하 종이가루처럼 터뜨린다
 void TrashIconPattern::StartFlick()
 {
-	constexpr int BURST_COUNT = 30;
+	constexpr int BURST_COUNT = 20;
 	constexpr float MIN_REACH_RATIO = 0.03f;  // 뿌리는 쪽 화면 끝에서 종이가 날아갈 거리
 	constexpr float MAX_REACH_RATIO = 0.65f;  // 반대쪽에서 뿌려도 똑같이 65%까지
 	constexpr float MIN_RISE_RATIO = -0.1f;

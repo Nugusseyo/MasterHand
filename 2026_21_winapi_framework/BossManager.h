@@ -1,12 +1,14 @@
 ﻿#pragma once
 #include "MasterHandAsset.h"
-#include "BossPattern.h"
+#include "IconPattern.h"
 class Scene;
 class MasterHand;
 class Object;
 
 template<typename T>
 concept PatternType = std::is_convertible_v<T*, BossPattern*>;
+template<typename T>
+concept IconPatternType = std::is_convertible_v<T*, IconPattern*>;
 class BossManager
 {
 	DECLARE_SINGLE(BossManager);
@@ -31,9 +33,10 @@ private:
 	MasterHand* PickFreeHand() const;
 
 	BossPattern* PickByWeight(const vector<BossPattern*>& candidates) const;
-	bool IsIconPatternRunning() const;
+	int GetPickWeight(BossPattern* pattern) const;
+	bool CanStartIcon(IconPattern* icon) const;
 	template<PatternType T>
-	std::unique_ptr<BossPattern> MakePattern(int weight)
+	std::unique_ptr<T> MakePattern(int weight)
 	{
 		auto pattern = std::make_unique<T>();
 		pattern->SetScene(m_scene);
@@ -46,7 +49,7 @@ private:
 	{
 		m_patterns[phase].push_back(MakePattern<T>(weight));
 	}
-	template<PatternType T>
+	template<IconPatternType T>
 	void AddIconPattern(int phase, int weight = 1)
 	{
 		m_iconPatterns[phase] = MakePattern<T>(weight);
@@ -65,7 +68,7 @@ private:
 
 	std::unique_ptr<BossPattern> m_searchPattern;
 	vector<std::unique_ptr<BossPattern>> m_patterns[PHASE_COUNT]; // 이 페이즈부터 나오는 패턴들
-	std::unique_ptr<BossPattern> m_iconPatterns[PHASE_COUNT]; // 페이즈마다 아이콘 패턴 하나 (그 페이즈에서만 나온다)
+	std::unique_ptr<IconPattern> m_iconPatterns[PHASE_COUNT]; // 페이즈마다 아이콘 패턴 하나 (그 페이즈부터 나오고, 지난 페이즈 것은 덜 나온다)
 	vector<BossPattern*> m_running; // 지금 하고 있는 패턴들
 	int m_phase = 0;
 	float m_delayTimer = 0.f;

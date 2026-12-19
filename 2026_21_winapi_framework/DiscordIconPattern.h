@@ -1,15 +1,16 @@
 ﻿#pragma once
-#include "BossPattern.h"
+#include "IconPattern.h"
 class DiscordCard;
 class DiscordBullet;
 
 // 바탕화면의 디스코드 아이콘을 집어 와서 메시지 야바위를 시킨다.
 // 정답 메시지를 고르면 그대로 끝나고, 틀리면 손이 총 모양이 되어 조준했다가 메시지를 쏜다
 class DiscordIconPattern :
-    public BossPattern
+    public IconPattern
 {
 public:
     void Render(HDC hdc) override; // 조준선
+    bool UsesScreenCenter() const override { return true; } // 메시지 카드
 protected:
     void OnStart() override;
     void OnUpdate() override;
@@ -35,7 +36,11 @@ private:
     static int PickExceptLast(int count, int& last);
 private:
     enum class Step { Grab, Show, Cover, Shuffle, Choose, PickReveal, RevealAll, Aim, AfterShot, Return };
+    enum class Formation { RingCW, RingCCW, BlockCW, BlockCCW, SwapColumn, SwapRow, END }; // 섞을 때 바꾸는 대형
     static constexpr int CARD_COUNT = 8;
+private:
+    static int GetDest(Formation formation, int slot); // 대형을 바꿀 때 slot 자리 카드가 갈 자리
+    static int StepRing(int row, int col, int rowCount, int dir);
 private:
     Step m_step = Step::Grab;
     DiscordCard* m_cards[CARD_COUNT] = {}; // 자리 순서대로 (자리를 바꾸면 배열 안에서도 바꾼다)

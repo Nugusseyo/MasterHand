@@ -11,18 +11,6 @@
 #include "COMManager.h"
 
 
-struct PunchInfo
-{
-	Vec2  dir;
-	float range;
-	float time; 
-	float size;
-};
-const PunchInfo COMBO[] =
-{
-	{ { 1.f,  0.f  }, 50.f, 0.12f, 12.f },  
-	{ { 1.f,  0.f  }, 80.f, 0.18f, 16.f }, 
-};
 
 Player::Player()
 {
@@ -163,6 +151,13 @@ void Player::Punch()
 	constexpr float PUNCH_COOLDOWN = 0.15f; // 펀치 사이 최소 간격
 	constexpr float COMBO_WINDOW = 0.4f; // 이 안에 누르면 다음 펀치
 	constexpr float FINISH_COOLDOWN = 0.5f;
+	constexpr size_t COMBO_COUNT = 2;  // 몇 번까지 이어서 치나
+	constexpr float BASE_RANGE = 50.f; // 첫 펀치가 뻗는 거리
+	constexpr float RANGE_STEP = 30.f; // 이어서 칠 때마다 늘어나는 거리
+	constexpr float BASE_TIME = 0.12f; // 첫 펀치가 뻗었다 돌아오는 시간
+	constexpr float TIME_STEP = 0.06f;
+	constexpr float BASE_SIZE = 12.f;  // 첫 주먹 크기
+	constexpr float SIZE_STEP = 4.f;
 
 	if (m_punchCooldown > 0.f)
 		m_punchCooldown -= fDT;
@@ -175,18 +170,21 @@ void Player::Punch()
 	if (!GET_KEYDOWN(m_keyAttack) || m_punchCooldown > 0.f)
 		return;
 
-	const PunchInfo& info = COMBO[m_comboStep];
-	float facing = m_animator->GetFlipX() ? -1.f : 1.f;
-	Vec2 dir = { info.dir.x * facing, info.dir.y };
+	// 콤보가 이어질수록 주먹이 더 멀리, 더 크게, 조금 더 오래 나간다
+	float step = (float)m_comboStep;
+	float range = BASE_RANGE + RANGE_STEP * step;
+	float time = BASE_TIME + TIME_STEP * step;
+	float size = BASE_SIZE + SIZE_STEP * step;
+	Vec2 dir = { m_animator->GetFlipX() ? -1.f : 1.f, 0.f }; // 바라보는 쪽으로
 
 	Scene* scene = GET_SINGLE(SceneManager)->GetCurScene();
 	Fist* fist = scene->AddObject<Fist>(Layer::PlayerAttack);
-	fist->SetSize({ info.size, info.size });
+	fist->SetSize({ size, size });
 	fist->SetOwner(this, dir);
-	fist->SetPunch(info.range, info.time);
+	fist->SetPunch(range, time);
 
 	++m_comboStep;
-	if (m_comboStep >= std::size(COMBO))
+	if (m_comboStep >= COMBO_COUNT)
 	{
 		m_comboStep = 0;
 		m_comboTimer = 0.f;

@@ -1,11 +1,11 @@
 ﻿#pragma once
-#include "BossPattern.h"
+#include "IconPattern.h"
 
 // 바탕화면의 휴지통 아이콘을 집어 와서, 기울이고 흔들며 종이 쓰레기를 쏟는다
 // 화면 끝에서 끝까지 왕복하며 칸마다 [움직이고 → 멈추고 → 탁! 한 번 흔들며 쏟고]를 반복하고(돌아올 땐 그 사이사이),
 // 양쪽 위 구석에서 팔을 뒤로 젖혔다가 한 번에 탁! 작은 종이를 흩뿌린다
 class TrashIconPattern :
-    public BossPattern
+    public IconPattern
 {
 protected:
     void OnStart() override;

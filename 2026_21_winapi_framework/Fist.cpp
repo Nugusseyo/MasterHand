@@ -23,7 +23,7 @@ void Fist::SetPunch(float range, float time)
 
 void Fist::OnCollisionEnter(Collider* other)
 {
-	constexpr int DAMAGE = 10;
+	constexpr int DAMAGE = 15;
 	constexpr float HIT_STOP_TIME = .1f;
 
 	MasterHand* hand = dynamic_cast<MasterHand*>(other->GetOwner());
