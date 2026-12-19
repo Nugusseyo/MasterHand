@@ -31,6 +31,7 @@ void ResourceManager::RegisterBrushes()
 	m_brushes[(int)BrushType::HpFill] = ::CreateSolidBrush(RGB(232, 28, 52));
 	m_brushes[(int)BrushType::HpTag] = ::CreateSolidBrush(RGB(16, 8, 12));
 	m_brushes[(int)BrushType::HpAccent] = ::CreateSolidBrush(RGB(255, 255, 255));
+	m_brushes[(int)BrushType::HpInvincible] = ::CreateSolidBrush(RGB(225, 225, 225));
 	m_brushes[(int)BrushType::ConfettiRed] = ::CreateSolidBrush(RGB(255, 70, 70));
 	m_brushes[(int)BrushType::ConfettiYellow] = ::CreateSolidBrush(RGB(255, 214, 0));
 	m_brushes[(int)BrushType::ConfettiGreen] = ::CreateSolidBrush(RGB(60, 200, 90));

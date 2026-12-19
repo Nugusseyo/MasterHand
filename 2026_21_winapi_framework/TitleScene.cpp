@@ -59,7 +59,7 @@ void TitleScene::DrawLogo(HDC hdc)
 	constexpr int SIZE_STEPS = (int)FontType::TitleLogoLast - (int)FontType::TitleLogo;
 
 	float phase = std::fmod(m_time, PULSE_TIME) / PULSE_TIME;
-	float grow = 1.f - std::abs(phase * 2.f - 1.f);
+	float grow = std::sin(phase * PI);
 	int step = (int)(grow * SIZE_STEPS + 0.5f);
 	COLORREF color = RAINBOW[(int)(m_time / COLOR_INTERVAL) % RAINBOW_COUNT];
 

@@ -9,6 +9,7 @@
 #include "Animator.h"
 #include "Rigidbody.h"
 #include "COMManager.h"
+#include "SoundManager.h"
 
 
 
@@ -182,6 +183,7 @@ void Player::Punch()
 	fist->SetSize({ size, size });
 	fist->SetOwner(this, dir);
 	fist->SetPunch(range, time);
+	GET_SINGLE(SoundManager)->Play("Player_Punch");
 
 	++m_comboStep;
 	if (m_comboStep >= COMBO_COUNT)
@@ -227,6 +229,7 @@ void Player::TakeDamage(int damage)
 	m_invincibleTimer = INVINCIBLE_TIME;
 	m_regenTimer = REGEN_DELAY;
 	m_animator->Play(L"Hit");
+	GET_SINGLE(SoundManager)->Play("Player_Hurt");
 	if (m_hp <= 0)
 		GET_SINGLE(SceneManager)->LoadScene(L"Dead");
 }

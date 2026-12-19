@@ -37,6 +37,11 @@ void SoundManager::RegisterSound()
     Load("Chrome_Typing", L"Sound\\SFX\\Chrome_Typing.wav", false, 1);
     Load("Fist_Weak", L"Sound\\SFX\\Fist_Weak.wav", false, 2);
     Load("Fist_Strong", L"Sound\\SFX\\Fist_Strong.wav", false, 2);
+    Load("Player_Punch", L"Sound\\SFX\\Player_Punch.wav", false, 2);
+    Load("Player_Hurt", L"Sound\\SFX\\Player_Hurt.wav", false, 1);
+    Load("Trash_Paper", L"Sound\\SFX\\Trash_Paper.wav", false, 2);
+    Load("Select_Correct", L"Sound\\SFX\\Select_Correct.wav", false, 1);
+    Load("Select_Wrong", L"Sound\\SFX\\Select_Wrong.wav", false, 1);
 
 }
 
