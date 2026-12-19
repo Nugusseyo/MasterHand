@@ -9,11 +9,11 @@ protected:
 private:
     void Fire();
 private:
-    static constexpr int ARM_COUNT = 6;
-    static constexpr float FIRE_INTERVAL = 0.3f;
-    static constexpr float TURN_ANGLE = 10.f;
+    static constexpr int ARM_COUNT = 3;
+    static constexpr float FIRE_INTERVAL = 0.5f;
+    static constexpr float TURN_ANGLE = 15.f;
     static constexpr float BULLET_SPEED = 300.f;
-    static constexpr float DURATION = 6.f;
+    static constexpr float DURATION = 999.f;
 private:
     float m_fireTimer = 0.f;
     float m_angle = 0.f;
