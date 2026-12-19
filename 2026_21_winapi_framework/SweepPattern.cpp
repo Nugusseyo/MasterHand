@@ -67,7 +67,7 @@ void SweepPattern::Wait()
 // 반대쪽 화면 밖까지 쓸고 지나간다
 void SweepPattern::Sweep()
 {
-	constexpr float SWEEP_TIME = 4.f;
+	constexpr float SWEEP_TIME = 2.f;
 	constexpr float HIT_LOWER = 40.f; // 맞는 범위를 내리는 만큼 (손 윗부분은 스쳐도 안 맞게)
 
 	float half = m_hand->GetSize().x / 2.f;

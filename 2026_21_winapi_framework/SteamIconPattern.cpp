@@ -29,9 +29,8 @@ void SteamIconPattern::Grab()
 
 void SteamIconPattern::StartPlay()
 {
-	constexpr float START_INTERVAL = 9.f; // 팀원 ToggleTest와 같은 값
+	constexpr float START_INTERVAL = 6.f;
 
-	ResetRemaining();
 	m_interval = START_INTERVAL;
 	PlayNext(); // 들고 오자마자 하나 바로
 	m_step = Step::Play;
@@ -45,27 +44,26 @@ void SteamIconPattern::Play()
 		PlayNext();
 }
 
-// 이번에 아직 안 나온 종류 하나를 실행하고, 다음 간격은 조금 짧게 (팀원 ToggleTest와 같은 방식)
+// 지금 안 나오고 있는 종류 하나를 실행하고, 다음 간격은 일정 비율로 줄인다
+// 간격이 패턴 길이보다 짧아지면 앞 패턴이 끝나기 전에 다음이 나와서 4~5개가 겹친다
+// (소용돌이는 4페이즈 내내 BossManager가 켜 두니 여기서는 안 고른다)
 void SteamIconPattern::PlayNext()
 {
-	constexpr float INTERVAL_STEP = 0.2f;
-	constexpr float MIN_INTERVAL = 3.f;
+	constexpr float INTERVAL_SHRINK = 0.90f; // 한 번 나올 때마다 간격이 85%로
+	constexpr float MIN_INTERVAL = 1.2f;
 
 	m_spawnTimer = m_interval;
-	m_interval = std::max(m_interval - INTERVAL_STEP, MIN_INTERVAL);
+	m_interval = std::max(m_interval * INTERVAL_SHRINK, MIN_INTERVAL);
 
-	if (m_remaining.empty())
-		ResetRemaining(); // 한 바퀴 다 나왔으면 다시 처음부터
-	if (m_remaining.empty())
-		return;
-	int index = std::rand() % m_remaining.size();
-	GET_SINGLE(SteamPatternManager)->Execute(m_remaining[index]);
-	m_remaining.erase(m_remaining.begin() + index);
-}
-
-void SteamIconPattern::ResetRemaining()
-{
-	m_remaining.clear();
+	SteamPatternManager* steam = GET_SINGLE(SteamPatternManager);
+	vector<SteamPatternType> idle;
 	for (int i = 0; i < (int)SteamPatternType::END; ++i)
-		m_remaining.push_back((SteamPatternType)i);
+	{
+		SteamPatternType type = (SteamPatternType)i;
+		if (type != SteamPatternType::Spiral && !steam->IsPlaying(type))
+			idle.push_back(type);
+	}
+	if (idle.empty())
+		return;
+	steam->Execute(idle[std::rand() % idle.size()]);
 }

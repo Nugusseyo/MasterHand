@@ -34,6 +34,15 @@ void SteamPatternManager::Execute(SteamPatternType type)
 	pattern->Start();
 }
 
+// 박민성 추가
+bool SteamPatternManager::IsPlaying(SteamPatternType type)
+{
+	if (type >= SteamPatternType::END || (int)type < 0)
+		return false;
+	SteamPattern* pattern = m_patterns[(int)type].get();
+	return std::find(m_playing.begin(), m_playing.end(), pattern) != m_playing.end();
+}
+
 void SteamPatternManager::Update()
 {
 	UpdateTest();

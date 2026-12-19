@@ -21,6 +21,7 @@ public:
 	void Render(HDC hdc);
 	void Release();
 	bool IsPlaying() { return !m_playing.empty(); }
+	bool IsPlaying(SteamPatternType type); // 박민성 추가: 이 종류가 지금 나오고 있나
 	void ToggleTest();
 private:
 	void UpdateTest();

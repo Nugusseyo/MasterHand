@@ -21,6 +21,7 @@ private:
     void StartShuffle();
     void Shuffle();
     void Choose();
+    void TimeOver();
     void RevealAll();
     void EndReveal();
     void StartAim();
@@ -33,6 +34,7 @@ private:
     void ClearBullets();
     void Return();
     bool Tick(); // 타이머를 줄이고 다 됐으면 true
+    void RenderChooseTimer(HDC hdc);
     static int PickExceptLast(int count, int& last);
 private:
     enum class Step { Grab, Show, Cover, Shuffle, Choose, PickReveal, RevealAll, Aim, AfterShot, Return };

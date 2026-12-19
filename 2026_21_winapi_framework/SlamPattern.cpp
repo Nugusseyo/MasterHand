@@ -101,7 +101,7 @@ void SlamPattern::Down()
 
 void SlamPattern::StartStuck()
 {
-	constexpr float STUCK_TIME = 2.5f;
+	constexpr float STUCK_TIME = 3.2f;
 	m_stuckTimer = STUCK_TIME;
 	m_stuckPos = m_hand->GetPos();
 	m_step = Step::Stuck;

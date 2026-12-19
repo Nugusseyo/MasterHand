@@ -11,6 +11,7 @@
 #include "TrashIconPattern.h"
 #include "ChromeIconPattern.h"
 #include "DiscordIconPattern.h"
+#include "SteamPatternManager.h"
 
 
 void BossManager::Init(Scene* scene, Object* player)
@@ -61,8 +62,8 @@ MasterHand* BossManager::CreateHand(Scene* scene, MasterHandAsset* asset, Vec2 h
 
 void BossManager::RegisterPatterns()
 {
-	AddPattern<SlamPattern>(0, 2);
-	AddPattern<SweepPattern>(0, 2);
+	AddPattern<SlamPattern>(0, 5);
+	AddPattern<SweepPattern>(0, 3);
 	AddIconPattern<TrashIconPattern>(0, 4);
 	AddIconPattern<ChromeIconPattern>(1, 4);
 	AddIconPattern<DiscordIconPattern>(2, 4);
@@ -119,6 +120,10 @@ void BossManager::Update()
 	UpdatePhase();
 	UpdatePatterns();
 
+	// 마지막 페이즈에서는 소용돌이를 계속 켜 둔다 (이미 나오고 있으면 Execute가 무시한다)
+	if (m_phase == PHASE_COUNT - 1)
+		GET_SINGLE(SteamPatternManager)->Execute(SteamPatternType::Spiral);
+
 	// 잠깐 쉬고, 쉬는 손이 있으면 다음 패턴
 	m_delayTimer -= fDT;
 	if (m_delayTimer <= 0.f && StartRandomPattern())
@@ -140,7 +145,7 @@ void BossManager::UpdatePatterns()
 
 bool BossManager::StartRandomPattern()
 {
-	constexpr float NORMAL_CHANCE = 0.4f; // 일반 패턴(Slam, Sweep)이 나올 확률. 페이즈가 올라가 아이콘 패턴이 늘어도 그대로
+	constexpr float NORMAL_CHANCE = 0.5f; // 일반 패턴(Slam, Sweep)이 나올 확률. 페이즈가 올라가 아이콘 패턴이 늘어도 그대로
 
 	MasterHand* hand = PickFreeHand();
 	if (hand == nullptr)

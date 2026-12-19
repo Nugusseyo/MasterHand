@@ -38,7 +38,7 @@ void GameScene::OnUpdate()
 	if (GET_KEYDOWN(Key::NUM9))
 		GET_SINGLE(SteamPatternManager)->Execute(SteamPatternType::Sans);
 
-	constexpr int DEBUG_BOSS_DAMAGE = 100;
+	constexpr int DEBUG_BOSS_DAMAGE = 499;
 	if (GET_KEYDOWN(Key::K))
 		GET_SINGLE(BossManager)->DamageBoss(DEBUG_BOSS_DAMAGE);
 
