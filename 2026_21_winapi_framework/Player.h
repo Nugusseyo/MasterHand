@@ -17,6 +17,8 @@ public:
     int  GetLostHp() const { return MAX_HP - m_hp; }
 private:
     float Move();
+    void  MoveX(float distance);
+    float GetFacing() const;
     void  Jump(bool onGround);
     void  StartDash(float dirX);
     void  UpdateDash();

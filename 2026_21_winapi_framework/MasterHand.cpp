@@ -177,7 +177,7 @@ void MasterHand::HitPlayer(Collider* other)
 bool MasterHand::TakeDamage(int damage)
 {
 	if (!m_hittable || GET_SINGLE(BossManager)->IsInvincible())
-		return false; // 딜 타이밍이 아니면 안 닳는다 (닳는 척 연출은 나중에)
+		return false;
 	GET_SINGLE(BossManager)->DamageBoss(damage);
 	GET_SINGLE(Core)->GlitchScreen(HIT_GLITCH_TIME);
 	return true;

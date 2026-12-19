@@ -73,7 +73,7 @@ void DrawScene::Init()
 		{ 405, 470 }, { 379, 468 }, { 363, 475 }, { 343, 484 }, { 295, 492 }
 	};
 
-	hand.isTwist = true; ////////////////////////////////////////////////////////////////////////////
+	hand.isTwist = true;
 
 	m_stages.push_back(hand);
 
@@ -115,7 +115,7 @@ void DrawScene::OnUpdate()
 {
 	constexpr float COMPLETE_RATE = 1.f;
 
-	constexpr float TWIST_RATE = 0.70f; // 손은 다 채우기 어려워서 85 -> 70 만 채우면 클리어
+	constexpr float TWIST_RATE = 0.70f;
 
 	constexpr float NEXT_DELAY = 1.5f; // 연출 보여주는 시간
 

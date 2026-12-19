@@ -29,7 +29,6 @@ private:
     void FacePlayer();
     void Fire();
     Vec2 GetMuzzlePos() const;
-    float GetFloorY() const;
     void ClearCards();
     void ClearBullets();
     void Return();

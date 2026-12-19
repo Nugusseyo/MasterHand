@@ -12,16 +12,12 @@ private:
     void Follow();
     void Raise();
     void Down();
+    void Land();
     void StartStuck();
     void Stuck();
     void Return();
 private:
     enum class Step { Follow, Raise, Down, Stuck, Return };
-private:
-    static constexpr float WEAK_SHAKE_TIME = 0.2f;
-    static constexpr float WEAK_SHAKE_POWER = 8.f;
-    static constexpr float STRONG_SHAKE_TIME = 0.4f;
-    static constexpr float STRONG_SHAKE_POWER = 20.f;
 private:
     Step m_step = Step::Follow;
     float m_followTimer = 0.f; // 따라다닐 남은 시간

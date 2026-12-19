@@ -74,8 +74,7 @@ void DiscordCard::Render(HDC hdc)
 bool DiscordCard::Contains(Vec2 point) const
 {
 	RECT rt = Utils::MakeRect(GetPos(), GetSize());
-	return point.x >= rt.left && point.x < rt.right
-		&& point.y >= rt.top && point.y < rt.bottom;
+	return ::PtInRect(&rt, { (LONG)point.x, (LONG)point.y });
 }
 
 // 이동 깊이와 표시에 따라 크기를 바꾼다

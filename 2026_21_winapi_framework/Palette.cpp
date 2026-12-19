@@ -27,10 +27,11 @@ void Palette::Update()
 
 void Palette::Render(HDC hdc)
 {
+	constexpr float SELECT_SCALE = 1.3f; // 고른 색은 살~짝 크게
+
 	for (size_t i = 0; i < m_colors.size(); ++i)
 	{
-		// 고른 색은 살~짝 크게
-		float size = (i == m_select) ? BUTTON_SIZE * 1.3f : BUTTON_SIZE;
+		float size = (i == m_select) ? BUTTON_SIZE * SELECT_SCALE : BUTTON_SIZE;
 		HBRUSH brush = ::CreateSolidBrush(m_colors[i]);
 		HBRUSH oldBrush = (HBRUSH)::SelectObject(hdc, brush);
 		Utils::DrawEllipse(hdc, GetButtonPos(i), { size, size });

@@ -347,12 +347,9 @@ void DiscordIconPattern::FacePlayer()
 	m_hand->SetFlip(m_facing != baseFacing);
 
 	// 오른쪽을 볼 때는 0도, 왼쪽을 볼 때는 180도를 기준으로 플레이어까지 남은 각도
-	float deg = std::atan2(toPlayer.y, toPlayer.x) * (180.f / PI);
-	if (m_facing < 0.f)
-		deg -= 180.f;
-	if (deg < -180.f)
-		deg += 360.f;
-	m_hand->SetAngle(deg);
+	// (왼쪽을 볼 때는 방향을 뒤집어서 재면 180도를 뺀 각도가 바로 나온다)
+	Vec2 aim = (m_facing < 0.f) ? -toPlayer : toPlayer;
+	m_hand->SetAngle(RadToDeg(aim.Angle()));
 }
 
 // 탕! 총알을 쏘고 반동으로 손이 살짝 뒤로 튀었다가 제자리로 돌아온다
@@ -366,7 +363,7 @@ void DiscordIconPattern::Fire()
 
 	DiscordBullet* bullet = m_scene->AddObject<DiscordBullet>(Layer::EnemyBullet);
 	int texture = PickExceptLast(DiscordBullet::TEXTURE_COUNT, m_lastBullet); // 바로 전에 쏜 메시지는 빼고 고른다
-	bullet->Setup(texture, GetMuzzlePos(), m_aimDir * BULLET_SPEED, GetFloorY());
+	bullet->Setup(texture, GetMuzzlePos(), m_aimDir * BULLET_SPEED, GET_SINGLE(COMManager)->GetFloorY());
 	m_bullets.push_back(bullet);
 
 	m_hand->SetPos(m_aimPos - m_aimDir * RECOIL);
@@ -387,12 +384,6 @@ Vec2 DiscordIconPattern::GetMuzzlePos() const
 	Vec2 size = m_hand->GetSize();
 	Vec2 offset = { size.x * MUZZLE_X_RATIO * m_facing, size.y * MUZZLE_Y_RATIO };
 	return m_hand->GetPos() + offset.Rotated(DegToRad(m_hand->GetAngle()));
-}
-
-// 플레이어가 서는 바닥 (작업 표시줄 위)
-float DiscordIconPattern::GetFloorY() const
-{
-	return WINDOW_HEIGHT - GET_SINGLE(COMManager)->GetABMHeight();
 }
 
 // 조준선: 총구에서 총알이 박힐 바닥까지 점선을 긋는다. 고정되면 빨갛게 깜빡인다
@@ -421,7 +412,7 @@ void DiscordIconPattern::Render(HDC hdc)
 		return; // 방향이 없으면 점이 한 자리에서 끝없이 찍힌다
 
 	// 화면 밖으로 나가거나 바닥에 닿으면 멈춘다 (위로 겨눠도 끝난다)
-	float floorY = GetFloorY();
+	float floorY = GET_SINGLE(COMManager)->GetFloorY();
 	Vec2 dot = GetMuzzlePos();
 	while (dot.y < floorY && dot.y > 0.f && dot.x > 0.f && dot.x < WINDOW_WIDTH)
 	{

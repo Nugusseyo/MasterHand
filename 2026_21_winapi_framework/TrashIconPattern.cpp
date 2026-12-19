@@ -18,7 +18,7 @@ void TrashIconPattern::OnStart()
 	// 자기 쪽 화면 끝에서 시작해서 반대쪽 화면 끝까지 간다 (손이 아니라 휴지통 위치 기준)
 	m_dir = m_hand->IsRight() ? -1.f : 1.f;
 	m_startX = (m_dir > 0.f) ? 0.f : (float)WINDOW_WIDTH;
-	m_endX = (m_dir > 0.f) ? (float)WINDOW_WIDTH : 0.f;
+	m_endX = WINDOW_WIDTH - m_startX;
 	m_otherSide = false;
 	m_step = Step::Grab;
 }
@@ -117,7 +117,7 @@ void TrashIconPattern::Shake()
 	}
 	// 0 → 1 → 0 으로 한 번만 (sin 반 바퀴)
 	float progress = 1.f - m_timer / SHAKE_TIME;
-	float wave = std::sin(progress * DegToRad(180.f));
+	float wave = std::sin(progress * PI);
 	m_hand->SetPos(m_anchor + Vec2{ 0.f, wave * SHAKE_DOWN });
 	m_hand->SetGrabAngle(m_tilt + wave * SHAKE_ANGLE * m_facing);
 

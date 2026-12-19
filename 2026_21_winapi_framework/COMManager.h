@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <shlobj.h>
 #include <exdisp.h>
 #include <shlwapi.h>
@@ -21,6 +21,7 @@ public:
 	vector<IconData>& GetIconData() { return m_iconData; }
 	RECT GetABMRect() { return m_abmRect; }
 	float GetABMHeight() { return m_abmRect.bottom - m_abmRect.top; }
+	float GetFloorY() { return WINDOW_HEIGHT - GetABMHeight(); } // 박민성 추가: 플레이어가 서는 바닥 (작업 표시줄 위)
 	int FindIcon(const wstring& name) const;
 	const wchar_t* GetFallbackIcon(const wstring& name) const;
 	void MinimizeAllWindows();

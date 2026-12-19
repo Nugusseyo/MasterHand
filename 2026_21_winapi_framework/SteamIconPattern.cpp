@@ -52,7 +52,7 @@ void SteamIconPattern::Play()
 // (소용돌이는 Play에서 계속 켜 두니 여기서는 안 고른다)
 void SteamIconPattern::PlayNext()
 {
-	constexpr float INTERVAL_SHRINK = 0.90f; // 한 번 나올 때마다 간격이 85%로
+	constexpr float INTERVAL_SHRINK = 0.90f;
 	constexpr float MIN_INTERVAL = 1.2f;
 
 	m_spawnTimer = m_interval;

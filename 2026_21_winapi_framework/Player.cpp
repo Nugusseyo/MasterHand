@@ -60,14 +60,23 @@ float Player::Move()
 	float dirX = 0.f;
 	if (GET_KEY(m_keyLeft)) dirX -= 1.f;
 	if (GET_KEY(m_keyRight)) dirX += 1.f;
-
-	Vec2 pos = GetPos();
-	pos.x += dirX * MOVE_SPEED * fDT;
-
-	float halfX = GetSize().x / 2.f;
-	pos.x = std::clamp(pos.x, halfX, WINDOW_WIDTH - halfX);
-	SetPos(pos);
+	MoveX(dirX * MOVE_SPEED * fDT);
 	return dirX;
+}
+
+// x로 움직이되 화면 밖으로는 못 나가게 (걷기, 대쉬가 같이 쓴다)
+void Player::MoveX(float distance)
+{
+	Vec2 pos = GetPos();
+	float halfX = GetSize().x / 2.f;
+	pos.x = std::clamp(pos.x + distance, halfX, WINDOW_WIDTH - halfX);
+	SetPos(pos);
+}
+
+// 바라보는 쪽 (+1 오른쪽, -1 왼쪽)
+float Player::GetFacing() const
+{
+	return m_animator->GetFlipX() ? -1.f : 1.f;
 }
 
 void Player::Jump(bool onGround)
@@ -86,10 +95,7 @@ void Player::StartDash(float dirX)
 	if (!GET_KEYDOWN(m_keyDash) || m_dashCooldown > 0.f || !m_canDash)
 		return;
 
-	if (dirX != 0.f)
-		m_dashDir = dirX;
-	else
-		m_dashDir = m_animator->GetFlipX() ? -1.f : 1.f;
+	m_dashDir = (dirX != 0.f) ? dirX : GetFacing(); // 방향키를 안 누르고 있으면 바라보는 쪽으로
 
 	m_dashTimer = DASH_TIME;
 	m_dashCooldown = DASH_COOLDOWN;
@@ -104,13 +110,7 @@ void Player::StartDash(float dirX)
 void Player::UpdateDash()
 {
 	constexpr float DASH_SPEED = 1150.f;
-	Vec2 pos = GetPos();
-	pos.x += m_dashDir * DASH_SPEED * fDT;
-
-	// 밖으로 못나가게 clamp
-	float halfX = GetSize().x / 2.f;
-	pos.x = std::clamp(pos.x, halfX, WINDOW_WIDTH - halfX);
-	SetPos(pos);
+	MoveX(m_dashDir * DASH_SPEED * fDT);
 
 	m_dashTimer -= fDT;
 	if (m_dashTimer <= 0.f)
@@ -119,8 +119,8 @@ void Player::UpdateDash()
 
 void Player::UpdateAnimation(float dirX)
 {
-	if (dirX < 0.f) m_animator->SetFlipX(true);
-	if (dirX > 0.f) m_animator->SetFlipX(false);
+	if (dirX != 0.f)
+		m_animator->SetFlipX(dirX < 0.f);
 	if (m_animator->GetCurrent() == m_animator->FindAnimation(L"Hit") && !m_animator->IsFinished())
 		return;
 	m_animator->Play(dirX != 0.f ? L"Walk" : L"Idle");
@@ -176,7 +176,7 @@ void Player::Punch()
 	float range = BASE_RANGE + RANGE_STEP * step;
 	float time = BASE_TIME + TIME_STEP * step;
 	float size = BASE_SIZE + SIZE_STEP * step;
-	Vec2 dir = { m_animator->GetFlipX() ? -1.f : 1.f, 0.f }; // 바라보는 쪽으로
+	Vec2 dir = { GetFacing(), 0.f }; // 바라보는 쪽으로
 
 	Scene* scene = GET_SINGLE(SceneManager)->GetCurScene();
 	Fist* fist = scene->AddObject<Fist>(Layer::PlayerAttack);

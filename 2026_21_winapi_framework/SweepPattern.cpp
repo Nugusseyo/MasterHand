@@ -99,6 +99,5 @@ float SweepPattern::GetSweepY() const
 {
 	constexpr float SHOW_HEIGHT = 140.f; // 바닥 위로 나오는 높이
 
-	float floorY = WINDOW_HEIGHT - GET_SINGLE(COMManager)->GetABMHeight();
-	return floorY - SHOW_HEIGHT + m_hand->GetSize().y / 2.f;
+	return GET_SINGLE(COMManager)->GetFloorY() - SHOW_HEIGHT + m_hand->GetSize().y / 2.f;
 }

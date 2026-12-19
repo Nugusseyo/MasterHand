@@ -19,7 +19,7 @@ void TrashPaper::Setup(Vec2 pos, Vec2 velocity, float scale, float drag)
 	m_drag = drag;
 	SetSize(Vec2{ (float)m_tex->GetWidth(), (float)m_tex->GetHeight() } * scale); // 콜라이더 반지름도 같이 바뀐다
 	SetPos(pos);
-	SetAngle((float)(std::rand() % 360));
+	SetAngle(Utils::RandRange(0.f, 360.f));
 }
 
 void TrashPaper::Update()

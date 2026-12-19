@@ -25,13 +25,8 @@ void DiscordBullet::Setup(int textureIndex, Vec2 pos, Vec2 velocity, float floor
 	SetPos(pos);
 
 	// 쏜 방향만큼 기울인다. 왼쪽으로 날아가면 글자가 뒤집히지 않게 180도 돌려 둔다
-	Vec2 dir = velocity.Normalized();
-	float deg = std::atan2(dir.y, dir.x) * (180.f / PI);
-	if (deg > 90.f)
-		deg -= 180.f;
-	else if (deg < -90.f)
-		deg += 180.f;
-	SetAngle(deg);
+	Vec2 dir = (velocity.x < 0.f) ? -velocity : velocity;
+	SetAngle(RadToDeg(dir.Angle()));
 }
 
 void DiscordBullet::Update()
