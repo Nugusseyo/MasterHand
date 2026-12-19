@@ -304,6 +304,9 @@
     <ClInclude Include="DiscordIconPattern.h">
       <Filter>PMS</Filter>
     </ClInclude>
+    <ClInclude Include="IconPattern.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
     <ClInclude Include="TrashPaper.h">
       <Filter>PMS</Filter>
     </ClInclude>
@@ -527,6 +530,9 @@
       <Filter>PMS</Filter>
     </ClCompile>
     <ClCompile Include="DiscordIconPattern.cpp">
+      <Filter>PMS</Filter>
+    </ClCompile>
+    <ClCompile Include="IconPattern.cpp">
       <Filter>PMS</Filter>
     </ClCompile>
     <ClCompile Include="TrashPaper.cpp">

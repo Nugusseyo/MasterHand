@@ -1,7 +1,6 @@
 ﻿#include "pch.h"
 #include "DiscordIconPattern.h"
 #include "MasterHand.h"
-#include "MasterHandController.h"
 #include "Scene.h"
 #include "ResourceManager.h"
 #include "Texture.h"
@@ -10,15 +9,16 @@
 #include "DiscordCard.h"
 #include "DiscordBullet.h"
 
+constexpr int COLUMN_COUNT = 2;         // 카드를 까는 칸 수 (대형 계산이 2칸 기준이다)
 constexpr int SWAP_COUNT = 12;          // 대형을 바꾸는 횟수
 constexpr float SHUFFLE_PAUSE = 0.06f;  // 대형을 바꾼 뒤 딱 멈춰 있는 시간 (군무처럼 박자를 끊는다)
 constexpr float LOCK_TIME = 0.3f;       // 조준이 고정된 뒤 쏘기까지 (이때 피한다)
+constexpr float SHOT_INTERVAL = 2.f;    // 한 발 쏘고 다음 발을 쏘기까지
+constexpr float AFTER_SHOT_TIME = 0.5f; // 쏜 뒤 쉬는 시간 (나머지는 조준하는 시간)
 
 void DiscordIconPattern::OnStart()
 {
-	MasterHandController* controller = GET_SINGLE(MasterHandController);
-	controller->Init(m_hand);
-	controller->HandMoveIcon(L"Discord");
+	StartGrab(L"Discord");
 	m_picked = nullptr;
 	m_lastFormation = -1;
 	m_lastBullet = -1;
@@ -96,9 +96,7 @@ void DiscordIconPattern::Grab()
 {
 	constexpr float SHOW_TIME = 1.8f; // 정답을 알려주는 시간
 
-	MasterHandController* controller = GET_SINGLE(MasterHandController);
-	controller->Update();
-	if (controller->IsPlaying())
+	if (!UpdateGrab())
 		return;
 	SpawnCards();
 	m_anchor = m_hand->GetPos();
@@ -109,7 +107,6 @@ void DiscordIconPattern::Grab()
 // 화면 가운데에 2줄로 깔고, 그중 한 장만 정답이다. 정답 카드는 초록 테두리로 두근거린다
 void DiscordIconPattern::SpawnCards()
 {
-	constexpr int COLUMN_COUNT = 2;
 	constexpr float GAP = 24.f;              // 카드 사이 간격
 	constexpr float CENTER_Y_RATIO = 0.55f;  // 카드 묶음의 가운데 높이 (화면 높이 비율)
 
@@ -149,21 +146,16 @@ void DiscordIconPattern::StartShuffle()
 	constexpr float SLOW_MOVE_TIME = 0.24f; // 첫 대형 이동 시간
 	constexpr float FAST_MOVE_TIME = 0.12f; // 마지막 대형 이동 시간
 
-	// 대형: 지금 i번 자리에 있는 카드가 갈 자리 (자리 번호는 위에서부터 [0 1] [2 3] [4 5] [6 7])
-	// cross가 true면 카드끼리 서로 가로질러 가서, 앞/뒤로 나눠 지나가게 한다
-	struct Formation { int dest[CARD_COUNT]; bool cross; };
-	static constexpr Formation FORMATIONS[] =
-	{
-		{ { 1, 3, 0, 5, 2, 7, 4, 6 }, false }, // 바깥 테두리를 따라 시계 방향으로 한 칸
-		{ { 2, 0, 4, 1, 6, 3, 7, 5 }, false }, // 바깥 테두리를 따라 반시계 방향으로 한 칸
-		{ { 1, 3, 0, 2, 6, 4, 7, 5 }, false }, // 위 4장은 시계, 아래 4장은 반시계로 돈다
-		{ { 2, 0, 3, 1, 5, 7, 4, 6 }, false }, // 위 4장은 반시계, 아래 4장은 시계로 돈다
-		{ { 1, 0, 3, 2, 5, 4, 7, 6 }, true },  // 모든 줄이 좌우를 바꾼다
-		{ { 2, 3, 0, 1, 6, 7, 4, 5 }, true },  // 두 줄씩 위아래를 바꾼다
-	};
-	constexpr int FORMATION_COUNT = (int)std::size(FORMATIONS);
+	// 이번 대형에서 i번 자리 카드가 갈 자리를 계산한다 (바로 전 대형은 빼고 고른다)
+	Formation formation = (Formation)PickExceptLast((int)Formation::END, m_lastFormation);
+	int dest[CARD_COUNT] = {};
+	for (int i = 0; i < CARD_COUNT; ++i)
+		dest[i] = GetDest(formation, i);
 
-	const Formation& formation = FORMATIONS[PickExceptLast(FORMATION_COUNT, m_lastFormation)];
+	// 모든 카드가 두 장씩 서로 자리를 바꾸면 가로질러 가는 대형이라, 앞/뒤로 나눠 지나가게 한다
+	bool cross = true;
+	for (int i = 0; i < CARD_COUNT; ++i)
+		cross = cross && dest[dest[i]] == i;
 
 	// 뒤로 갈수록 빨라진다
 	float t = (float)m_count / (SWAP_COUNT - 1);
@@ -172,9 +164,9 @@ void DiscordIconPattern::StartShuffle()
 	DiscordCard* moved[CARD_COUNT] = {};
 	for (int i = 0; i < CARD_COUNT; ++i)
 	{
-		int to = formation.dest[i];
+		int to = dest[i];
 		int depth = 0;
-		if (formation.cross)
+		if (cross)
 			depth = to > i ? 1 : -1; // 오른쪽/아래로 가는 카드가 앞으로 지나간다
 		m_cards[i]->MoveTo(m_slots[to], m_moveTime, depth);
 		moved[to] = m_cards[i];
@@ -182,6 +174,47 @@ void DiscordIconPattern::StartShuffle()
 	for (int i = 0; i < CARD_COUNT; ++i)
 		m_cards[i] = moved[i];
 	m_timer = m_moveTime + SHUFFLE_PAUSE;
+}
+
+// 대형을 바꿀 때 slot 자리 카드가 갈 자리 (자리 번호 = 줄 × 2 + 칸, 위에서부터 [0 1] [2 3] [4 5] [6 7])
+int DiscordIconPattern::GetDest(Formation formation, int slot)
+{
+	constexpr int BLOCK_ROWS = 2; // 위/아래로 나눈 묶음 하나의 줄 수
+
+	int rowCount = CARD_COUNT / COLUMN_COUNT;
+	int row = slot / COLUMN_COUNT;
+	int col = slot % COLUMN_COUNT;
+	switch (formation)
+	{
+	case Formation::RingCW:  // 바깥 테두리를 따라 시계 방향으로 한 칸
+		return StepRing(row, col, rowCount, 1);
+	case Formation::RingCCW: // 바깥 테두리를 따라 반시계 방향으로 한 칸
+		return StepRing(row, col, rowCount, -1);
+	case Formation::BlockCW:  // 위 4장은 시계, 아래 4장은 반시계로 돈다
+	case Formation::BlockCCW: // 위 4장은 반시계, 아래 4장은 시계로 돈다
+	{
+		int block = row / BLOCK_ROWS;
+		bool clockwise = (block == 0) == (formation == Formation::BlockCW);
+		int local = StepRing(row % BLOCK_ROWS, col, BLOCK_ROWS, clockwise ? 1 : -1);
+		return local + block * BLOCK_ROWS * COLUMN_COUNT;
+	}
+	case Formation::SwapColumn: // 모든 줄이 좌우를 바꾼다
+		return row * COLUMN_COUNT + (COLUMN_COUNT - 1 - col);
+	case Formation::SwapRow:    // 두 줄씩 위아래를 바꾼다 (짝수 줄은 아래로, 홀수 줄은 위로)
+		return (row % 2 == 0 ? row + 1 : row - 1) * COLUMN_COUNT + col;
+	}
+	return slot;
+}
+
+// 2칸짜리 띠를 한 바퀴 도는 순서에서 dir칸 옮긴 자리 (오른쪽 칸은 아래로, 왼쪽 칸은 위로 돌면 시계 방향)
+int DiscordIconPattern::StepRing(int row, int col, int rowCount, int dir)
+{
+	int length = rowCount * COLUMN_COUNT; // 띠를 한 바퀴 도는 자리 수
+	int order = (col == COLUMN_COUNT - 1) ? row : length - 1 - row;
+	order = (order + dir + length) % length;
+	if (order < rowCount)
+		return order * COLUMN_COUNT + (COLUMN_COUNT - 1); // 오른쪽 칸
+	return (length - 1 - order) * COLUMN_COUNT;           // 왼쪽 칸
 }
 
 // 대형이 바뀌는 박자에 맞춰 손이 지휘하듯 까딱인다
@@ -267,8 +300,7 @@ void DiscordIconPattern::EndReveal()
 
 void DiscordIconPattern::StartAim()
 {
-	constexpr float AIM_TIME = 1.5f; // 플레이어를 따라 조준하는 시간 (마지막 LOCK_TIME은 고정). 쏜 뒤 쉬는 시간과 합쳐 약 2초 간격
-	m_timer = AIM_TIME;
+	m_timer = SHOT_INTERVAL - AFTER_SHOT_TIME; // 플레이어를 따라 조준하는 시간 (마지막 LOCK_TIME은 고정)
 	m_step = Step::Aim;
 }
 
@@ -313,7 +345,6 @@ void DiscordIconPattern::Fire()
 	constexpr float RECOIL_TIME = 0.12f;
 	constexpr float SHAKE_TIME = 0.12f;
 	constexpr float SHAKE_POWER = 6.f;
-	constexpr float AFTER_SHOT_TIME = 0.5f;
 
 	DiscordBullet* bullet = m_scene->AddObject<DiscordBullet>(Layer::EnemyBullet);
 	int texture = PickExceptLast(DiscordBullet::TEXTURE_COUNT, m_lastBullet); // 바로 전에 쏜 메시지는 빼고 고른다

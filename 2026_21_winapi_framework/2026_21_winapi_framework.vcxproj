@@ -217,6 +217,7 @@
     <ClInclude Include="DiscordBullet.h" />
     <ClInclude Include="DiscordCard.h" />
     <ClInclude Include="DiscordIconPattern.h" />
+    <ClInclude Include="IconPattern.h" />
     <ClInclude Include="TrashPaper.h" />
     <ClInclude Include="UI.h" />
     <ClInclude Include="HealthBar.h" />
@@ -296,6 +297,7 @@
     <ClCompile Include="DiscordBullet.cpp" />
     <ClCompile Include="DiscordCard.cpp" />
     <ClCompile Include="DiscordIconPattern.cpp" />
+    <ClCompile Include="IconPattern.cpp" />
     <ClCompile Include="TrashPaper.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="Time.cpp" />
