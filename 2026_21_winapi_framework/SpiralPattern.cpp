@@ -3,13 +3,11 @@
 #include "Scene.h"
 #include "IconBullet.h"
 #include "MasterHand.h"
-#include "BossManager.h"
 #include "ResourceManager.h"
 #include "COMManager.h"
 
 void SpiralPattern::OnStart()
 {
-	m_hand = PickIdleHand();
 	m_fireTimer = 0.f;
 	m_angle = 0.f;
 	m_iconIndex = 0;
@@ -31,10 +29,6 @@ void SpiralPattern::OnUpdate()
 
 void SpiralPattern::Fire()
 {
-	if (!IsIdle(m_hand))
-		m_hand = PickIdleHand();
-	if (m_hand == nullptr)
-		return;
 	int iconCount = (int)GET_SINGLE(COMManager)->GetIconData().size();
 	bool useFallback = iconCount == 0;
 	if (useFallback)
@@ -49,24 +43,4 @@ void SpiralPattern::Fire()
 		bullet->Setup(tex, m_hand->GetPos(), dir * BULLET_SPEED);
 	}
 	m_angle = std::fmod(m_angle + TURN_ANGLE, 360.f);
-}
-
-MasterHand* SpiralPattern::PickIdleHand()
-{
-	MasterHand* left = GET_SINGLE(BossManager)->GetLeftHand();
-	MasterHand* right = GET_SINGLE(BossManager)->GetRightHand();
-	bool leftIdle = IsIdle(left);
-	bool rightIdle = IsIdle(right);
-	if (leftIdle && rightIdle)
-		return std::rand() % 2 == 0 ? left : right;
-	if (leftIdle)
-		return left;
-	if (rightIdle)
-		return right;
-	return nullptr;
-}
-
-bool SpiralPattern::IsIdle(MasterHand* hand)
-{
-	return hand != nullptr && hand->GetAnim() == HandAnim::Idle;
 }

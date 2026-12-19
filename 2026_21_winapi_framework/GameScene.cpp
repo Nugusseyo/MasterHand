@@ -23,12 +23,8 @@ void GameScene::OnUpdate()
 		GET_SINGLE(SceneManager)->LoadScene(L"MasterHandTest");
 	if (GET_KEYDOWN(Key::G))
 		GET_SINGLE(Core)->GlitchScreen(GLITCH_TIME);
-	if (GET_KEYDOWN(Key::NUM0))
-		GET_SINGLE(SteamPatternManager)->ToggleTest();
 	if (GET_KEYDOWN(Key::NUM3))
 		GET_SINGLE(BossManager)->StartSearchPattern();
-	if (GET_KEYDOWN(Key::NUM4))
-		GET_SINGLE(SteamPatternManager)->Execute(SteamPatternType::Spiral);
 	if (GET_KEYDOWN(Key::NUM6))
 		GET_SINGLE(SteamPatternManager)->Execute(SteamPatternType::Geometry);
 	if (GET_KEYDOWN(Key::NUM7))

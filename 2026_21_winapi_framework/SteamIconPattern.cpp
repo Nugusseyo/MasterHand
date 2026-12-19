@@ -59,7 +59,7 @@ void SteamIconPattern::PlayNext()
 	if (m_remaining.empty())
 		return;
 	int index = std::rand() % m_remaining.size();
-	GET_SINGLE(SteamPatternManager)->Execute(m_remaining[index]);
+	GET_SINGLE(SteamPatternManager)->Execute(m_remaining[index], m_hand);
 	m_remaining.erase(m_remaining.begin() + index);
 }
 
