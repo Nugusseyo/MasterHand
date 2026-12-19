@@ -10,13 +10,18 @@ DiscordBullet::DiscordBullet()
 	AddComponent<BoxCollider>()->SetTrigger(true); // 기울어져 있으면 OBB로 맞는다
 }
 
-void DiscordBullet::Setup(Vec2 pos, Vec2 velocity, float floorY)
+void DiscordBullet::Setup(int textureIndex, Vec2 pos, Vec2 velocity, float floorY)
 {
-	m_tex = GET_SINGLE(ResourceManager)->GetTexture(L"Discord_Bullet");
+	constexpr float SIZE_SCALE = 1.25f; // 캡처 원래 크기보다 얼마나 크게 쏠지
+
+	m_tex = GET_SINGLE(ResourceManager)->GetTexture(L"Discord_Bullet_" + std::to_wstring(textureIndex));
 	m_velocity = velocity;
 	m_floorY = floorY;
 	m_stuck = false;
-	SetSize({ (float)m_tex->GetWidth(), (float)m_tex->GetHeight() }); // 콜라이더 크기도 같이 정해진다
+
+	// 캡처 원래 크기에 화면 배율을 곱한다 (콜라이더 크기도 같이 정해진다)
+	float scale = (float)::GetDpiForSystem() / DESKTOP_DPI * SIZE_SCALE;
+	SetSize({ m_tex->GetWidth() * scale, m_tex->GetHeight() * scale });
 	SetPos(pos);
 
 	// 쏜 방향만큼 기울인다. 왼쪽으로 날아가면 글자가 뒤집히지 않게 180도 돌려 둔다

@@ -32,6 +32,7 @@ private:
     void ClearBullets();
     void Return();
     bool Tick(); // 타이머를 줄이고 다 됐으면 true
+    static int PickExceptLast(int count, int& last);
 private:
     enum class Step { Grab, Show, Cover, Shuffle, Choose, PickReveal, RevealAll, Aim, AfterShot, Return };
     static constexpr int CARD_COUNT = 8;
@@ -44,9 +45,10 @@ private:
     Vec2 m_anchor = {};       // 섞는 동안 손이 지휘하듯 까딱이는 기준 위치
     Vec2 m_aimPos = {};       // 총 쏠 때 손이 서 있는 제자리 (반동 뒤 돌아올 곳)
     Vec2 m_aimDir = {};       // 총알이 날아갈 방향
-    float m_facing = 1.f;     // 총구 방향 (+1 오른쪽, -1 왼쪽)
+    float m_facing = 1.f;     // 총구가 보는 쪽 (+1 오른쪽, -1 왼쪽). 손은 여기서 플레이어 쪽으로 더 기운다
     float m_timer = 0.f;
     float m_moveTime = 0.f;   // 이번 대형 이동에 걸리는 시간 (뒤로 갈수록 빨라진다)
     int m_count = 0;          // 섞은 횟수, 쏜 횟수
     int m_lastFormation = -1; // 바로 전에 쓴 대형 (같은 대형이 연달아 나오지 않게)
+    int m_lastBullet = -1;    // 바로 전에 쏜 메시지 (같은 메시지가 연달아 나오지 않게)
 };

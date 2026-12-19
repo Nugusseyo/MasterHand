@@ -14,6 +14,7 @@ private:
     void Wait();
     void Sweep();
     void Return();
+    void SetHitLower(float lower);
     float GetSweepY() const;
 private:
     enum class Step { Ready, Wait, Sweep, Return };

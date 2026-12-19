@@ -75,11 +75,32 @@ void Animation::Render(HDC hdc)
 	int sy = (int)(m_lt.y + m_step.y * m_frameIndex);
 	int sw = (int)m_size.x;
 	int sh = (int)m_size.y;
+	// 박민성 추가: 오브젝트가 기울어져 있으면 돌려서 그린다 (각도가 0이면 아래 원래 방식 그대로)
+	if (owner->GetAngle() != 0.f)
+	{
+		RenderRotated(hdc, sx, sy, sw, sh, isFlip);
+		return;
+	}
 	if (isFlip)
 		sx = m_tex->GetWidth() -( sx + sw);
 	RECT r = Utils::MakeRect(owner->GetPos(), owner->GetSize());
 	::TransparentBlt(hdc, r.left, r.top, r.right - r.left, r.bottom - r.top,
 		m_tex->GetTextureDC(isFlip), sx, sy, sw, sh, RGB(255, 0, 255));
+}
+
+// 박민성 추가: PlgBlt로 오브젝트 각도만큼 돌려 그린다. 좌우 반전은 꼭짓점 순서를 바꿔서 한다 (마스크는 원본 그대로 쓴다)
+void Animation::RenderRotated(HDC hdc, int sx, int sy, int sw, int sh, bool flip)
+{
+	Object* owner = m_animator->GetOwner();
+	float rad = DegToRad(owner->GetAngle());
+	Vec2 pos = owner->GetPos();
+	Vec2 half = owner->GetSize() / 2.f;
+	float left = flip ? half.x : -half.x; // 반전이면 원본의 왼쪽 끝이 오른쪽에 온다
+	Vec2 lt = pos + Vec2{ left, -half.y }.Rotated(rad);
+	Vec2 rt = pos + Vec2{ -left, -half.y }.Rotated(rad);
+	Vec2 lb = pos + Vec2{ left, half.y }.Rotated(rad);
+	POINT points[3] = { {(LONG)lt.x, (LONG)lt.y}, {(LONG)rt.x, (LONG)rt.y}, {(LONG)lb.x, (LONG)lb.y} };
+	::PlgBlt(hdc, points, m_tex->GetTextureDC(), sx, sy, sw, sh, m_tex->GetMask(), sx, sy);
 }
 
 

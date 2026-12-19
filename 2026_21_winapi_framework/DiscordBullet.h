@@ -13,7 +13,9 @@ public:
     void Render(HDC hdc) override;
     void OnCollisionEnter(Collider* other) override;
     void OnCollisionStay(Collider* other) override;
-    void Setup(Vec2 pos, Vec2 velocity, float floorY);
+    void Setup(int textureIndex, Vec2 pos, Vec2 velocity, float floorY);
+public:
+    static constexpr int TEXTURE_COUNT = 9; // 쏘는 메시지 캡처 가짓수 (ResourceManager에서도 씀)
 private:
     void Stick(Vec2 tip, Vec2 dir);
     void HitPlayer(Collider* other);
