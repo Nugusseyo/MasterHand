@@ -10,6 +10,7 @@
 #include "SteamIconPattern.h"
 #include "TrashIconPattern.h"
 #include "ChromeIconPattern.h"
+#include "DiscordIconPattern.h"
 #include "MasterHandController.h"
 
 
@@ -65,7 +66,8 @@ void BossManager::RegisterPatterns()
 	AddPattern<SweepPattern>(0, 3);
 	AddIconPattern<SteamIconPattern>(1, 1); // 몇 페이즈인지는 미정 (테스트로 0)
 	AddIconPattern<TrashIconPattern>(2, 3); // 몇 페이즈인지는 미정 (테스트로 1)
-	AddIconPattern<ChromeIconPattern>(0, 7); // 몇 페이즈인지는 미정
+	AddIconPattern<ChromeIconPattern>(3, 7); // 몇 페이즈인지는 미정
+	AddIconPattern<DiscordIconPattern>(0, 9); // 몇 페이즈인지는 미정 (비어 있는 칸이 3페이즈뿐)
 
 	m_searchPattern = std::make_unique<SearchPattern>();
 	m_searchPattern->SetScene(m_scene);
@@ -202,7 +204,7 @@ void BossManager::DamageBoss(int damage)
 	m_rightHand->SetHp(m_rightHand->GetHp() - damage);
 }
 
-// 몫이 클수록 잘 뽑힌다 (몫 1과 2면 33% : 67%)
+
 BossPattern* BossManager::PickByWeight(const vector<BossPattern*>& candidates) const
 {
 	int total = 0;

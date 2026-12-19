@@ -172,24 +172,23 @@ void TrashIconPattern::StartWindUp()
 }
 
 // 한 번에 탁! 손을 앞아래로 휙 내리면서 작은 종이를 축하 종이가루처럼 터뜨린다
-// (팀원 ConfettiManager처럼 아주 빠르게 쏘고 공기저항으로 금방 느려져서 팔랑팔랑 떨어진다)
 void TrashIconPattern::StartFlick()
 {
 	constexpr int BURST_COUNT = 30;
-	constexpr float MIN_REACH_RATIO = 0.03f;  // 뿌리는 쪽 화면 끝에서 종이가 날아갈 거리 (화면 너비 비율)
+	constexpr float MIN_REACH_RATIO = 0.03f;  // 뿌리는 쪽 화면 끝에서 종이가 날아갈 거리
 	constexpr float MAX_REACH_RATIO = 0.65f;  // 반대쪽에서 뿌려도 똑같이 65%까지
-	constexpr float MIN_RISE_RATIO = -0.1f;   // 처음에 위아래로 퍼지는 거리 (화면 높이 비율, - 위쪽)
+	constexpr float MIN_RISE_RATIO = -0.1f;
 	constexpr float MAX_RISE_RATIO = 0.25f;
-	constexpr float MIN_SCALE = 0.25f;      // 흩뿌리는 종이는 순회 종이보다 작고 크기도 섞는다
+	constexpr float MIN_SCALE = 0.25f;
 	constexpr float MAX_SCALE = 0.45f;
 	constexpr float BURST_DRAG = 2.f;
-	constexpr float FLICK_PUSH = 50.f;  // 앞으로 휙 내미는 거리
-	constexpr float FLICK_DOWN = 30.f;  // 아래로 휙 내리는 거리
+	constexpr float FLICK_PUSH = 50.f; // 앞으로 휙 내미는 거리
+	constexpr float FLICK_DOWN = 30.f; // 아래로 휙 내리는 거리
 	constexpr float FLICK_MOVE_TIME = 0.08f;
 	constexpr float FLICK_ANGLE = 25.f; // 탁 칠 때 더 기울이는 각도
-	constexpr float FLICK_TIME = 0.5f;  // 탁 친 자세로 있는 시간
+	constexpr float FLICK_TIME = 0.5f; // 탁 친 자세로 있는 시간
 
-	// 공기저항이 d면 속도 v로 쏜 종이는 v / d만큼 가서 멈춘다 → 가고 싶은 거리 × d로 속도를 정한다
+	// 공기저항이 d면 속도 v로 쏜 종이는 v / d만큼 가서 멈춘다 -> 가고 싶은 거리 × d로 속도를 정한다
 	// 거리를 고르게 뽑으니 한가운데로 몰리지 않고 구석부터 65%까지 고르게 퍼진다
 	float edgeX = m_otherSide ? m_endX : m_startX;
 	float fromEdge = std::abs(GetMouthPos().x - edgeX); // 입구가 이미 화면 끝에서 떨어져 있는 거리

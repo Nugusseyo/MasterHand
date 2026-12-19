@@ -292,6 +292,15 @@
     <ClInclude Include="ChromeIconPattern.h">
       <Filter>PMS</Filter>
     </ClInclude>
+    <ClInclude Include="DiscordBullet.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
+    <ClInclude Include="DiscordCard.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
+    <ClInclude Include="DiscordIconPattern.h">
+      <Filter>PMS</Filter>
+    </ClInclude>
     <ClInclude Include="TrashPaper.h">
       <Filter>PMS</Filter>
     </ClInclude>
@@ -503,6 +512,15 @@
       <Filter>PMS</Filter>
     </ClCompile>
     <ClCompile Include="ChromeIconPattern.cpp">
+      <Filter>PMS</Filter>
+    </ClCompile>
+    <ClCompile Include="DiscordBullet.cpp">
+      <Filter>PMS</Filter>
+    </ClCompile>
+    <ClCompile Include="DiscordCard.cpp">
+      <Filter>PMS</Filter>
+    </ClCompile>
+    <ClCompile Include="DiscordIconPattern.cpp">
       <Filter>PMS</Filter>
     </ClCompile>
     <ClCompile Include="TrashPaper.cpp">

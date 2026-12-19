@@ -35,13 +35,14 @@ void SweepPattern::OnUpdate()
 }
 
 // 자기 쪽 화면 끝으로 가서 손을 살짝만 보여준다 (어느 쪽에서 오는지 알려주기)
+
 void SweepPattern::Ready()
 {
 	constexpr float READY_TIME = 0.35f;
 	constexpr float PEEK_RATIO = 0.3f; // 화면 안으로 보이는 손 너비의 비율
 
 	float width = m_hand->GetSize().x;
-	float edgeX = (m_dir > 0.f) ? 0.f : (float)WINDOW_WIDTH; // 출발하는 쪽 화면 끝
+	float edgeX = (m_dir > 0.f) ? 0.f : (float)WINDOW_WIDTH;
 	float startX = edgeX + m_dir * (width * PEEK_RATIO - width / 2.f);
 	m_hand->MoveTo({ startX, GetSweepY() }, READY_TIME);
 	m_step = Step::Ready;

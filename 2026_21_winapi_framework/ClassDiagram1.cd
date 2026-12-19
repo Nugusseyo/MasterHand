@@ -1,0 +1,606 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="Core" Collapsed="true">
+    <Position X="53.5" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>IGiABEAAADEAAoWAQRAIAAAAsAAgioAgEAFDAEAgAIA=</HashCode>
+      <FileName>Core.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Window" Collapsed="true">
+    <Position X="50" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>gAgACAAIACAAAAABAAAAAAAkBQAEAEAAgQAASAQAAAI=</HashCode>
+      <FileName>Window.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="AlarmManager" Collapsed="true">
+    <Position X="50" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAABAAAAAAAAAAAAEAIAAAABCABAAAAA=</HashCode>
+      <FileName>AlarmManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="CollisionManager" Collapsed="true">
+    <Position X="57" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAUBEAAAAICBBAAAgAAACAAAAEABgAAIABBAgABAEIA=</HashCode>
+      <FileName>CollisionManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Input" Collapsed="true">
+    <Position X="50" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQBEEAAAAgAAAAAAAAAAAQAMAAgAAACEAAAAAAAAAA=</HashCode>
+      <FileName>Input.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="MasterHandAppearManager" Collapsed="true">
+    <Position X="51.75" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>gBQEAQAACCAAhEAEAAAAACAgAAAAIQQEQZZCABIAAIA=</HashCode>
+      <FileName>MasterHandAppearManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="MasterHandController" Collapsed="true">
+    <Position X="55.25" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>ABQIAAQQSAAAAEAAAAAAAAAIAAQAAIAkAAJCEBAEAAA=</HashCode>
+      <FileName>MasterHandController.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ConfettiManager" Collapsed="true">
+    <Position X="51.75" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>CEQAAAAAAACABAAAQxAAAAAAAAAEAAAAAhhgCBAAAAA=</HashCode>
+      <FileName>ConfettiManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ClapManager" Collapsed="true">
+    <Position X="55.25" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQSRMCAACQQAEgECAAqJgAAIAQIMAgAgBBgADIMAAM=</HashCode>
+      <FileName>ClapManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ResourceManager" Collapsed="true">
+    <Position X="57" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQEAACCBAAAAAIAAAAAEAAIgCgAAAAAEABiQBABAAg=</HashCode>
+      <FileName>ResourceManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="SceneManager" Collapsed="true">
+    <Position X="50" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAAAAgAAAAAAAAACCAAAQAAQAAAAABFCEBAIAAA=</HashCode>
+      <FileName>SceneManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="SoundManager" Collapsed="true">
+    <Position X="51.75" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AgQAgAgAEAAAAQCAACUAAEACAACoIAAA4ABCABAAAUA=</HashCode>
+      <FileName>SoundManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Time" Collapsed="true">
+    <Position X="57" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>QASgAAAAgAEABCAAIAAACBAAAACABAABJBQCAgACAAA=</HashCode>
+      <FileName>Time.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Bullet" Collapsed="true">
+    <Position X="2.5" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAAEAAAAAAAAAAAAAAIAAAAAAAQIABAAAAAQAAA=</HashCode>
+      <FileName>Bullet.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Enemy" Collapsed="true">
+    <Position X="7" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAgAAAgAAIAAgAAQgAIAAAABAIBAIABAIAAAAAAA=</HashCode>
+      <FileName>Enemy.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Formation" Collapsed="true">
+    <Position X="11.5" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAYAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Formation.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="MasterHand" Collapsed="true">
+    <Position X="18.25" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>QAQACR4AAAIQCAEAK8ACBAEAAIB9GIEuGJAAhEAAAAA=</HashCode>
+      <FileName>MasterHand.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="MasterHandAsset" Collapsed="true">
+    <Position X="53.5" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAYBQIAAAAAEAFAQBgEAICEAACAAkAEAAA=</HashCode>
+      <FileName>MasterHandAsset.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Object" Collapsed="true">
+    <Position X="25" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>RMREEAQEAwAIEACgEAIMFAgQEADAABAMABAEAIIAAAQ=</HashCode>
+      <FileName>Object.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Player" Collapsed="true">
+    <Position X="29.5" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>SIQICRgAQrAAAgQAEAAMAAQIAAJAoBgAAAAAgQIgAAA=</HashCode>
+      <FileName>Player.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Splash" Collapsed="true">
+    <Position X="36.25" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAAAIAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Splash.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="GameScene" Collapsed="true">
+    <Position X="5" Y="11.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAgAAAAAAAAAAAAAAEAABAAAAAAAAAAAACIAEAAAA=</HashCode>
+      <FileName>GameScene.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="MasterHandTestScene" Collapsed="true">
+    <Position X="7.25" Y="11.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>IgABAAAAAAAIAAAAAAQAAABAAAAAQAAAAAACIAEIAAA=</HashCode>
+      <FileName>MasterHandTestScene.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Scene" Collapsed="true">
+    <Position X="3.75" Y="10.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAAAAwAAAAAAgAAAAABARAAAAAAgABEiIBEIAAA=</HashCode>
+      <FileName>Scene.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TitleScene" Collapsed="true">
+    <Position X="0.5" Y="11.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACIAEAAAA=</HashCode>
+      <FileName>TitleScene.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Texture" Collapsed="true">
+    <Position X="55.25" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAgAAAAAAAgqQAAAAAAABAAQEAAKAAAAIgAEgAAAA=</HashCode>
+      <FileName>Texture.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Component" Collapsed="true">
+    <Position X="13.75" Y="10.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQgAAAIAoAAAAAAAAAAAAAAAAAAAAAAABBgAACAAAA=</HashCode>
+      <FileName>Component.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Animation" Collapsed="true">
+    <Position X="51.75" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAARAAAAIARhAAgEAAAAAAAAAEAAAADBYBAAYYAAQ=</HashCode>
+      <FileName>Animation.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Animator" Collapsed="true">
+    <Position X="15" Y="11.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AASAACAAAAhQAAABAAAAAAAAAAACAAAAhBAQAAIAAAA=</HashCode>
+      <FileName>Animator.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Rigidbody" Collapsed="true">
+    <Position X="17.25" Y="11.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AABAAIUkSoAARAgoEAAAAAAUgAggAEQgBAAACAAAAAE=</HashCode>
+      <FileName>Rigidbody.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="BoxCollider" Collapsed="true">
+    <Position X="10.5" Y="13.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAACAAAAAAAAAACAAAAAAAAAAAAIAAAA=</HashCode>
+      <FileName>BoxCollider.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="CircleCollider" Collapsed="true">
+    <Position X="12.75" Y="13.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAIAAAAAAAAAAAgAAAAAAAAAAAAAAgAAAA=</HashCode>
+      <FileName>CircleCollider.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Collider" Collapsed="true">
+    <Position X="11.5" Y="11.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>UAgAIAAAAAAAAAIAgAAAAAAAIAABIAUQBBGAACYAAAA=</HashCode>
+      <FileName>Collider.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="UI" Collapsed="true">
+    <Position X="13.75" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>UI.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="HealthBar" Collapsed="true">
+    <Position X="13.75" Y="3.25" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>EAAAACAAAAACIAAAAEAACCAAAAAAAAAAABAAQAAAAAA=</HashCode>
+      <FileName>HealthBar.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="GDISelector" Collapsed="true">
+    <Position X="55.25" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AIAAAAAAAAAAIgAAAIAAAAAAABAAAAAAAAAgAAAAAAI=</HashCode>
+      <FileName>GDISelector.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="IconData" Collapsed="true">
+    <Position X="57" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAACAAAAAAAAAAAAAAAAIAAAEAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>COMManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="COMManager" Collapsed="true">
+    <Position X="50" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAgAQACABAAQAAAAAAAgAAAAAAAAQgAAIBCFBAAAAA=</HashCode>
+      <FileName>COMManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="SteamPattern" Collapsed="true">
+    <Position X="6.25" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>gBSAAAAAACAAABAAEAAEACAAAAAAAAgABBCAAAEAAAg=</HashCode>
+      <FileName>SteamPattern.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="SteamPatternManager" Collapsed="true">
+    <Position X="53.5" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AASAAAAAAAgAAEQAAACEIAAAAAQAACAIABBCEJAAABY=</HashCode>
+      <FileName>SteamPatternManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="SansPattern" Collapsed="true">
+    <Position X="7.5" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>gAAAABEAAAAIEARAEwAABcAAAIAICCAAEBCCIQlIIhA=</HashCode>
+      <FileName>SansPattern.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="AmongUsPattern" Collapsed="true">
+    <Position X="9.75" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAACAAEAAAAAAAAAAAAAAAAAAAAAEAAAA=</HashCode>
+      <FileName>AmongUsPattern.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Bone" Collapsed="true">
+    <Position X="40.75" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAIAAAAAAhABAAAAAAAAAAQAACAIAJAAACBQAgQ=</HashCode>
+      <FileName>Bone.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="AmongUs" Collapsed="true">
+    <Position X="47.5" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AQQAAQAAAAAQAAAAAAIIAAAAIAAAAAAYAAAAAAAAAgA=</HashCode>
+      <FileName>AmongUs.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="BowserPattern" Collapsed="true">
+    <Position X="0.75" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>ABACFAgAAgAgRAAAGYAAIAAAAgAAKKAEAQAAGAEIAAo=</HashCode>
+      <FileName>BowserPattern.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Bowser" Collapsed="true">
+    <Position X="9.25" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAQAACAAAAAAAAAAAgAAAAAAAAAAAQAAAAAAAAAA=</HashCode>
+      <FileName>Bowser.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Fireball" Collapsed="true">
+    <Position X="16" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAAAAAAAAgQAAAADAAAAAAAAQAAIQDAQAAEAAgQ=</HashCode>
+      <FileName>Fireball.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="GeometryPattern" Collapsed="true">
+    <Position X="3" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAEQAgAAAAAAAAAAAAAAAAAAEAAAA=</HashCode>
+      <FileName>GeometryPattern.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="GeometryCube" Collapsed="true">
+    <Position X="22.75" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>ABQCAAAACAAAAgAAAJCAAAAAAAAAAAAIAFAAAgQAEgQ=</HashCode>
+      <FileName>GeometryCube.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="SpiralPattern" Collapsed="true">
+    <Position X="5.25" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAgAEACAAQEAAAEAwAAAAAAgAEBAEAAAAAAIEAAAA=</HashCode>
+      <FileName>SpiralPattern.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="IconBullet" Collapsed="true">
+    <Position X="31.75" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAAACAAAAgAABAAAAAAAAAAAAAQIABAAAAAAAgA=</HashCode>
+      <FileName>IconBullet.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="SearchPattern" Collapsed="true">
+    <Position X="12" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>tCAEAAAEECQBAAAAUESAAABAgPAABAAEgVoCQoFBIQA=</HashCode>
+      <FileName>SearchPattern.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="BouncyBall" Collapsed="true">
+    <Position X="43" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AARCACAACABAAgAAAIACAAAAAAEAAAQIAFAAAAACAgA=</HashCode>
+      <FileName>BouncyBall.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="DinoObstacle" Collapsed="true">
+    <Position X="4.75" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAABCEAAAgAAAAgAAIMAAAEEACIIQBAAhAAAAgQ=</HashCode>
+      <FileName>DinoObstacle.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="BossManager" Collapsed="true">
+    <Position X="53.5" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>EAQpAABAAAAKKgAAAAQHIAAAAYEBUGAAAEBKABiAAAI=</HashCode>
+      <FileName>BossManager.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="BossPattern" Collapsed="true">
+    <Position X="5" Y="7.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQABIAACCAAABABEAQEQAAAAAAAIAAAAAAAAAEAAAg=</HashCode>
+      <FileName>BossPattern.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Canvas" Collapsed="true">
+    <Position X="20.5" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAgAAAAAQAEAIAgAAAAAAAABgAAAAAABgAAAAAgAA=</HashCode>
+      <FileName>Canvas.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="DrawScene" Collapsed="true">
+    <Position X="2.75" Y="11.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAQAACABACEAAAAAABAQBIAAAAAAAAAAACIAFAgAA=</HashCode>
+      <FileName>DrawScene.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Fist" Collapsed="true">
+    <Position X="34" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>ABYAAAAMAQAAAAAAAAAAAAAAAAAAAAgIABAAAACAAAQ=</HashCode>
+      <FileName>Fist.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Palette" Collapsed="true">
+    <Position X="38.5" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>ACQAAAAAAAAAAAAAAAAAAAAAAAAAAACAAFAAAQAAAAA=</HashCode>
+      <FileName>Palette.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="PhotoReveal" Collapsed="true">
+    <Position X="45.25" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAgAAAAAAAAgAAAAAgAAAAADAAAAAAABAAAAAIEAA=</HashCode>
+      <FileName>PhotoReveal.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="SlamPattern" Collapsed="true">
+    <Position X="9.5" Y="8.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAgAAIAgAAAAIAAEAAAAAAAgAACAAEEAAIAEAGAAAE=</HashCode>
+      <FileName>SlamPattern.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="SteamIconPattern" Collapsed="true">
+    <Position X="0.5" Y="8.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>ECAIAAAAAAAAAAEAEAAAAAAAAAABAAAAgAIAEAEAIAA=</HashCode>
+      <FileName>SteamIconPattern.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="SweepPattern" Collapsed="true">
+    <Position X="2.75" Y="8.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAIAAAAAAAAAAAEAEAAAAAgAAAQBAAAAAAIAkAECAAA=</HashCode>
+      <FileName>SweepPattern.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TrashIconPattern" Collapsed="true">
+    <Position X="5" Y="8.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAMYAAABIIAABAAAEAAAIATAQCFBAABQwEKAGAEAAKw=</HashCode>
+      <FileName>TrashIconPattern.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="ChromeIconPattern" Collapsed="true">
+    <Position X="7.25" Y="8.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAIAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAIAEAEAAAA=</HashCode>
+      <FileName>ChromeIconPattern.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TrashPaper" Collapsed="true">
+    <Position X="25" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAAAACAAAAgAAAAAAAAAAAAACAAQIABBAAAAAAhA=</HashCode>
+      <FileName>TrashPaper.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="TraceGuide" Collapsed="true">
+    <Position X="27.25" Y="1.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAgAAgAIAAAAAAAAACAAAAAAAAAAIAAAgBAAACAIAgA=</HashCode>
+      <FileName>TraceGuide.h</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Struct Name="AlarmMessage" Collapsed="true">
+    <Position X="50" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA=</HashCode>
+      <FileName>AlarmStorage.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="Contact" Collapsed="true">
+    <Position X="51.75" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAABAAAAAAAAAAgAQAAAAAAAAA=</HashCode>
+      <FileName>CollisionManager.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="Piece" Collapsed="true">
+    <Position X="57" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAgAAAAAAAIAAAIAAAAAAAAAAAAQAAAAAAAA=</HashCode>
+      <FileName>ConfettiManager.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="SoundInfo" Collapsed="true">
+    <Position X="51.75" Y="6.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAQAAEAAAA=</HashCode>
+      <FileName>SoundManager.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="PunchInfo" Collapsed="true">
+    <Position X="50" Y="6.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAABAAAIACAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Player.cpp</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="PendingObject" Collapsed="true">
+    <Position X="55.25" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAABAAAAAA=</HashCode>
+      <FileName>Scene.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="Vec2" Collapsed="true">
+    <Position X="53.5" Y="6.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAEAAAEAAAAAAAAgAQBACAAAAABAAEDggAAAAAA=</HashCode>
+      <FileName>Vec2.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Struct Name="DrawingStage" Collapsed="true">
+    <Position X="53.5" Y="5.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAACAAAEAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>DrawScene.h</FileName>
+    </TypeIdentifier>
+  </Struct>
+  <Enum Name="Key" Collapsed="true">
+    <Position X="50" Y="8.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>IAACCAz/AAAAQhAAAAAAAAyEAgICoAgiAAAAvv//YQE=</HashCode>
+      <FileName>Input.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="KeyState" Collapsed="true">
+    <Position X="51.75" Y="8.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAEAAAAAAAAAAAQAAAAAAAAICAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Input.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="ColliderType" Collapsed="true">
+    <Position X="51.75" Y="8" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Collider.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="Layer" Collapsed="true">
+    <Position X="53.5" Y="8.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAgAAAAgAAAgAAAAgIAAAgAAAAAAAAAAAAQDAEAA=</HashCode>
+      <FileName>Enums.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="BrushType" Collapsed="true">
+    <Position X="50" Y="8" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAABAACgAIAABBgAAgAQAhgAAAgAgAACCAAQ=</HashCode>
+      <FileName>Enums.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="PenType" Collapsed="true">
+    <Position X="55.25" Y="8.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAAABAAgIAAAAAAAAAgAAAAAAQAAAAABAIAAA=</HashCode>
+      <FileName>Enums.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="FontType" Collapsed="true">
+    <Position X="55.25" Y="8" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAQAAAAAAAAAAAAAAAAAggAAAAAAAAAAAAAwAAA=</HashCode>
+      <FileName>Enums.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="HandAnim" Collapsed="true">
+    <Position X="57" Y="8" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAIAABAACCAAAAAAAAAAAAAgAAAAAgAAAAAAAAAAAA=</HashCode>
+      <FileName>Enums.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="SteamPatternType" Collapsed="true">
+    <Position X="57" Y="8.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAgAAAAAQAAAAAAAAgAAAgAAAAQAAAAAAAAAggAA=</HashCode>
+      <FileName>SteamPatternManager.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="DinoType" Collapsed="true">
+    <Position X="53.5" Y="8" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>BAAAIAAAAAAAAAAAAAAAAAAAgAAAAIAAAAAAAAAAAAA=</HashCode>
+      <FileName>DinoObstacle.h</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Font Name="맑은 고딕" Size="9" />
+</ClassDiagram>

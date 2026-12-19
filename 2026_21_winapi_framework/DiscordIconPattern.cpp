@@ -1,0 +1,402 @@
+﻿#include "pch.h"
+#include "DiscordIconPattern.h"
+#include "MasterHand.h"
+#include "MasterHandController.h"
+#include "Scene.h"
+#include "ResourceManager.h"
+#include "Texture.h"
+#include "COMManager.h"
+#include "Core.h"
+#include "DiscordCard.h"
+#include "DiscordBullet.h"
+
+constexpr int SWAP_COUNT = 12;          // 대형을 바꾸는 횟수
+constexpr float SHUFFLE_PAUSE = 0.06f;  // 대형을 바꾼 뒤 딱 멈춰 있는 시간 (군무처럼 박자를 끊는다)
+constexpr float LOCK_TIME = 0.3f;       // 조준이 고정된 뒤 쏘기까지 (이때 피한다)
+
+void DiscordIconPattern::OnStart()
+{
+	MasterHandController* controller = GET_SINGLE(MasterHandController);
+	controller->Init(m_hand);
+	controller->HandMoveIcon(L"Discord");
+	m_picked = nullptr;
+	m_lastFormation = -1;
+	m_step = Step::Grab;
+}
+
+void DiscordIconPattern::OnUpdate()
+{
+	constexpr float COVER_TIME = 0.6f; // 가리고 나서 섞기 전까지 잠깐 쉬는 시간
+	constexpr int SHOT_COUNT = 4;      // 틀렸을 때 쏘는 횟수
+
+	switch (m_step)
+	{
+	case Step::Grab:
+		Grab();
+		break;
+	case Step::Show:
+		if (Tick())
+		{
+			CoverCards();
+			m_timer = COVER_TIME;
+			m_step = Step::Cover;
+		}
+		break;
+	case Step::Cover:
+		if (Tick())
+		{
+			m_count = 0;
+			StartShuffle();
+			m_step = Step::Shuffle;
+		}
+		break;
+	case Step::Shuffle:
+		Shuffle();
+		break;
+	case Step::Choose:
+		Choose();
+		break;
+	case Step::PickReveal:
+		if (Tick())
+			RevealAll();
+		break;
+	case Step::RevealAll:
+		if (Tick())
+			EndReveal();
+		break;
+	case Step::Aim:
+		Aim();
+		break;
+	case Step::AfterShot:
+		if (!Tick())
+			break;
+		if (m_count < SHOT_COUNT)
+			StartAim();
+		else
+			Return();
+		break;
+	case Step::Return:
+		if (m_hand->IsMoving())
+			break;
+		ClearBullets(); // 땅에 박힌 총알은 패턴이 끝날 때 사라진다
+		Finish();
+		break;
+	}
+}
+
+bool DiscordIconPattern::Tick()
+{
+	m_timer -= fDT;
+	return m_timer <= 0.f;
+}
+
+// 아이콘으로 가서 집어 오는 건 팀원의 컨트롤러가 하고, 다 집어 오면 카드를 깔고 정답을 알려준다
+void DiscordIconPattern::Grab()
+{
+	constexpr float SHOW_TIME = 1.8f; // 정답을 알려주는 시간
+
+	MasterHandController* controller = GET_SINGLE(MasterHandController);
+	controller->Update();
+	if (controller->IsPlaying())
+		return;
+	SpawnCards();
+	m_anchor = m_hand->GetPos();
+	m_timer = SHOW_TIME;
+	m_step = Step::Show;
+}
+
+// 화면 가운데에 2줄로 깔고, 그중 한 장만 정답이다. 정답 카드는 초록 테두리로 두근거린다
+void DiscordIconPattern::SpawnCards()
+{
+	constexpr int COLUMN_COUNT = 2;
+	constexpr float GAP = 24.f;              // 카드 사이 간격
+	constexpr float CENTER_Y_RATIO = 0.55f;  // 카드 묶음의 가운데 높이 (화면 높이 비율)
+
+	ResourceManager* res = GET_SINGLE(ResourceManager);
+	Texture* correctTex = res->GetTexture(L"Discord_Correct");
+	Texture* wrongTex = res->GetTexture(L"Discord_Wrong");
+
+	int rowCount = CARD_COUNT / COLUMN_COUNT;
+	Vec2 cell = { correctTex->GetWidth() + GAP, correctTex->GetHeight() + GAP };
+	Vec2 center = { WINDOW_WIDTH * 0.5f, WINDOW_HEIGHT * CENTER_Y_RATIO };
+	Vec2 first = center - Vec2{ cell.x * (COLUMN_COUNT - 1), cell.y * (rowCount - 1) } / 2.f;
+
+	int correctIndex = std::rand() % CARD_COUNT;
+	for (int i = 0; i < CARD_COUNT; ++i)
+	{
+		m_slots[i] = first + Vec2{ cell.x * (i % COLUMN_COUNT), cell.y * (i / COLUMN_COUNT) };
+		bool correct = i == correctIndex;
+		m_cards[i] = m_scene->AddObject<DiscordCard>(Layer::Effect);
+		m_cards[i]->Setup(correct ? correctTex : wrongTex, correct, m_slots[i]);
+		if (correct)
+			m_cards[i]->SetMark(DiscordCard::Mark::Answer);
+	}
+}
+
+void DiscordIconPattern::CoverCards()
+{
+	for (DiscordCard* card : m_cards)
+	{
+		card->SetCovered(true);
+		card->SetMark(DiscordCard::Mark::None);
+	}
+}
+
+// 8장이 한꺼번에 같은 박자로 대형을 바꾼다
+void DiscordIconPattern::StartShuffle()
+{
+	constexpr float SLOW_MOVE_TIME = 0.32f; // 첫 대형 이동 시간
+	constexpr float FAST_MOVE_TIME = 0.17f; // 마지막 대형 이동 시간
+
+	// 대형: 지금 i번 자리에 있는 카드가 갈 자리 (자리 번호는 위에서부터 [0 1] [2 3] [4 5] [6 7])
+	// cross가 true면 카드끼리 서로 가로질러 가서, 앞/뒤로 나눠 지나가게 한다
+	struct Formation { int dest[CARD_COUNT]; bool cross; };
+	static constexpr Formation FORMATIONS[] =
+	{
+		{ { 1, 3, 0, 5, 2, 7, 4, 6 }, false }, // 바깥 테두리를 따라 시계 방향으로 한 칸
+		{ { 2, 0, 4, 1, 6, 3, 7, 5 }, false }, // 바깥 테두리를 따라 반시계 방향으로 한 칸
+		{ { 1, 3, 0, 2, 6, 4, 7, 5 }, false }, // 위 4장은 시계, 아래 4장은 반시계로 돈다
+		{ { 2, 0, 3, 1, 5, 7, 4, 6 }, false }, // 위 4장은 반시계, 아래 4장은 시계로 돈다
+		{ { 1, 0, 3, 2, 5, 4, 7, 6 }, true },  // 모든 줄이 좌우를 바꾼다
+		{ { 2, 3, 0, 1, 6, 7, 4, 5 }, true },  // 두 줄씩 위아래를 바꾼다
+	};
+	constexpr int FORMATION_COUNT = (int)std::size(FORMATIONS);
+
+	// 바로 전 대형은 빼고 고른다
+	int index = std::rand() % FORMATION_COUNT;
+	if (m_lastFormation >= 0)
+	{
+		index = std::rand() % (FORMATION_COUNT - 1);
+		if (index >= m_lastFormation)
+			++index;
+	}
+	m_lastFormation = index;
+	const Formation& formation = FORMATIONS[index];
+
+	// 뒤로 갈수록 빨라진다
+	float t = (float)m_count / (SWAP_COUNT - 1);
+	m_moveTime = SLOW_MOVE_TIME + (FAST_MOVE_TIME - SLOW_MOVE_TIME) * t;
+
+	DiscordCard* moved[CARD_COUNT] = {};
+	for (int i = 0; i < CARD_COUNT; ++i)
+	{
+		int to = formation.dest[i];
+		int depth = 0;
+		if (formation.cross)
+			depth = to > i ? 1 : -1; // 오른쪽/아래로 가는 카드가 앞으로 지나간다
+		m_cards[i]->MoveTo(m_slots[to], m_moveTime, depth);
+		moved[to] = m_cards[i];
+	}
+	for (int i = 0; i < CARD_COUNT; ++i)
+		m_cards[i] = moved[i];
+	m_timer = m_moveTime + SHUFFLE_PAUSE;
+}
+
+// 대형이 바뀌는 박자에 맞춰 손이 지휘하듯 까딱인다
+void DiscordIconPattern::Shuffle()
+{
+	constexpr float CONDUCT_DIP = 18.f;
+
+	m_timer -= fDT;
+	float progress = std::clamp(1.f - (m_timer - SHUFFLE_PAUSE) / m_moveTime, 0.f, 1.f);
+	m_hand->SetPos(m_anchor + Vec2{ 0.f, std::sin(progress * PI) * CONDUCT_DIP });
+	if (m_timer > 0.f)
+		return;
+
+	if (++m_count < SWAP_COUNT)
+	{
+		StartShuffle();
+		return;
+	}
+	m_hand->SetPos(m_anchor);
+	m_step = Step::Choose;
+}
+
+// 제한 시간 없이 마우스로 한 장을 클릭할 때까지 기다린다. 마우스를 올린 카드는 파란 테두리로 살짝 커진다
+void DiscordIconPattern::Choose()
+{
+	constexpr float PICK_TIME = 0.7f; // 고른 카드만 먼저 보여주는 시간
+
+	Vec2 mouse = Input::GetMousePos();
+	DiscordCard* hovered = nullptr;
+	for (DiscordCard* card : m_cards)
+	{
+		if (card->Contains(mouse))
+		{
+			hovered = card;
+			break;
+		}
+	}
+	for (DiscordCard* card : m_cards)
+		card->SetMark(card == hovered ? DiscordCard::Mark::Hover : DiscordCard::Mark::None);
+
+	if (hovered == nullptr || !GET_KEYDOWN(Key::LBUTTON))
+		return;
+
+	// 고른 카드를 먼저 뒤집어서 맞으면 초록으로 통통, 틀리면 빨강으로 부르르
+	m_picked = hovered;
+	m_picked->SetCovered(false);
+	m_picked->SetMark(m_picked->IsCorrect() ? DiscordCard::Mark::Correct : DiscordCard::Mark::Wrong);
+	m_timer = PICK_TIME;
+	m_step = Step::PickReveal;
+}
+
+// 나머지도 모두 공개한다. 틀렸으면 진짜 정답이 어디 있었는지 초록으로 알려준다
+void DiscordIconPattern::RevealAll()
+{
+	constexpr float REVEAL_TIME = 1.3f;
+
+	for (DiscordCard* card : m_cards)
+	{
+		card->SetCovered(false);
+		if (card != m_picked && card->IsCorrect())
+			card->SetMark(DiscordCard::Mark::Answer);
+	}
+	m_timer = REVEAL_TIME;
+	m_step = Step::RevealAll;
+}
+
+void DiscordIconPattern::EndReveal()
+{
+	bool correct = m_picked->IsCorrect();
+	ClearCards();
+	if (correct)
+	{
+		Return();
+		return;
+	}
+	// 아이콘을 놓고 그 자리에서 총 모양 손이 된다
+	m_hand->SetGrabIcon(nullptr);
+	m_hand->SetAnim(HandAnim::Gun);
+	m_aimPos = m_hand->GetPos();
+	m_count = 0;
+	StartAim();
+}
+
+void DiscordIconPattern::StartAim()
+{
+	constexpr float AIM_TIME = 1.5f; // 플레이어를 따라 조준하는 시간 (마지막 LOCK_TIME은 고정). 쏜 뒤 쉬는 시간과 합쳐 약 2초 간격
+	m_timer = AIM_TIME;
+	m_step = Step::Aim;
+}
+
+// 제자리에서 플레이어를 따라 조준하다가 마지막 LOCK_TIME 동안은 방향을 고정한다 (조준선이 깜빡이면 피할 때)
+void DiscordIconPattern::Aim()
+{
+	if (m_timer > LOCK_TIME)
+	{
+		FacePlayer();
+		m_aimDir = (m_player->GetPos() - GetMuzzlePos()).Normalized();
+	}
+	if (Tick())
+		Fire();
+}
+
+// 왼손 총은 원래 오른쪽, 오른손 총은 원래 왼쪽을 가리킨다. 플레이어가 반대쪽에 있으면 좌우 반전
+void DiscordIconPattern::FacePlayer()
+{
+	constexpr float DEAD_ZONE = 30.f; // 플레이어가 바로 아래에 있을 때 손이 매 프레임 뒤집히지 않게
+
+	float dx = m_player->GetPos().x - m_hand->GetPos().x;
+	if (std::abs(dx) > DEAD_ZONE)
+		m_facing = dx > 0.f ? 1.f : -1.f;
+	float baseFacing = m_hand->IsRight() ? -1.f : 1.f;
+	m_hand->SetFlip(m_facing != baseFacing);
+}
+
+// 탕! 총알을 쏘고 반동으로 손이 살짝 뒤로 튀었다가 제자리로 돌아온다
+void DiscordIconPattern::Fire()
+{
+	constexpr float BULLET_SPEED = 2400.f;
+	constexpr float RECOIL = 25.f;
+	constexpr float RECOIL_TIME = 0.12f;
+	constexpr float SHAKE_TIME = 0.12f;
+	constexpr float SHAKE_POWER = 6.f;
+	constexpr float AFTER_SHOT_TIME = 0.5f;
+
+	DiscordBullet* bullet = m_scene->AddObject<DiscordBullet>(Layer::EnemyBullet);
+	bullet->Setup(GetMuzzlePos(), m_aimDir * BULLET_SPEED, GetFloorY());
+	m_bullets.push_back(bullet);
+
+	m_hand->SetPos(m_aimPos - m_aimDir * RECOIL);
+	m_hand->MoveTo(m_aimPos, RECOIL_TIME);
+	GET_SINGLE(Core)->ShakeScreen(SHAKE_TIME, SHAKE_POWER);
+
+	++m_count;
+	m_timer = AFTER_SHOT_TIME;
+	m_step = Step::AfterShot;
+}
+
+// 총 손 이미지에서 검지 끝 위치 (이미지 크기 비율)
+Vec2 DiscordIconPattern::GetMuzzlePos() const
+{
+	constexpr float MUZZLE_X_RATIO = 0.36f;
+	constexpr float MUZZLE_Y_RATIO = -0.08f;
+
+	Vec2 size = m_hand->GetSize();
+	return m_hand->GetPos() + Vec2{ size.x * MUZZLE_X_RATIO * m_facing, size.y * MUZZLE_Y_RATIO };
+}
+
+// 플레이어가 서는 바닥 (작업 표시줄 위)
+float DiscordIconPattern::GetFloorY() const
+{
+	return WINDOW_HEIGHT - GET_SINGLE(COMManager)->GetABMHeight();
+}
+
+// 조준선: 총구에서 총알이 박힐 바닥까지 점선을 긋는다. 고정되면 빨갛게 깜빡인다
+void DiscordIconPattern::Render(HDC hdc)
+{
+	constexpr float DOT_GAP = 22.f;
+	constexpr float DOT_SIZE = 6.f;
+	constexpr float BLINK_SPEED = 20.f;
+	constexpr BYTE AIM_ALPHA = 140;
+
+	if (m_step != Step::Aim)
+		return;
+
+	bool locked = m_timer <= LOCK_TIME;
+	if (locked && std::sin(m_timer * BLINK_SPEED) < 0.f)
+		return; // 깜빡일 때 꺼지는 순간
+	COLORREF color = locked ? RGB(255, 40, 40) : RGB(255, 150, 150);
+	BYTE alpha = locked ? 255 : AIM_ALPHA;
+
+	if (m_aimDir.LengthSquared() < 0.5f)
+		return; // 방향이 없으면 점이 한 자리에서 끝없이 찍힌다
+
+	// 화면 밖으로 나가거나 바닥에 닿으면 멈춘다 (위로 겨눠도 끝난다)
+	float floorY = GetFloorY();
+	Vec2 dot = GetMuzzlePos();
+	while (dot.y < floorY && dot.y > 0.f && dot.x > 0.f && dot.x < WINDOW_WIDTH)
+	{
+		Utils::DrawAlpha(hdc, dot, { DOT_SIZE, DOT_SIZE }, color, alpha);
+		dot += m_aimDir * DOT_GAP;
+	}
+}
+
+// 카드는 씬이 지우고, 여기서는 들고 있던 주소만 비운다
+void DiscordIconPattern::ClearCards()
+{
+	for (DiscordCard*& card : m_cards)
+	{
+		card->Destroy();
+		card = nullptr;
+	}
+	m_picked = nullptr;
+}
+
+void DiscordIconPattern::ClearBullets()
+{
+	for (DiscordBullet* bullet : m_bullets)
+		bullet->Destroy();
+	m_bullets.clear();
+}
+
+void DiscordIconPattern::Return()
+{
+	constexpr float RETURN_TIME = 0.8f;
+	m_hand->SetGrabIcon(nullptr); // 아이콘을 놓는다
+	m_hand->SetFlip(false);
+	m_hand->SetAnim(HandAnim::Idle);
+	m_hand->MoveHome(RETURN_TIME);
+	m_step = Step::Return;
+}

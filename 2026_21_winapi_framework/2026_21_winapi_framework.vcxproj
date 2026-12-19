@@ -213,6 +213,9 @@
     <ClInclude Include="SweepPattern.h" />
     <ClInclude Include="TrashIconPattern.h" />
     <ClInclude Include="ChromeIconPattern.h" />
+    <ClInclude Include="DiscordBullet.h" />
+    <ClInclude Include="DiscordCard.h" />
+    <ClInclude Include="DiscordIconPattern.h" />
     <ClInclude Include="TrashPaper.h" />
     <ClInclude Include="UI.h" />
     <ClInclude Include="HealthBar.h" />
@@ -288,6 +291,9 @@
     <ClCompile Include="SweepPattern.cpp" />
     <ClCompile Include="TrashIconPattern.cpp" />
     <ClCompile Include="ChromeIconPattern.cpp" />
+    <ClCompile Include="DiscordBullet.cpp" />
+    <ClCompile Include="DiscordCard.cpp" />
+    <ClCompile Include="DiscordIconPattern.cpp" />
     <ClCompile Include="TrashPaper.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="Time.cpp" />

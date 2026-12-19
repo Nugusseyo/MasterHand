@@ -179,6 +179,12 @@ void ResourceManager::RegisterTextures()
 	int paperSize = ::MulDiv(128, dpi, DESKTOP_DPI);
 	for (int i = 0; i < TrashPaper::TEXTURE_COUNT; ++i)
 		LoadTexture(L"TrashPaper_" + std::to_wstring(i), L"Texture\\Trash\\paper_" + std::to_wstring(i) + L".bmp", paperSize, paperSize);
+	int cardWidth = ::MulDiv(413, dpi, DESKTOP_DPI);
+	int cardHeight = ::MulDiv(82, dpi, DESKTOP_DPI);
+	LoadTexture(L"Discord_Correct", L"Texture\\Discord\\discord_correct.bmp", cardWidth, cardHeight);
+	LoadTexture(L"Discord_Wrong", L"Texture\\Discord\\discord_wrong.bmp", cardWidth, cardHeight);
+	LoadTexture(L"Discord_Cover", L"Texture\\Discord\\discord_cover.bmp", cardWidth, cardHeight);
+	LoadTexture(L"Discord_Bullet", L"Texture\\Discord\\discord_wrong.bmp", cardWidth / 2, cardHeight / 2); // 임시: 쏠 이미지가 오면 바꾼다
 }
 
 void ResourceManager::LoadTexture(const wstring& key, const wstring& path, int width, int height)
