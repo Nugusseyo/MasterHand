@@ -64,7 +64,6 @@ float Player::Move()
 	return dirX;
 }
 
-// x로 움직이되 화면 밖으로는 못 나가게 (걷기, 대쉬가 같이 쓴다)
 void Player::MoveX(float distance)
 {
 	Vec2 pos = GetPos();
@@ -73,7 +72,6 @@ void Player::MoveX(float distance)
 	SetPos(pos);
 }
 
-// 바라보는 쪽 (+1 오른쪽, -1 왼쪽)
 float Player::GetFacing() const
 {
 	return m_animator->GetFlipX() ? -1.f : 1.f;
@@ -95,7 +93,7 @@ void Player::StartDash(float dirX)
 	if (!GET_KEYDOWN(m_keyDash) || m_dashCooldown > 0.f || !m_canDash)
 		return;
 
-	m_dashDir = (dirX != 0.f) ? dirX : GetFacing(); // 방향키를 안 누르고 있으면 바라보는 쪽으로
+	m_dashDir = (dirX != 0.f) ? dirX : GetFacing();
 
 	m_dashTimer = DASH_TIME;
 	m_dashCooldown = DASH_COOLDOWN;
@@ -149,15 +147,15 @@ bool Player::StandOnScreenBottom()
 
 void Player::Punch()
 {
-	constexpr float PUNCH_COOLDOWN = 0.1f; // 펀치 사이 최소 간격
-	constexpr float COMBO_WINDOW = 0.25f; // 이 안에 누르면 다음 펀치
+	constexpr float PUNCH_COOLDOWN = 0.1f;
+	constexpr float COMBO_WINDOW = 0.25f;
 	constexpr float FINISH_COOLDOWN = 0.5f;
-	constexpr size_t COMBO_COUNT = 2;  // 몇 번까지 이어서 치나
-	constexpr float BASE_RANGE = 50.f; // 첫 펀치가 뻗는 거리
-	constexpr float RANGE_STEP = 30.f; // 이어서 칠 때마다 늘어나는 거리
-	constexpr float BASE_TIME = 0.12f; // 첫 펀치가 뻗었다 돌아오는 시간
+	constexpr size_t COMBO_COUNT = 2;
+	constexpr float BASE_RANGE = 50.f;
+	constexpr float RANGE_STEP = 30.f;
+	constexpr float BASE_TIME = 0.12f;
 	constexpr float TIME_STEP = 0.06f;
-	constexpr float BASE_SIZE = 12.f;  // 첫 주먹 크기
+	constexpr float BASE_SIZE = 12.f;
 	constexpr float SIZE_STEP = 4.f;
 
 	if (m_punchCooldown > 0.f)
@@ -171,12 +169,11 @@ void Player::Punch()
 	if (!GET_KEYDOWN(m_keyAttack) || m_punchCooldown > 0.f)
 		return;
 
-	// 콤보가 이어질수록 주먹이 더 멀리, 더 크게, 조금 더 오래 나간다
 	float step = (float)m_comboStep;
 	float range = BASE_RANGE + RANGE_STEP * step;
 	float time = BASE_TIME + TIME_STEP * step;
 	float size = BASE_SIZE + SIZE_STEP * step;
-	Vec2 dir = { GetFacing(), 0.f }; // 바라보는 쪽으로
+	Vec2 dir = { GetFacing(), 0.f };
 
 	Scene* scene = GET_SINGLE(SceneManager)->GetCurScene();
 	Fist* fist = scene->AddObject<Fist>(Layer::PlayerAttack);
@@ -199,10 +196,9 @@ void Player::Punch()
 	}
 
 }
-// 맞은 뒤 잠깐 무적, 한동안 안 맞으면 조금씩 회복
 void Player::UpdateHealth()
 {
-	constexpr float REGEN_INTERVAL = 2.f; // 회복이 시작된 뒤 1칸씩 차는 간격 (미정)
+	constexpr float REGEN_INTERVAL = 2.f;
 
 	if (m_invincibleTimer > 0.f)
 		m_invincibleTimer -= fDT;
@@ -220,7 +216,7 @@ void Player::UpdateHealth()
 void Player::TakeDamage(int damage)
 {
 	constexpr float INVINCIBLE_TIME = .8f;
-	constexpr float REGEN_DELAY = 8.f; // 맞은 뒤 회복이 시작될 때까지
+	constexpr float REGEN_DELAY = 8.f;
 
 	if (m_invincibleTimer > 0.f || m_hp <= 0)
 		return;

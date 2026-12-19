@@ -64,10 +64,10 @@ private:
 	Object* m_player = nullptr;
 	Scene* m_scene = nullptr;
 
-	vector<std::unique_ptr<BossPattern>> m_patterns[PHASE_COUNT]; // 이 페이즈부터 나오는 패턴들
-	std::unique_ptr<IconPattern> m_iconPatterns[PHASE_COUNT]; // 페이즈마다 아이콘 패턴 하나 (그 페이즈부터 나오고, 지난 페이즈 것은 덜 나온다)
-	vector<BossPattern*> m_running; // 지금 하고 있는 패턴들
+	vector<std::unique_ptr<BossPattern>> m_patterns[PHASE_COUNT];
+	std::unique_ptr<IconPattern> m_iconPatterns[PHASE_COUNT];
+	vector<BossPattern*> m_running;
 	int m_phase = 0;
 	float m_delayTimer = 0.f;
-	float m_invincibleTimer = 0.f; // 페이즈가 오른 뒤 무적 남은 시간
+	float m_invincibleTimer = 0.f;
 };

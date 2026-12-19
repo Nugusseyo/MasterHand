@@ -31,7 +31,6 @@ void ChromeIconPattern::OnUpdate()
 		Grab();
 		break;
 	case Step::Play:
-		// 검색 패턴이 끝날 때까지 아이콘을 들고 기다린다
 		m_search.Update();
 		if (!m_search.IsRunning())
 			Return();
@@ -43,7 +42,6 @@ void ChromeIconPattern::OnUpdate()
 	}
 }
 
-// 아이콘으로 가서 집어 오는 건 팀원의 컨트롤러가 하고, 다 집어 오면 검색 패턴을 실행한다
 void ChromeIconPattern::Grab()
 {
 	if (!UpdateGrab())
@@ -55,7 +53,7 @@ void ChromeIconPattern::Grab()
 void ChromeIconPattern::Return()
 {
 	constexpr float RETURN_TIME = 0.8f;
-	m_hand->SetGrabIcon(nullptr); // 아이콘을 놓는다
+	m_hand->SetGrabIcon(nullptr);
 	m_hand->SetAnim(HandAnim::Idle);
 	m_hand->MoveHome(RETURN_TIME);
 	m_step = Step::Return;

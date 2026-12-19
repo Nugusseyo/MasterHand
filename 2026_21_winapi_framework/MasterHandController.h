@@ -4,14 +4,14 @@ class Texture;
 class MasterHandController
 {
 	DECLARE_SINGLE(MasterHandController);
-	friend class IconPattern; // 박민성 추가: 아이콘 패턴마다 하나씩 가져서 두 손이 따로 집어 온다
+	friend class IconPattern; // 박민성 추가
 public:
 	void Init(MasterHand* hand);
 	void Update();
 	void Release();
 	void HandMoveIcon(const wstring& iconName);
 	bool IsPlaying() const { return m_playing; }
-	void SetCarryPos(Vec2 pos) { m_carryPos = pos; } // 박민성 추가: 집은 아이콘을 들고 갈 곳
+	void SetCarryPos(Vec2 pos) { m_carryPos = pos; } // 박민성 추가
 private:
 	void StartMove(Vec2 target, float duration, float delay = 0.f);
 	void Grab();

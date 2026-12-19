@@ -2,7 +2,6 @@
 #include "IconPattern.h"
 #include "SteamPatternManager.h"
 
-// 바탕화면의 스팀 아이콘을 집어 와서, 보스가 쓰러질 때까지 계속 들고 스팀 패턴을 자동재생한다 (팀원 ToggleTest 방식)
 class SteamIconPattern :
     public IconPattern
 {
@@ -18,6 +17,6 @@ private:
     enum class Step { Grab, Play };
 private:
     Step m_step = Step::Grab;
-    float m_spawnTimer = 0.f; // 다음 스팀 패턴까지 남은 시간
-    float m_interval = 0.f;   // 스팀 패턴 사이 간격 (점점 줄어서 나중엔 여러 개가 겹쳐 나온다)
+    float m_spawnTimer = 0.f;
+    float m_interval = 0.f;
 };

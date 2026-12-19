@@ -52,7 +52,7 @@ void SlamPattern::StartFollow()
 
 void SlamPattern::Follow()
 {
-	constexpr float HOVER_HEIGHT = 350.f; // 플레이어 머리에서 어느 정도 위에 있을지
+	constexpr float HOVER_HEIGHT = 350.f;
 	constexpr float FOLLOW_SPEED = 6.f;
 
 	Vec2 target = m_player->GetPos() - Vec2{ 0.f, HOVER_HEIGHT };
@@ -76,7 +76,7 @@ void SlamPattern::Raise()
 void SlamPattern::Down()
 {
 	constexpr float DOWN_TIME = 0.15f;
-	constexpr float STUCK_DEPTH = 40.f; // 마지막 한 방에서 아래로 더 가는 정도
+	constexpr float STUCK_DEPTH = 40.f;
 
 	float floorY = GET_SINGLE(COMManager)->GetFloorY() - m_hand->GetSize().y / 2.f;
 	bool isLast = m_slamCount == SLAM_COUNT - 1;
@@ -86,7 +86,6 @@ void SlamPattern::Down()
 	m_step = Step::Down;
 }
 
-// 땅에 닿을 때마다 쿵! 마지막 한 방은 더 세게 흔들리고 그대로 박힌다
 void SlamPattern::Land()
 {
 	constexpr float WEAK_SHAKE_TIME = 0.2f;
@@ -115,8 +114,8 @@ void SlamPattern::StartStuck()
 
 void SlamPattern::Stuck()
 {
-	constexpr float SHAKE_WIDTH = 6.f;  // 흔들리는 폭
-	constexpr float SHAKE_SPEED = 30.f; // 흔들리는 빠르기
+	constexpr float SHAKE_WIDTH = 6.f;
+	constexpr float SHAKE_SPEED = 30.f;
 
 	m_stuckTimer -= fDT;
 	float offsetX = std::sin(m_stuckTimer * SHAKE_SPEED) * SHAKE_WIDTH;

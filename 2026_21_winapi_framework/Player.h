@@ -30,10 +30,9 @@ private:
     Rigidbody* m_rb;
     Animator* m_animator;
 
-    // 체력 관련 변수들
-    static constexpr int MAX_HP = 5; ////////// 미정
+    static constexpr int MAX_HP = 5;
     int   m_hp = MAX_HP;
-    float m_invincibleTimer = 0.f; // 맞은 뒤 무적 남은 시간
+    float m_invincibleTimer = 0.f;
     float m_regenTimer = 0.f;
 
     // 키 바인딩을 위한 변수로 빼두기

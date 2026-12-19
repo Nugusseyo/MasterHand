@@ -53,15 +53,15 @@ private:
 	HandAnim m_anim = HandAnim::END;
 	Vec2 m_grabSize = {};
 	Texture* m_grabIcon = nullptr;
-	float m_grabAngle = 0.f; // 들고 있는 아이콘 기울기 (도)
-	bool m_flip = false; // 손 이미지 좌우 반전
+	float m_grabAngle = 0.f;
+	bool m_flip = false;
 	HealthBar* m_healthBar = nullptr;
 	int m_maxHp = 1000;
 	int m_hp = 1000;
 
 	// ㅂㅁㅅ 추가 
-	bool m_dangerous = false; // 플레이어를 때리는 순간.
-	bool m_hittable = false; // 플레이어한테 맞는 순간.
+	bool m_dangerous = false;
+	bool m_hittable = false;
 
 	Vec2 m_from = {};
 	Vec2 m_to = {};

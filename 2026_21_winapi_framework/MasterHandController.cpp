@@ -66,7 +66,7 @@ void MasterHandController::Grab()
 	m_carrying = true;
 	m_hand->SetAnim(HandAnim::Grab);
 	m_hand->SetGrabIcon(m_iconTex);
-	StartMove(m_carryPos, CARRY_TIME, GRAB_WAIT); // 박민성 수정: 고정 위치 -> m_carryPos
+	StartMove(m_carryPos, CARRY_TIME, GRAB_WAIT); // 박민성 수정
 }
 
 void MasterHandController::StartMove(Vec2 target, float duration, float delay)

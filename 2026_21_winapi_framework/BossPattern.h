@@ -28,7 +28,7 @@ protected:
 	virtual void OnUpdate() = 0;
 	void Finish() { m_running = false; }
 protected:
-	MasterHand* m_hand = nullptr; // 이번에 이 패턴을 하는 손
+	MasterHand* m_hand = nullptr;
 	Object* m_player = nullptr;
 	Scene* m_scene = nullptr;
 private:

@@ -27,7 +27,7 @@ void Palette::Update()
 
 void Palette::Render(HDC hdc)
 {
-	constexpr float SELECT_SCALE = 1.3f; // 고른 색은 살~짝 크게
+	constexpr float SELECT_SCALE = 1.3f;
 
 	for (size_t i = 0; i < m_colors.size(); ++i)
 	{

@@ -74,7 +74,6 @@ void BossManager::Render(HDC hdc)
 		pattern->Render(hdc);
 }
 
-// 체력이 줄어든 만큼 페이즈가 올라간다. 페이즈가 오르면 잠깐 무적이 된다 (4분의 1씩 깎일 때마다)
 void BossManager::UpdatePhase()
 {
 	constexpr float INVINCIBLE_TIME = 5.f;
@@ -96,14 +95,13 @@ void BossManager::Update()
 
 	if (m_rightHand->GetHp() <= 0)
 	{
-		GET_SINGLE(SceneManager)->LoadScene(L"Title"); // 임시: 클리어 연출이 생기면 바꾼다
+		GET_SINGLE(SceneManager)->LoadScene(L"Title");
 		return;
 	}
 
 	UpdatePhase();
 	UpdatePatterns();
 
-	// 잠깐 쉬고, 쉬는 손이 있으면 다음 패턴
 	m_delayTimer -= fDT;
 	if (m_delayTimer <= 0.f && StartRandomPattern())
 		m_delayTimer = PATTERN_DELAY;
@@ -124,7 +122,7 @@ void BossManager::UpdatePatterns()
 
 bool BossManager::StartRandomPattern()
 {
-	constexpr float NORMAL_CHANCE = 0.5f; // 일반 패턴(Slam, Sweep)이 나올 확률. 페이즈가 올라가 아이콘 패턴이 늘어도 그대로
+	constexpr float NORMAL_CHANCE = 0.5f;
 
 	MasterHand* hand = PickFreeHand();
 	if (hand == nullptr)
@@ -132,7 +130,7 @@ bool BossManager::StartRandomPattern()
 
 	vector<BossPattern*> normals;
 	vector<BossPattern*> icons;
-	for (int phase = 0; phase <= m_phase; ++phase) // 지난 페이즈 패턴도 계속 쓴다
+	for (int phase = 0; phase <= m_phase; ++phase)
 	{
 		for (auto& pattern : m_patterns[phase])
 		{
@@ -146,7 +144,6 @@ bool BossManager::StartRandomPattern()
 	if (normals.empty() && icons.empty())
 		return false;
 
-	// 일반이냐 아이콘이냐를 먼저 정하고, 그 안에서 몫대로 뽑는다 (한쪽이 비어 있으면 다른 쪽)
 	bool pickNormal = icons.empty() || (!normals.empty() && Utils::RandRange(0.f, 1.f) < NORMAL_CHANCE);
 	BossPattern* pattern = PickByWeight(pickNormal ? normals : icons);
 	pattern->Start(hand);
@@ -190,7 +187,6 @@ void BossManager::Release()
 	m_scene = nullptr;
 }
 
-// 어느 손이 맞든 보스 체력은 하나 (체력바를 가진 오른손에 있다)
 void BossManager::DamageBoss(int damage)
 {
 	if (m_rightHand == nullptr || IsInvincible())
@@ -215,22 +211,18 @@ BossPattern* BossManager::PickByWeight(const vector<BossPattern*>& candidates) c
 	return candidates.back();
 }
 
-// 뽑을 때 쓰는 몫: 아이콘 패턴은 지난 페이즈 것일수록 1씩 덜 나오고(최소 1), 나머지는 등록한 몫 그대로
-// (지금 페이즈 아이콘 패턴이 등록한 몫 그대로라 가장 자주 나온다)
 int BossManager::GetPickWeight(BossPattern* pattern) const
 {
 	for (int phase = 0; phase < m_phase; ++phase)
 	{
 		if (m_iconPatterns[phase].get() != pattern)
 			continue;
-		int age = m_phase - phase; // 몇 페이즈 전 아이콘 패턴인지
+		int age = m_phase - phase;
 		return std::max(pattern->GetWeight() - age, 1);
 	}
 	return pattern->GetWeight();
 }
 
-// 두 손이 서로 다른 아이콘 패턴을 같이 할 수 있다
-// 단, 화면 가운데를 크게 쓰는 패턴끼리(크롬 검색창, 디코 카드)는 겹치니까 같이 안 나온다
 bool BossManager::CanStartIcon(IconPattern* icon) const
 {
 	if (icon->IsRunning())

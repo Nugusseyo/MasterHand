@@ -131,11 +131,10 @@ Vec2 MasterHand::GetGrabOffset()
 	Vec2 ratio = m_asset->GetGrabRatio();
 	Vec2 offset = { m_grabSize.x * ratio.x, m_grabSize.y * ratio.y };
 	if (m_flip)
-		offset.x = -offset.x; // 손이 반전되면 잡는 위치도 반대쪽
+		offset.x = -offset.x;
 	return offset;
 }
 
-// 손 이미지를 좌우로 뒤집는다 (아이콘 잡는 위치는 GetGrabOffset에서 같이 뒤집힌다)
 void MasterHand::SetFlip(bool flip)
 {
 	m_flip = flip;
@@ -161,7 +160,6 @@ void MasterHand::OnCollisionStay(Collider* other)
 	HitPlayer(other);
 }
 
-// 공격 중일 때 플레이어에 닿으면 때린다
 void MasterHand::HitPlayer(Collider* other)
 {
 	constexpr int DAMAGE = 1;
@@ -173,7 +171,6 @@ void MasterHand::HitPlayer(Collider* other)
 		player->TakeDamage(DAMAGE);
 }
 
-// 때린 쪽(플레이어 주먹)이 부른다
 bool MasterHand::TakeDamage(int damage)
 {
 	if (!m_hittable || GET_SINGLE(BossManager)->IsInvincible())

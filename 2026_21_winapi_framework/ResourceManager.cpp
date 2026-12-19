@@ -203,7 +203,7 @@ void ResourceManager::RegisterTextures()
 	LoadTexture(L"Discord_Correct", L"Texture\\Discord\\discord_correct.bmp", cardWidth, cardHeight);
 	LoadTexture(L"Discord_Wrong", L"Texture\\Discord\\discord_wrong.bmp", cardWidth, cardHeight);
 	LoadTexture(L"Discord_Cover", L"Texture\\Discord\\discord_cover.bmp", cardWidth, cardHeight);
-	for (int i = 0; i < DiscordBullet::TEXTURE_COUNT; ++i) // 캡처마다 크기가 달라서 원래 크기로 읽는다 (화면 배율은 총알이 맞춘다)
+	for (int i = 0; i < DiscordBullet::TEXTURE_COUNT; ++i)
 		LoadTexture(L"Discord_Bullet_" + std::to_wstring(i), L"Texture\\Discord\\discord_bullet_" + std::to_wstring(i) + L".bmp");
 }
 
