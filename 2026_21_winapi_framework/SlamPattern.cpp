@@ -3,6 +3,7 @@
 #include "MasterHand.h"
 #include "COMManager.h"
 #include "SoundManager.h"
+#include "Core.h"
 
 constexpr int SLAM_COUNT = 3;
 
@@ -34,11 +35,13 @@ void SlamPattern::OnUpdate()
 		if (m_slamCount < SLAM_COUNT)
 		{
 			GET_SINGLE(SoundManager)->Play("Fist_Weak");
+			GET_SINGLE(Core)->ShakeScreen(WEAK_SHAKE_TIME, WEAK_SHAKE_POWER);
 			StartFollow();
 		}
 		else
 		{
 			GET_SINGLE(SoundManager)->Play("Fist_Strong");
+			GET_SINGLE(Core)->ShakeScreen(STRONG_SHAKE_TIME, STRONG_SHAKE_POWER);
 			StartStuck();
 		}
 		break;
